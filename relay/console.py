@@ -10,10 +10,12 @@ import tempfile
 from threading import Lock, Thread
 import time
 from urllib.parse import parse_qs, urlsplit
+from zipfile import BadZipFile
 
 from relay.board import Board
 from relay.catalog import case_controls, configure, initialize, judge_cases, with_queued_work
 from relay.inbox import publish_batch
+from relay.matrix_evidence import MATRIX, control_proof, public_summary, selected_pair
 from relay.proof import export_proof
 from relay.releases import archived_release
 from relay.textile import CASE_ID as TEXTILE_CASE, textile_case, trace_source, verify_shift
@@ -54,11 +56,35 @@ def publish_demo(board, inbox, observations):
         board.stop()
 
 
+def console_cases():
+    return {**judge_cases(), TEXTILE_CASE: textile_case()}
+
+
+def case_catalog(cases):
+    return {
+        key: {**{name: case[name] for name in ("label", "domain", "intro")},
+              "group": case.get("group", "Scenario catalog"),
+              "data": case.get("data", "Recorded public GitHub release · Sandbox plan"
+                               if key == "flask-release" else "Synthetic sandbox data"),
+              "controls": case_controls(case)}
+        for key, case in cases.items()
+    }
+
+
+def console_fixture(cases, scenario, overrides):
+    fixture, applied = configure(cases[scenario], overrides)
+    if scenario == "flask-release":
+        _, event, provenance = archived_release()
+        fixture["observations"] = [{"source": "supplier", "event": event}]
+        fixture["provenance"] = provenance
+    return fixture, applied
+
+
 class Console:
     def __init__(self, output):
         self.output = output.resolve()
         self.output.mkdir(parents=True, exist_ok=True)
-        self.cases = {**judge_cases(), TEXTILE_CASE: textile_case()}
+        self.cases = console_cases()
         self.state_lock = Lock()
         self.board = None
         self.scenario = None
@@ -76,10 +102,7 @@ class Console:
             if mode not in ("normal", "stop-test"):
                 raise ValueError("Choose a supported run mode")
 
-            fixture, applied = configure(self.cases[scenario], overrides)
-            if scenario == "flask-release":
-                _, event, provenance = archived_release()
-                fixture["observations"] = [{"source": "supplier", "event": event}]
+            fixture, applied = console_fixture(self.cases, scenario, overrides)
             run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=self.output))
             board = Board(run_dir / "board.sqlite")
             drill = mode == "stop-test"
@@ -87,7 +110,7 @@ class Console:
             inbox = run_dir / "inbox"
             initialize(board, {**fixture, "observations":[]}, applied=applied)
             if scenario == "flask-release":
-                board.trace("source_provenance", None, {**provenance, "mode":"recorded public release"})
+                board.trace("source_provenance", None, {**fixture["provenance"], "mode":"recorded public release"})
             elif scenario == TEXTILE_CASE:
                 trace_source(board, fixture)
             if drill:
@@ -205,6 +228,17 @@ def handler(console, port):
                     file = COMPARISON_DOWNLOADS[path]
                     content_type = "application/json; charset=utf-8" if file.suffix == ".json" else "text/plain; charset=utf-8"
                     self.reply(file.read_bytes(), content_type, download=path.rsplit("/", 1)[-1])
+                elif path == "/api/matrix":
+                    self.reply(public_summary())
+                elif path == "/api/matrix/row":
+                    self.matrix_row(parse_qs(requested.query))
+                elif path == "/api/matrix/control":
+                    values = parse_qs(requested.query)
+                    case = values.get("scenario", [""])[0]
+                    label = values.get("proof", [""])[0]
+                    self.reply(control_proof(case, label), download=f"{case}-{label}.json")
+                elif path == "/evidence/catalog-comparison.zip":
+                    self.reply(MATRIX.read_bytes(), "application/zip", download=MATRIX.name)
                 elif path == "/api/state":
                     self.reply(console.state())
                 elif path == "/api/proof":
@@ -218,19 +252,31 @@ def handler(console, port):
                     else:
                         self.reply(proof, download="relay-audit.json")
                 elif path == "/api/cases":
-                    self.reply({key: {**{k: case[k] for k in ("label", "domain", "intro")},
-                                      "group": case.get("group", "Scenario catalog"),
-                                      "data": case.get("data", "Recorded public GitHub release · Sandbox plan"
-                                                       if key == "flask-release" else "Synthetic sandbox data"),
-                                      "controls": case_controls(case)}
-                                for key, case in console.cases.items()})
+                    self.reply(case_catalog(console.cases))
                 elif path == "/api/evidence":
                     file = ROOT / "tests" / "results.json"
                     self.reply(json.loads(file.read_text()) if file.exists() else {})
                 else:
                     self.reply({"error": "Not found"}, code=404)
-            except (OSError, sqlite3.Error):
+            except ValueError as error:
+                self.reply({"error": str(error)}, code=400)
+            except (OSError, sqlite3.Error, BadZipFile):
                 self.reply({"error": "Evidence is temporarily unavailable"}, code=503)
+
+        def matrix_row(self, values):
+            case = values.get("scenario", [""])[0]
+            index = int(values.get("index", [""])[0])
+            version = values.get("proof", [""])[0]
+            row = selected_pair(case, index)
+            if version in {"baseline", "candidate"}:
+                self.reply(row["engines"][version]["proof"], download=f"{case}-{index}-{version}.json")
+                return
+            if version:
+                raise ValueError("Choose baseline or candidate")
+            row.pop("replay_proofs", None)
+            for measurement in row["engines"].values():
+                measurement["head"] = measurement.pop("proof")["head"]
+            self.reply(row)
 
         def do_POST(self):
             origin = "http://" + host

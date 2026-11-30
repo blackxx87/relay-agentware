@@ -68,14 +68,12 @@ function movement(move) {
 }
 
 
-function renderInputs() {
-  const controls = state.cases[field.value]?.controls ?? {};
+function inputFields(controls, prefix) {
   const fields = [];
-  setText("dataset", state.cases[field.value]?.data ?? "Synthetic sandbox data");
   for (const [key, spec] of Object.entries(controls)) {
     const group = make("div", undefined, "input-field");
     const input = make(spec.choices ? "select" : "input");
-    input.id = "scenario-value-" + key;
+    input.id = prefix + key;
     input.name = key;
     const label = make("label", spec.label);
     label.htmlFor = input.id;
@@ -102,6 +100,13 @@ function renderInputs() {
     }
     fields.push(group);
   }
+  return fields;
+}
+
+function renderInputs() {
+  const controls = state.cases[field.value]?.controls ?? {};
+  const fields = inputFields(controls, "scenario-value-");
+  setText("dataset", state.cases[field.value]?.data ?? "Synthetic sandbox data");
   setText("input-hint", fields.length ? fields.length + (fields.length === 1 ? " adjustable input" : " adjustable inputs") : "Fixed public record");
   if (!fields.length) fields.push(make("p", "This case uses a fixed public record"));
   el("input-fields").replaceChildren(...fields);
@@ -466,6 +471,159 @@ function renderSuite(report) {
     coverage, make("p", trapText), caseList, variations, checks);
 }
 
+const countFormat = new Intl.NumberFormat("en-US");
+const ms = nanoseconds => (nanoseconds / 1e6).toFixed(2) + " ms";
+const outcomeLabels = {
+  recover:"Plan repaired and verified",
+  review:"Review opened or updated",
+  resolved:"Open review resolved",
+  observe:"Update saved and verified",
+};
+
+function downloadLink(path, text) {
+  const link = make("a", text);
+  link.href = path;
+  link.download = "";
+  return link;
+}
+
+function recordedCard(row, version, revision, params) {
+  const measurement = row.engines[version];
+  const card = make("article", undefined, "comparison-card " + version);
+  const title = make("h3", version === "baseline" ? "Baseline " : "Candidate ");
+  title.append(make("code", revision.slice(0, 7)));
+  const result = make("p", outcomeLabels[measurement.steps.at(-1).outcome], "comparison-outcome");
+  const decisions = make("ol");
+  for (const step of measurement.steps) {
+    const outcome = measurement.steps.length > 1 ? outcomeLabels[step.outcome] + " · " : "";
+    decisions.append(make("li", "Revision " + step.revision + " · " + outcome + step.moves +
+      " moves · " + step.configurations + " search configurations. " + step.reason + "."));
+  }
+  const query = new URLSearchParams(params);
+  query.set("proof", version);
+  const proof = downloadLink("/api/matrix/row?" + query, version === "baseline" ? "Baseline receipt" : "Candidate receipt");
+  proof.title = "SHA-256 " + measurement.head;
+  card.append(title, result, decisions, proof);
+  return card;
+}
+
+function configurationIndex(controls, form) {
+  let index = 0;
+  for (const key of Object.keys(controls).sort()) {
+    const spec = controls[key];
+    const input = form.elements.namedItem(key);
+    if (spec.choices) {
+      const choices = Object.keys(spec.choices).sort();
+      index = index * choices.length + choices.indexOf(input.value);
+    } else {
+      index = index * (spec.max - spec.min + 1) + input.valueAsNumber - spec.min;
+    }
+  }
+  return index;
+}
+
+function renderCatalogRow(report, row, scenario, params) {
+  const versions = ["baseline", "candidate"];
+  el("catalog-pair").replaceChildren(...versions.map(version =>
+    recordedCard(row, version, report.source_revisions[version], params)));
+  const labels = Object.values(row.display).map(item => item.label + ": " + item.display);
+  setText("catalog-selection", labels.join(" · ") || "Fixed inputs");
+  const timing = row.repeated
+    ? versions.map(version => {
+        const group = row.repeated[version];
+        return ms(group.median_ns) + " median (" + ms(group.min_ns) + "–" + ms(group.max_ns) + ")";
+      }).join(" → ") + " · six alternating pairs"
+    : versions.map(version => ms(row.engines[version].elapsed_ns)).join(" → ") + " · " + row.timing_class +
+      " in a single paired screening sample";
+  setText("catalog-timing", "Local processing through readback · " + timing + ".");
+  const notes = {
+    "flask-release":"Both engines processed the same archived public release event against a sandbox plan. The candidate also ran through the native connector.",
+    "textile-shift":"Both engines processed the same projection of the published industrial schedule with a simulated outage. The candidate also verified all 13 native machine intervals.",
+    "four-extra-destinations":"Additional benchmark outside the run selector. Both engines used the same four additional permitted destinations.",
+  };
+  setText("catalog-source", notes[scenario] ?? "");
+  const shortCommand = 'python3 tests/compare_catalog.py --baseline "$replay/baseline" --candidate "$replay/candidate"'
+    + " --scenario " + scenario + " --index " + row.index + " --output replay-result.json";
+  setText("catalog-command", shortCommand);
+  el("catalog-heads").replaceChildren(...versions.flatMap(version => {
+    const definition = make("dd");
+    definition.append(make("code", row.engines[version].head));
+    return [make("dt", version === "baseline" ? "Baseline SHA-256" : "Candidate SHA-256"), definition];
+  }));
+  const proofs = el("catalog-control-proofs");
+  proofs.replaceChildren();
+  for (const [kind, label] of [["stopped","Stop receipt"], ["rearmed","Re-arm receipt"], ["native","Native source receipt"]]) {
+    const supported = kind === "native" ? report.native.native_sources : report.native.stop_and_rearm;
+    if (Object.hasOwn(supported, scenario)) {
+      const query = new URLSearchParams({scenario, proof:kind});
+      proofs.append(downloadLink("/api/matrix/control?" + query, label));
+    }
+  }
+  el("catalog-result").hidden = false;
+}
+
+function renderCatalog(report) {
+  const form = el("catalog-config");
+  const select = el("catalog-case");
+  const keys = Object.keys(state.cases).filter(key => Object.hasOwn(report.catalog, key));
+  const totals = keys.reduce((sum, key) => {
+    const record = report.scenarios[key];
+    sum.count += record.configurations;
+    for (const type of ["faster", "similar", "slower"]) sum[type] += record.timing_class[type] ?? 0;
+    sum.avoided += record.reviews_avoided;
+    sum.added += record.new_reviews;
+    return sum;
+  }, {count:0, faster:0, similar:0, slower:0, avoided:0, added:0});
+  const f = value => countFormat.format(value);
+  setText("catalog-coverage", f(totals.count) + " configurations across " + keys.length +
+    " scenarios · " + Object.keys(report.native.stop_and_rearm).length +
+    " real-process Stop and re-arm drills. Timing screen: " + f(totals.faster) + " faster, " +
+    f(totals.similar) + " similar, " + f(totals.slower) + " slower. Normal settings: " +
+    f(totals.avoided) + " reviews avoided, " + f(totals.added) + " added.");
+  for (const key of [...keys, "four-extra-destinations"]) {
+    const option = make("option", report.catalog[key]?.label ?? "Four extra destinations");
+    option.value = key;
+    select.append(option);
+  }
+  select.disabled = false;
+  el("catalog-show").disabled = false;
+  let generation = 0;
+  async function showSamples() {
+    const nonce = ++generation;
+    const scenario = select.value;
+    const controls = report.catalog[scenario]?.controls ?? {};
+    const index = configurationIndex(controls, form);
+    const params = new URLSearchParams({scenario, index});
+    el("catalog-result").hidden = true;
+    setText("catalog-status", "Loading saved result");
+    try {
+      const row = await request("/api/matrix/row?" + params);
+      if (nonce !== generation) return;
+      renderCatalogRow(report, row, scenario, params);
+      setText("catalog-status", "");
+    } catch {
+      if (nonce === generation) setText("catalog-status", "This saved result is unavailable.");
+    }
+  }
+  function changeScenario() {
+    const controls = report.catalog[select.value]?.controls ?? {};
+    el("catalog-fields").replaceChildren(...inputFields(controls, "catalog-value-"));
+    el("catalog-show").hidden = Object.keys(controls).length === 0;
+    showSamples();
+  }
+  select.addEventListener("change", changeScenario);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    showSamples();
+  });
+  form.addEventListener("input", () => {
+    generation++;
+    el("catalog-result").hidden = true;
+    setText("catalog-status", "");
+  });
+  changeScenario();
+}
+
 let actionVersion = 0;
 
 async function doAction(path, body) {
@@ -557,6 +715,7 @@ async function start() {
   el("stop").addEventListener("click", () => doAction("/api/stop", {}));
   el("arm").addEventListener("click", () => doAction("/api/arm", {}));
   poll();
+  request("/api/matrix").then(renderCatalog).catch(() => setText("catalog-coverage", "Comparison archive unavailable."));
   request("/api/evidence").then(renderSuite).catch(() => setText("suite-hint", "Evidence unavailable"));
 }
 start();

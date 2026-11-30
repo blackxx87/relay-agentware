@@ -22,6 +22,12 @@ Open **Evidence** and find **Ten moves, one review avoided**. In the same synthe
 
 In the **base ten-move case**, both versions saved the same final plan. The median local time from work initiation through readback fell from **126.46 to 76.20 ms (39.7%)** for that case. The [offline comparison guide](evidence/version-comparison/README.md) includes the other cases, replay commands, pinned revisions and verification for all 48 receipts.
 
+### Explore all 19,704 verified settings
+
+Open **Evidence → Every console configuration tested**. Choose any scenario and any allowed values to compare the two saved outcomes, processing times and downloadable receipts. All 15 scenarios and every selection exposed by this console ran against both engines on fresh SQLite boards. This includes the six Ten-move recovery capacities, the recorded Flask release and the published Textile shift with its simulated outage.
+
+The [full results archive](evidence/catalog-comparison.zip) includes each exact configuration, per-event outcomes, inputs and timing samples, plus real-process Stop and re-arm receipts for the default setting of every scenario. The [method and replay guide](evidence/CATALOG-COMPARISON.md) explains the separate timing window, independent ranking check and open-ended import limits.
+
 ### Change one input and watch the decision
 
 Choose **Shared migration** in **Scenarios**. Set the estimate to 21 hours and next week's capacity to 17 hours. Run with those inputs and read the review in **Evidence**. Increase capacity to 18 hours and rerun. The five-hour move now fits without moving either delivery date.

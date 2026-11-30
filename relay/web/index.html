@@ -97,7 +97,7 @@
     </section>
     <section id="version-comparison" class="result evidence-result" aria-labelledby="comparison-title" data-views="evidence" hidden>
       <h2 id="comparison-title">Ten moves, one review avoided</h2>
-      <p class="summary">Same synthetic plan, event and permissions, with four extra allowed destinations. The outcome repeated in all six runs per version.</p>
+      <p class="summary">An additional case with four extra permitted destinations. Both versions received the same plan, event and permissions. Each outcome repeated in all six runs.</p>
 
       <div class="comparison-pair">
         <article class="comparison-card baseline" aria-labelledby="comparison-baseline">
@@ -124,6 +124,39 @@
           <div class="comparison-links">
             <a href="/evidence/comparison/method.md" download>Offline reproduction guide</a>
             <a href="/evidence/comparison/runs.json" download>Run results and SHA-256 digests</a>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section id="catalog-evidence" class="result evidence-result" aria-labelledby="catalog-evidence-title" data-views="evidence" hidden>
+      <h2 id="catalog-evidence-title">Every console configuration tested</h2>
+      <p id="catalog-coverage" class="summary" aria-live="polite">Loading comparison</p>
+      <details id="catalog-explorer">
+        <summary>Explore scenarios and saved results</summary>
+        <div class="detail-content">
+          <label for="catalog-case">Scenario</label>
+          <select id="catalog-case" disabled></select>
+          <form id="catalog-config">
+            <div id="catalog-fields" class="input-fields"></div>
+            <button type="submit" class="secondary" id="catalog-show" disabled>Show saved result</button>
+          </form>
+          <p id="catalog-status" role="status"></p>
+          <div id="catalog-result" hidden>
+            <p id="catalog-selection"></p>
+            <div id="catalog-pair" class="comparison-pair"></div>
+            <p id="catalog-timing"></p>
+            <p id="catalog-source"></p>
+            <details id="catalog-replay">
+              <summary>Offline replay and control receipts</summary>
+              <div class="detail-content">
+                <code id="catalog-command"></code>
+                <dl id="catalog-heads"></dl>
+                <div id="catalog-control-proofs" class="comparison-links"></div>
+              </div>
+            </details>
+          </div>
+          <div class="comparison-links">
+            <a href="/evidence/catalog-comparison.zip" download>Download all results and receipts</a>
           </div>
         </div>
       </details>

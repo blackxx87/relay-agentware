@@ -283,3 +283,13 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
   text-underline-offset: .15rem;
 }
 .comparison-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .65rem; }
+#catalog-coverage { margin-block-end: .8rem; }
+#catalog-case { display: block; margin-block: .22rem .7rem; width: min(100%, 24rem); }
+#catalog-config .input-fields:empty { display: none; }
+#catalog-config button { margin-block: .7rem; }
+#catalog-result .comparison-card { grid-template-rows: auto auto 1fr auto; }
+#catalog-result .comparison-card ol { padding-inline-start: 1.1rem; margin: .35rem 0; }
+#catalog-result .comparison-card li + li { margin-top: .4rem; }
+#catalog-replay { margin-top: .8rem; }
+#catalog-heads { margin: .65rem 0; }
+#catalog-heads dd { margin: 0 0 .35rem; }
