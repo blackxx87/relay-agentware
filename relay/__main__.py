@@ -117,6 +117,7 @@ def build_parser():
     controller.add_argument("database", type=Path)
     controller.add_argument("--stall-write", action="store_true",
                             help="reproduce an unresponsive local adapter before its transaction")
+    controller.add_argument("--inbox", type=Path, help="watch source folders under supervision")
 
     proof = commands.add_parser("verify-proof", help="independently verify an exported audit")
     proof.add_argument("path", type=Path)
@@ -167,7 +168,7 @@ def main():
             observed_loop(board, args)
         elif command == "supervise":
             from relay.supervisor import supervise
-            sys.exit(supervise(board, stall=args.stall_write))
+            sys.exit(supervise(board, stall=args.stall_write, inbox=args.inbox))
         elif command == "trace":
             tail(board, args.follow)
         elif command == "verify":

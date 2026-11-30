@@ -36,10 +36,13 @@ def publish_demo(board, inbox, observations):
         else:
             return
         time.sleep(0.65)
+        staging = inbox.with_name("delivery")
         for index, item in enumerate(observations, 1):
             if not board.is_active(epoch):
                 return
-            publish(inbox / item["source"], f"{index:04d}-update.json", item["event"])
+            publish(staging / item["source"], f"{index:04d}-update.json", item["event"])
+        if board.is_active(epoch):
+            staging.rename(inbox)
     except (OSError, sqlite3.Error):
         board.trace("demo_connector_failed", None, {"transport":"local JSON"})
         board.stop()
@@ -71,15 +74,14 @@ class Console:
             run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=self.output))
             board = Board(run_dir / "board.sqlite")
             drill = mode == "stop-test"
+            run_fixture = with_queued_work(fixture) if drill else fixture
+            inbox = run_dir / "inbox"
+            initialize(board, {**fixture, "observations":[]}, applied=applied)
             if drill:
-                initialize(board, with_queued_work(fixture), applied=applied)
-                command = ["supervise", str(board.path), "--stall-write"]
+                command = ["supervise", str(board.path), "--stall-write", "--inbox", str(inbox)]
             else:
-                inbox = run_dir / "inbox"
-                inbox.mkdir()
-                initialize(board, {**fixture, "observations":[]}, applied=applied)
                 command = ["work", str(board.path), "--inbox", str(inbox), "--continuous",
-                           "--drain", str(len(fixture["observations"])), "--prewrite", "0.35"]
+                           "--drain", str(len(run_fixture["observations"])), "--prewrite", "0.35"]
             try:
                 worker = subprocess.Popen(
                     [sys.executable, "-m", "relay", *command],
@@ -88,8 +90,8 @@ class Console:
             except OSError:
                 board.stop()
                 raise
-            if not drill:
-                Thread(target=publish_demo, args=(board, inbox, fixture["observations"]), daemon=True).start()
+            Thread(target=publish_demo, args=(board, inbox, run_fixture["observations"]),
+                   daemon=True).start()
             self.board, self.worker = board, worker
             self.scenario, self.mode = scenario, mode
             return {"scenario": scenario, "mode": mode}

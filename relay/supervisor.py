@@ -22,7 +22,7 @@ def interrupt(_signal, _frame):
     raise KeyboardInterrupt
 
 
-def supervise(board, *, stall=False):
+def supervise(board, *, stall=False, inbox=None):
     state = board.status()
     if not state["armed"]:
         return 0
@@ -30,6 +30,8 @@ def supervise(board, *, stall=False):
     command = [sys.executable, "-m", "relay", "work", str(board.path), "--epoch", str(epoch)]
     if stall:
         command.append("--stall-write")
+    if inbox is not None:
+        command.extend(["--inbox", str(inbox), "--continuous"])
     previous = signal.signal(signal.SIGTERM, interrupt)
     child = None
     try:

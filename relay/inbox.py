@@ -30,8 +30,8 @@ def publish(directory, name, event):
 class FileInbox:
     def __init__(self, root):
         self.root = root
-        if not root.is_dir():
-            raise ValueError("Connector inbox directory must exist")
+        if not root.parent.is_dir() or root.exists() and not root.is_dir():
+            raise ValueError("Connector inbox needs an existing parent directory")
         self.seen = {}
 
     def scan(self, board, epoch):
