@@ -1,0 +1,322 @@
+{
+  "ten-moves": {
+    "label": "Ten-move recovery",
+    "domain": "Planning proof",
+    "group": "Engineering proofs",
+    "intro": "One estimate rises by ten hours. Two deliveries share the task and ten internal assignments may move.",
+    "plan": {
+      "teams": {
+        "Studio": {
+          "capacity": {
+            "1": 18,
+            "2": 18
+          },
+          "skills": []
+        }
+      },
+      "resources": {},
+      "gates": {},
+      "intake": {},
+      "tasks": {
+        "migration": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 6,
+          "deadline": 1
+        },
+        "customer-a": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 1
+        },
+        "customer-b": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 1
+        },
+        "next-week-locked": {
+          "team": "Studio",
+          "slot": 2,
+          "hours": 8,
+          "deadline": 2
+        },
+        "internal-01": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-02": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-03": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-04": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-05": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-06": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-07": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-08": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-09": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        },
+        "internal-10": {
+          "team": "Studio",
+          "slot": 1,
+          "hours": 1,
+          "deadline": 2,
+          "allow": [
+            [
+              "Studio",
+              2
+            ]
+          ]
+        }
+      },
+      "commitments": {
+        "Customer A": {
+          "deadline": 1,
+          "tasks": [
+            "migration",
+            "customer-a"
+          ]
+        },
+        "Customer B": {
+          "deadline": 1,
+          "tasks": [
+            "migration",
+            "customer-b"
+          ]
+        }
+      },
+      "recovery": {
+        "max_moves": 10
+      }
+    },
+    "reviews": {},
+    "expected": {
+      "outcome": "recover",
+      "tasks": [
+        "internal-01",
+        "internal-02",
+        "internal-03",
+        "internal-04",
+        "internal-05",
+        "internal-06",
+        "internal-07",
+        "internal-08",
+        "internal-09",
+        "internal-10"
+      ]
+    },
+    "observations": [
+      {
+        "source": "estimator",
+        "event": {
+          "event": "ten-move-update",
+          "kind": "estimate",
+          "target": "migration",
+          "value": 16,
+          "version": 1,
+          "reference": "record/ten-move-update"
+        }
+      }
+    ],
+    "controls": {
+      "next-capacity": {
+        "label": "Week 2 team capacity",
+        "unit": "h",
+        "min": 17,
+        "max": 22,
+        "path": [
+          "plan",
+          "teams",
+          "Studio",
+          "capacity",
+          "2"
+        ]
+      }
+    }
+  },
+  "flask-release": {
+    "label": "Public Flask release",
+    "domain": "Published release",
+    "intro": "A public release supplies the dependency date for a local sandbox integration plan.",
+    "plan": {
+      "teams": {
+        "Web": {
+          "capacity": {
+            "2": 8,
+            "3": 8,
+            "4": 8,
+            "5": 8
+          },
+          "skills": []
+        }
+      },
+      "tasks": {
+        "api": {
+          "team": "Web",
+          "slot": 2,
+          "hours": 0,
+          "deadline": 5,
+          "milestone": true
+        },
+        "integration": {
+          "team": "Web",
+          "slot": 3,
+          "hours": 8,
+          "deadline": 5,
+          "allow": [
+            [
+              "Web",
+              5
+            ]
+          ],
+          "depends": [
+            "api"
+          ]
+        },
+        "supplement": {
+          "team": "Web",
+          "slot": 5,
+          "hours": 8,
+          "deadline": 5,
+          "allow": [
+            [
+              "Web",
+              3
+            ]
+          ]
+        }
+      },
+      "commitments": {
+        "Store handoff": {
+          "deadline": 5,
+          "tasks": [
+            "api",
+            "integration",
+            "supplement"
+          ]
+        }
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [
+      {
+        "source": "supplier",
+        "event": {
+          "event": "github/pallets/flask/185264271",
+          "reference": "github/pallets/flask/185264271",
+          "kind": "dependency",
+          "target": "api",
+          "value": 4,
+          "version": 1,
+          "note": "Published at 2024-11-13T18:29:05Z \u00b7 public fields SHA-256 50d2ceebd2c669a0bcdf92a76b9cd578ef5985cbcd25d3e98db91e7783d5e114"
+        }
+      }
+    ],
+    "expected": {
+      "outcome": "recover",
+      "tasks": [
+        "integration",
+        "supplement"
+      ]
+    },
+    "controls": {},
+    "group": "Engineering proofs"
+  }
+}

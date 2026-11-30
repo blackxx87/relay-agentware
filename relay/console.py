@@ -12,9 +12,10 @@ import time
 from urllib.parse import parse_qs, urlsplit
 
 from relay.board import Board
-from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
+from relay.catalog import case_controls, configure, initialize, judge_cases, with_queued_work
 from relay.inbox import publish_batch
 from relay.proof import export_proof
+from relay.releases import archived_release
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -48,7 +49,7 @@ class Console:
     def __init__(self, output):
         self.output = output.resolve()
         self.output.mkdir(parents=True, exist_ok=True)
-        self.cases = cases()
+        self.cases = judge_cases()
         self.state_lock = Lock()
         self.board = None
         self.scenario = None
@@ -67,12 +68,17 @@ class Console:
                 raise ValueError("Choose a supported run mode")
 
             fixture, applied = configure(self.cases[scenario], overrides)
+            if scenario == "flask-release":
+                _, event, provenance = archived_release()
+                fixture["observations"] = [{"source": "supplier", "event": event}]
             run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=self.output))
             board = Board(run_dir / "board.sqlite")
             drill = mode == "stop-test"
             run_fixture = with_queued_work(fixture) if drill else fixture
             inbox = run_dir / "inbox"
             initialize(board, {**fixture, "observations":[]}, applied=applied)
+            if scenario == "flask-release":
+                board.trace("source_provenance", None, {**provenance, "mode":"recorded public release"})
             if drill:
                 command = ["supervise", str(board.path), "--stall-write", "--inbox", str(inbox)]
             else:
@@ -185,6 +191,9 @@ def handler(console, port):
                         self.reply(proof, download="relay-audit.json")
                 elif path == "/api/cases":
                     self.reply({key: {**{k: case[k] for k in ("label", "domain", "intro")},
+                                      "group": case.get("group", "Scenario catalog"),
+                                      "data": ("Recorded public GitHub release · Sandbox plan"
+                                               if key == "flask-release" else "Synthetic sandbox data"),
                                       "controls": case_controls(case)}
                                 for key, case in console.cases.items()})
                 elif path == "/api/evidence":

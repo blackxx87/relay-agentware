@@ -5,11 +5,16 @@ import json
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "examples" / "scenarios.json"
+CHALLENGES = CATALOG.with_name("challenges.json")
 INPUT_LIMIT = 32_768
 
 
 def cases(path=CATALOG):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def judge_cases():
+    return {**cases(), **cases(CHALLENGES)}
 
 
 def read_input(path, as_text=False, *, limit=INPUT_LIMIT):

@@ -11,8 +11,8 @@ import time
 import unittest
 
 from relay.agent import decide, process_next
-from relay.board import Board, StaleBoard, Stopped, digest
-from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
+from relay.board import Board, LostClaim, StaleBoard, Stopped, digest
+from relay.catalog import case_controls, cases, configure, initialize, judge_cases, with_queued_work
 from relay.inbox import publish
 from relay.proof import export_proof, verify_proof
 from relay.triage import route
@@ -199,12 +199,12 @@ class RelayTests(unittest.TestCase):
         original = board.finish
         raced = []
 
-        def concurrent_change(*args):
+        def concurrent_change(*args, **kwargs):
             if not raced:
                 raced.append(True)
                 with board.writing() as connection:
                     connection.execute("UPDATE state SET revision=revision+1")
-            return original(*args)
+            return original(*args, **kwargs)
 
         board.finish = concurrent_change
         result = process_next(board)
@@ -269,7 +269,7 @@ class RelayTests(unittest.TestCase):
         row_ref = []
         original = board.finish
 
-        def interrupted(*args):
+        def interrupted(*args, **kwargs):
             row_ref.extend(args)
             raise TimeoutError("connector timed out before commit")
 
@@ -668,6 +668,173 @@ class RelayTests(unittest.TestCase):
         board.submit("owner", owner)
         self.assertEqual(process_next(board)["outcome"], "approved")
         self.assertEqual(board.status()["plan"]["tasks"]["extra-section"]["hours"], 5)
+
+
+    def test_47_ten_moves_or_explicit_capacity_review(self):
+        case = judge_cases()["ten-moves"]
+        for capacity, wanted in ((18, "recover"), (17, "review")):
+            with self.subTest(capacity=capacity):
+                fixture, applied = configure(case, {"next-capacity": capacity})
+                board = Board(self.location / f"capacity-{capacity}.sqlite")
+                initialize(board, fixture, applied=applied)
+                receipt = process_next(board)
+                self.assertEqual((receipt["outcome"], receipt["readback"]), (wanted, "current"))
+                self.assertEqual(len(receipt["moves"]), 10 if capacity == 18 else 0)
+                self.assertEqual(board.status()["revision"], 1)
+                decision = self.await_trace(board, "decided")["body"]
+                self.assertEqual(decision["search"]["status"], "optimal" if capacity == 18 else "infeasible")
+                if capacity == 17:
+                    failed = decision["search"]["rejected"]
+                    self.assertTrue(any("Studio/2: 18/17h team capacity" in item["issues"] for item in failed))
+
+    def test_48_existing_plan_cannot_commit_a_larger_repair(self):
+        fixture = judge_cases()["ten-moves"]
+        plan = fixture["plan"]
+        del plan["recovery"]
+        board = Board(self.db)
+        initialize(board, fixture)
+        row = board.claim()
+        snapshot = board.snapshot("estimate/migration")
+        capable = deepcopy(snapshot)
+        capable["plan"]["recovery"] = {"max_moves": 10}
+        decision = decide(capable, json.loads(row["body"]), lambda: False)
+        self.assertEqual(len(decision["moves"]), 10)
+        with self.assertRaises(PermissionError):
+            board.finish(row["job"], row["epoch"], snapshot["revision"], "estimate/migration", decision)
+        self.assertEqual(board.status()["revision"], 0)
+        baseline = decide(snapshot, json.loads(row["body"]), lambda: False)
+        self.assertEqual(baseline["search"]["status"], "move_limit")
+
+    def test_49_crashed_claim_is_recovered_and_old_attempt_is_fenced(self):
+        board = self.board()
+        crash = subprocess.run([sys.executable, "-c",
+            "from relay.board import Board; import os,sys; "
+            "assert Board(sys.argv[1]).claim(); os._exit(19)", str(self.db)], cwd=ROOT, timeout=5)
+        self.assertEqual(crash.returncode, 19)
+        job = "estimator/migration-19h"
+        self.assertIsNone(board.claim())
+        snapshot = board.snapshot("estimate/migration")
+        decision = decide(snapshot, CATALOG["shared-migration"]["observations"][0]["event"], lambda: False)
+        with board.writing() as db:
+            db.execute("UPDATE claims SET expires_ns=0 WHERE job=?", (job,))
+        second = board.claim()
+        self.assertEqual(second["generation"], 2)
+        with self.assertRaises(LostClaim):
+            board.finish(job, second["epoch"], 0, "estimate/migration", decision, generation=1)
+        board.finish(job, second["epoch"], 0, "estimate/migration", decision, generation=2)
+        self.assertEqual(board.verify(job)["readback"], "current")
+        self.assertEqual(board.status()["revision"], 1)
+
+    def test_50_restart_after_commit_reconciles_without_replaying(self):
+        board = self.board()
+        script = """
+from relay.agent import process_next
+from relay.board import Board
+import os
+import sys
+process_next(Board(sys.argv[1]), faults={"ack": lambda: os._exit(19)})
+"""
+        crash = subprocess.run([sys.executable, "-c", script, str(self.db)], cwd=ROOT, timeout=5)
+        self.assertEqual(crash.returncode, 19)
+        self.assertEqual(board.status()["revision"], 1)
+        context = self.control("work")
+        self.assertEqual(context["readback"], "current")
+        self.assertEqual(board.status()["revision"], 1)
+        self.assertEqual(len([x for x in board.audit() if x["action"] == "board_committed"]), 1)
+
+    def test_51_two_expired_attempts_are_left_for_review(self):
+        board = self.board()
+        initial = board.claim()
+        for generation in (1, 2):
+            with board.writing() as db:
+                db.execute("UPDATE claims SET expires_ns=0")
+            row = board.claim()
+            if generation == 1:
+                self.assertEqual(row["generation"], 2)
+            else:
+                self.assertIsNone(row)
+        self.assertEqual(board.status()["jobs"][initial["job"]], "needs_review")
+        self.assertEqual(board.status()["revision"], 0)
+        self.await_trace(board, "claim_abandoned")
+
+    def test_52_public_release_replay_has_stable_identity_and_receipt(self):
+        from relay.releases import archived_release, map_release
+
+        mapping, item, source = archived_release()
+        self.assertEqual(source["record"]["id"], 185264271)
+        self.assertEqual(item["value"], 4)
+        fixture = judge_cases()["flask-release"]
+        board = Board(self.db)
+        initialize(board, {**fixture, "observations": []})
+        board.submit("supplier", item)
+        result = process_next(board)
+        self.assertEqual((result["outcome"], result["readback"]), ("recover", "current"))
+        same, _ = map_release(source["record"], mapping)
+        self.assertTrue(Board(self.db).submit("supplier", same)["duplicate"])
+        self.assertIsNone(process_next(board))
+        self.assertEqual(board.status()["revision"], 1)
+
+    def test_53_minimum_cardinality_zero_through_ten(self):
+        template = judge_cases()["ten-moves"]
+        for expected in range(11):
+            with self.subTest(expected=expected):
+                fixture = deepcopy(template)
+                fixture["observations"][0]["event"]["value"] = 6 + expected
+                board = Board(self.location / f"minimum-{expected}.sqlite")
+                initialize(board, fixture)
+                result = process_next(board)
+                self.assertEqual(len(result["moves"]), expected)
+                self.assertEqual(result["readback"], "current")
+                self.assertEqual(board.status()["observed"]["commitments"], {
+                    "Customer A": {"finish": 1, "promised": 1},
+                    "Customer B": {"finish": 1, "promised": 1},
+                })
+
+    def test_54_solver_can_reject_a_plausible_first_move(self):
+        fixture = judge_cases()["ten-moves"]
+        p = fixture["plan"]
+        p["teams"]["Studio"]["capacity"] = {"1": 12, "2": 2, "3": 2}
+        p["tasks"] = {key: p["tasks"][key] for key in ("migration", "customer-a", "customer-b")}
+        p["tasks"].update({
+            "A": {"team": "Studio", "slot": 1, "hours": 2, "deadline": 3,
+                  "allow": [["Studio", 2], ["Studio", 3]]},
+            "B": {"team": "Studio", "slot": 1, "hours": 2, "deadline": 3, "allow": [["Studio", 2]]},
+        })
+        fixture["observations"][0]["event"]["value"] = 10
+        board = Board(self.db)
+        initialize(board, fixture)
+        result = process_next(board)
+        self.assertEqual([(move["task"], move["to"][1]) for move in result["moves"]], [("A", 3), ("B", 2)])
+        self.assertEqual(result["readback"], "current")
+
+
+    def test_55_unattended_stall_times_out_without_any_write(self):
+        board = self.board()
+        run = subprocess.run(self.cmd("supervise", "--stall-write"), cwd=ROOT,
+                             check=True, capture_output=True, text=True, timeout=15)
+        self.assertEqual(run.returncode, 0)
+        self.assertTrue(board.status()["armed"])
+        self.assertEqual(board.status()["revision"], 0)
+        self.assertEqual(board.status()["jobs"]["estimator/migration-19h"], "needs_review")
+        steps = [row["action"] for row in board.audit()]
+        self.assertEqual(steps.count("supervisor_timeout"), 2)
+        self.assertNotIn("board_committed", steps)
+
+
+    def test_56_eleven_required_moves_ends_in_review_without_partial_writes(self):
+        fixture = judge_cases()["ten-moves"]
+        plan = fixture["plan"]
+        plan["teams"]["Studio"]["capacity"] = {"1": 19, "2": 19}
+        plan["tasks"]["internal-11"] = deepcopy(plan["tasks"]["internal-10"])
+        fixture["observations"][0]["event"]["value"] = 17
+        board = Board(self.db)
+        initialize(board, fixture)
+        result = process_next(board)
+        self.assertEqual(result["outcome"], "review")
+        self.assertEqual(result["moves"], [])
+        reason = self.await_trace(board, "decided")["body"]
+        self.assertEqual(reason["search"]["status"], "move_limit")
+        self.assertEqual(sum(task["slot"] == 2 for task in board.status()["plan"]["tasks"].values()), 1)
 
 
 if __name__ == "__main__":

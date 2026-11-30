@@ -13,6 +13,21 @@ function setText(id, text) {
   if (el(id).textContent !== text) el(id).textContent = text;
 }
 
+const viewButtons = [...document.querySelectorAll("[data-show]")];
+const viewPanels = [...document.querySelectorAll("[data-views]")];
+
+function showView(name) {
+  for (const button of viewButtons) {
+    if (button.dataset.show === name) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  }
+  for (const panel of viewPanels) panel.hidden = !panel.dataset.views.split(" ").includes(name);
+}
+
+for (const button of viewButtons) {
+  button.addEventListener("click", () => showView(button.dataset.show));
+}
+
 async function request(path, body) {
   const options = body ? {
     method: "POST",
@@ -55,6 +70,7 @@ function movement(move) {
 function renderInputs() {
   const controls = state.cases[field.value]?.controls ?? {};
   const fields = [];
+  setText("dataset", state.cases[field.value]?.data ?? "Synthetic sandbox data");
   for (const [key, spec] of Object.entries(controls)) {
     const group = make("div", undefined, "input-field");
     const input = make(spec.choices ? "select" : "input");
@@ -85,19 +101,24 @@ function renderInputs() {
     }
     fields.push(group);
   }
+  setText("input-hint", fields.length ? fields.length + (fields.length === 1 ? " adjustable input" : " adjustable inputs") : "Fixed public record");
+  if (!fields.length) fields.push(make("p", "This case replays a fixed public release"));
   el("input-fields").replaceChildren(...fields);
-  setText("input-hint", fields.length ? fields.length + " adjustable inputs" : "Default scenario");
 }
 
 function runScenario(mode) {
   const form = el("scenario-inputs");
   if (!form.checkValidity()) {
+    showView("scenarios");
     el("input-panel").open = true;
     form.reportValidity();
     return;
   }
   const inputs = Object.fromEntries([...form.querySelectorAll("[name]")].map(input =>
     [input.name, input.type === "number" ? input.valueAsNumber : input.value]));
+  showView("run");
+  el("decision-panel").open = false;
+  el("audit-panel").open = false;
   doAction("/api/run", {scenario: field.value, mode, inputs});
 }
 
@@ -163,6 +184,16 @@ function renderDecision(decision, stateView, inputs) {
     make("p", "Evidence " + decision.source_reference + " · version " + decision.source_version),
     make("p", decision.reason[0].toUpperCase() + decision.reason.slice(1)),
   ];
+  const provenance = last(stateView.audit ?? [], "source_provenance");
+  if (provenance) {
+    const link = make("a", provenance.record.html_url);
+    link.href = provenance.record.html_url;
+    link.rel = "noopener noreferrer";
+    const description = make("p", provenance.mode + " · " + provenance.record.published_at
+      + " · mapped to slot " + provenance.mapped_slot + " " + provenance.timezone);
+    description.append(document.createTextNode(" · "), link);
+    children.push(description);
+  }
   if (inputs) {
     const list = make("ul");
     for (const item of Object.values(inputs)) {
@@ -179,7 +210,8 @@ function renderDecision(decision, stateView, inputs) {
   if (decision.moves.length) {
     const list = make("ul");
     for (const move of decision.moves) list.append(make("li", movement(move)));
-    children.push(list);
+    const inStorage = stateView.armed && last(stateView.audit ?? [], "readback")?.readback === "current";
+    children.push(make("p", inStorage ? "Applied moves" : "Proposed moves"), list);
   }
   if (decision.search) {
     const count = decision.search.checked;
@@ -190,7 +222,7 @@ function renderDecision(decision, stateView, inputs) {
       const newIssues = [...new Set(rejected)].filter(issue => !issues.includes(issue));
       if (newIssues.length) {
         const constraints = make("ul");
-        for (const issue of newIssues.slice(0, 3)) constraints.append(make("li", issue));
+        for (const issue of newIssues.slice(-3)) constraints.append(make("li", issue));
         children.push(make("p", "What blocked the attempted repair"), constraints);
       }
     }
@@ -280,9 +312,10 @@ function showState(view) {
   if (verified) {
     const count = decision.affected_commitments.length;
     const commitments = count ? " · " + count + " affected " + (count === 1 ? "commitment" : "commitments") + " checked" : "";
+    const repair = receipt.moves.length > 2 ? receipt.moves.length + " tasks moved"
+      : receipt.moves.map(move => pretty(move.task) + " (" + move.hours + "h)").join(", ") + " moved";
     const labels = {
-      recover: receipt.moves.map(move => pretty(move.task) + " (" + move.hours + "h)").join(", ")
-        + " moved" + commitments,
+      recover: repair + commitments,
       review: "Review recorded · " + decision.reason,
       resolved: "Review resolved · verified approval is on the board",
       observe: "Update recorded · delivery plan meets its constraints",
@@ -298,8 +331,23 @@ function showState(view) {
   } else if (events.at(-1)?.action === "operator_arm") {
     message = "Ready for a new run · cancelled work stays cancelled";
   }
+  if (Object.values(view.jobs ?? {}).includes("needs_review")) {
+    message = "An attempt timed out twice. The pending write was blocked and needs review";
+  }
   if (view.worker === "error") message = "Worker exited with an error · inspect the live audit trail";
   setText("outcome", message);
+  setText("evidence-outcome", message);
+  setText("evidence-title", view.scenario ? state.cases[view.scenario]?.label ?? "Run evidence" : "Run evidence");
+  el("evidence-revision").hidden = !Number.isInteger(view.revision);
+  if (Number.isInteger(view.revision)) {
+    const status = verified ? "Verified revision " : "Stored revision ";
+    setText("evidence-revision", status + view.revision);
+  }
+  const protectedDates = verified && receipt.outcome === "recover"
+    ? decision.affected_commitments.map(name => name + " · slot " + view.observed.commitments[name].promised)
+    : [];
+  el("protected-dates").hidden = !protectedDates.length;
+  if (protectedDates.length) setText("protected-dates", "Dates kept: " + protectedDates.join(" · "));
 
   const stageEvents = ["observed", "decided", "board_committed", "readback"];
   const progress = el("stages");
@@ -326,6 +374,8 @@ function showState(view) {
   }
   setText("stop-hint", killed ? "Writes blocked until re-armed" : "Try stopping a pending write");
   el("kill-receipt").hidden = !stop;
+  el("stop-summary").hidden = !stop;
+  el("evidence-stop").hidden = !stop;
   if (stop) {
     const initial = last(events, "board_initialized");
     const unchanged = initial?.plan_hash === view.plan_hash && view.revision === initial.revision;
@@ -333,8 +383,11 @@ function showState(view) {
     const supervised = last(events, "supervisor_stopped");
     const exitLabel = supervised?.worker_exit === "terminated" ? "stalled worker terminated"
       : running ? "waiting for worker exit" : "worker exited";
-    setText("kill-receipt", "Stopped at revision " + stop.last_committed_revision + " · "
-      + stop.cancelled.length + " cancelled · " + exitLabel + integrity);
+    const receipt = "No further commit allowed for these jobs · "
+      + stop.cancelled.length + " cancelled · " + exitLabel + integrity;
+    setText("kill-receipt", "Stopped at revision " + stop.last_committed_revision + " · " + receipt);
+    setText("stop-summary", receipt);
+    setText("evidence-stop", receipt);
   }
 
   const distinct = [view.scenario, view.worker, events.at(-1)?.at_ns].join("/");
@@ -434,10 +487,18 @@ async function start() {
   }
   state.offline = false;
   showAlert();
+  const groups = new Map();
   for (const [key, item] of Object.entries(state.cases)) {
+    const groupLabel = item.group === "Engineering proofs" ? item.group : item.domain;
+    if (!groups.has(groupLabel)) {
+      const group = make("optgroup");
+      group.label = groupLabel;
+      groups.set(groupLabel, group);
+      field.append(group);
+    }
     const option = make("option", item.label);
     option.value = key;
-    field.append(option);
+    groups.get(groupLabel).append(option);
   }
   renderInputs();
   field.addEventListener("change", () => {

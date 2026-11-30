@@ -4,8 +4,13 @@ from collections import defaultdict
 from copy import deepcopy
 from itertools import combinations, product
 
-MAX_MOVE_TASKS = 2
+MAX_MOVE_TASKS = 10
+LEGACY_MOVE_TASKS = 2
 MAX_ALTERNATIVES = 5_000
+
+
+def move_limit(plan):
+    return plan.get("recovery", {}).get("max_moves", LEGACY_MOVE_TASKS)
 
 
 def inspect(plan):
@@ -102,23 +107,34 @@ def recover(plan, cancelled=lambda: False):
     options = list(available_moves(plan))
     checked = 0
     rejected = []
-    for count in range(1, MAX_MOVE_TASKS + 1):
+    nearest = None
+    limit = move_limit(plan)
+    for count in range(1, min(limit, len(options)) + 1):
         best = None
         feasible = 0
         for group in combinations(options, count):
             for moves in product(*group):
                 if checked >= MAX_ALTERNATIVES:
-                    return None, [], {"checked": checked, "bounded": True, "rejected": rejected}
+                    return None, [], {"checked": checked, "status": "budget_exhausted",
+                                      "move_limit": limit, "rejected": rejected}
                 if checked % 16 == 0 and cancelled():
                     raise InterruptedError("execution gate closed during search")
                 checked += 1
                 candidate = deepcopy(plan)
                 for key, team, slot in moves:
                     candidate["tasks"][key].update(team=team, slot=slot)
-                reasons = inspect(candidate)["issues"]
+                assessment = inspect(candidate)
+                reasons = assessment["issues"]
                 if reasons:
+                    example = {"moves": moves, "issues": reasons}
                     if len(rejected) < 4:
-                        rejected.append({"moves": moves, "issues": reasons})
+                        rejected.append(example)
+                    overflow = sum(max(0, item["used"] - item["limit"])
+                                   for group in ("equipment", "load")
+                                   for item in assessment[group].values())
+                    proximity = (len(reasons), overflow, -count)
+                    if nearest is None or proximity < nearest[0]:
+                        nearest = (proximity, example)
                     continue
                 feasible += 1
                 rank = move_priority(plan, moves)
@@ -134,5 +150,9 @@ def recover(plan, cancelled=lambda: False):
                 for key, team, slot in moves
             ]
             return candidate, changes, {"checked": checked, "feasible_at_best_size": feasible,
+                                         "status": "optimal", "move_limit": limit,
                                          "winning_rank": rank[:4], "rejected": rejected}
-    return None, [], {"checked": checked, "rejected": rejected}
+    status = "move_limit" if len(options) > limit else "infeasible"
+    if nearest and nearest[1] not in rejected:
+        rejected.append(nearest[1])
+    return None, [], {"checked": checked, "status": status, "move_limit": limit, "rejected": rejected}

@@ -5,6 +5,8 @@ import subprocess
 import sys
 import time
 
+from relay.board import CLAIM_SECONDS
+
 GRACE_SECONDS = 0.25
 
 
@@ -39,7 +41,26 @@ def supervise(board, *, stall=False, inbox=None):
         while board.is_active(epoch):
             exit_code = child.poll()
             if exit_code is not None:
-                return exit_code
+                if not exit_code or "running" not in board.status()["jobs"].values():
+                    return exit_code
+                deadline = time.monotonic() + CLAIM_SECONDS + GRACE_SECONDS
+                while board.is_active(epoch) and not board.expired_claim(epoch, child.pid):
+                    if time.monotonic() >= deadline:
+                        return exit_code
+                    time.sleep(0.03)
+                if board.is_active(epoch):
+                    board.trace("supervisor_worker_exit", None, {"returncode": exit_code, "epoch": epoch})
+                    board.recover_expired(epoch, child.pid)
+                    child = subprocess.Popen(command)
+                continue
+            expired = board.expired_claim(epoch, child.pid)
+            if expired:
+                reap(child)
+                board.trace("supervisor_timeout", expired, {"worker_exit": "terminated", "epoch": epoch})
+                board.recover_expired(epoch, child.pid)
+                if board.is_active(epoch):
+                    child = subprocess.Popen(command)
+                continue
             time.sleep(0.02)
 
         started = time.monotonic()

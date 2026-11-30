@@ -3,10 +3,11 @@
 from contextlib import contextmanager
 from hashlib import sha256
 import json
+import os
 import sqlite3
 import time
 
-from relay.planner import inspect
+from relay.planner import inspect, move_limit
 from relay.plans import validate_plan
 from relay.policy import apply_authorization, apply_observation, envelope_error
 
@@ -17,6 +18,18 @@ class StaleBoard(RuntimeError):
 
 class Stopped(RuntimeError):
     pass
+
+
+class LostClaim(RuntimeError):
+    pass
+
+
+CLAIM_SECONDS = 5
+MAX_CLAIM_ATTEMPTS = 2
+CLAIMS_SCHEMA = """CREATE TABLE IF NOT EXISTS claims (
+    job TEXT PRIMARY KEY, generation INTEGER NOT NULL, expires_ns INTEGER NOT NULL,
+    worker_pid INTEGER NOT NULL
+)"""
 
 
 def encode(value):
@@ -90,6 +103,7 @@ class Board:
             for statement in SCHEMA.strip().split(";"):
                 if statement.strip():
                     db.execute(statement)
+            db.execute(CLAIMS_SCHEMA)
             db.execute("INSERT INTO state VALUES (1, 0, 1, 1, ?)", (encode(plan),))
             for key, value in reviews.items():
                 db.execute("INSERT INTO reviews VALUES (?, 'open', ?)", (key, encode(value)))
@@ -166,29 +180,105 @@ class Board:
             self.log(db, "queued", job, details)
             return {"job": job, "status": "queued"}
 
+    @staticmethod
+    def requeue_expired(db, epoch, now, worker_pid=None):
+        expired = db.execute(
+            "SELECT inbox.job, claims.generation FROM inbox LEFT JOIN claims USING(job) "
+            "WHERE inbox.epoch=? AND inbox.status='running' "
+            "AND (claims.generation IS NULL OR claims.expires_ns<=?) "
+            "AND (? IS NULL OR claims.worker_pid=?) ORDER BY inbox.rowid",
+            (epoch, now, worker_pid, worker_pid),
+        )
+        for attempt in expired.fetchall():
+            generation = attempt["generation"]
+            retry = generation is not None and generation < MAX_CLAIM_ATTEMPTS
+            db.execute("UPDATE inbox SET status=? WHERE job=?",
+                       ("queued" if retry else "needs_review", attempt["job"]))
+            self.log(db, "claim_requeued" if retry else "claim_abandoned", attempt["job"],
+                     {"generation": generation, "reason": (
+                         "claim expired" if generation is not None else "legacy claim has no lease"
+                     )})
+
+    def recover_expired(self, epoch, worker_pid):
+        with self.writing() as db:
+            state = self.control(db)
+            if state["armed"] and state["epoch"] == epoch:
+                self.requeue_expired(db, epoch, time.time_ns(), worker_pid)
+
     def claim(self, expected_epoch=None):
         with self.writing() as db:
             state = self.control(db)
             if not state["armed"] or expected_epoch is not None and state["epoch"] != expected_epoch:
                 return None
+            db.execute(CLAIMS_SCHEMA)
+            now = time.time_ns()
+            self.requeue_expired(db, state["epoch"], now)
             row = db.execute(
-                "SELECT * FROM inbox WHERE epoch=? AND status='queued' ORDER BY rowid LIMIT 1",
+                "SELECT inbox.*, COALESCE(claims.generation, 0) AS last_generation "
+                "FROM inbox LEFT JOIN claims USING(job) "
+                "WHERE inbox.epoch=? AND inbox.status='queued' ORDER BY inbox.rowid LIMIT 1",
                 (state["epoch"],),
             ).fetchone()
             if row:
+                generation = row["last_generation"] + 1
+                expires = now + CLAIM_SECONDS * 10**9
+                db.execute("INSERT OR REPLACE INTO claims VALUES (?, ?, ?, ?)",
+                           (row["job"], generation, expires, os.getpid()))
                 db.execute("UPDATE inbox SET status='running' WHERE job=?", (row["job"],))
-                self.log(db, "claimed", row["job"], {"epoch": state["epoch"]})
-                return dict(row)
+                self.log(db, "claimed", row["job"],
+                         {"epoch": state["epoch"], "generation": generation, "expires_ns": expires})
+                return {**dict(row), "generation": generation}
 
-    def retire(self, job, epoch, reason):
-        """Reject invalid input or release an interrupted job only while armed."""
+    @staticmethod
+    def require_claim(db, job, generation):
+        claim = db.execute("SELECT generation, expires_ns FROM claims WHERE job=?", (job,)).fetchone()
+        if not claim or claim["generation"] != generation or claim["expires_ns"] <= time.time_ns():
+            raise LostClaim("attempt no longer owns the write")
+
+    def check_claim(self, job, epoch, generation):
+        with self.reading() as db:
+            state = self.control(db)
+            if not state["armed"] or state["epoch"] != epoch:
+                raise Stopped("board write fence is closed")
+            self.require_claim(db, job, generation)
+
+    def expired_claim(self, epoch, worker_pid):
+        with self.reading() as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name='claims'").fetchone():
+                return None
+            row = db.execute(
+                "SELECT inbox.job FROM inbox JOIN claims USING(job) "
+                "WHERE epoch=? AND status='running' AND worker_pid=? AND expires_ns<=? "
+                "ORDER BY inbox.rowid LIMIT 1",
+                (epoch, worker_pid, time.time_ns()),
+            ).fetchone()
+            return row["job"] if row else None
+
+    def retire(self, job, epoch, reason, *, generation=1):
+        """Reject input only while the current attempt holds the write gate."""
         with self.writing() as db:
             state = self.control(db)
             if not state["armed"] or state["epoch"] != epoch:
                 return {"status": "cancelled", "job": job}
+            self.require_claim(db, job, generation)
             db.execute("UPDATE inbox SET status='rejected' WHERE job=? AND status='running'", (job,))
             self.log(db, "rejected", job, {"reason": reason})
             return {"status": "rejected", "job": job, "reason": reason}
+
+    def unverified_receipts(self):
+        with self.reading() as db:
+            return [r["job"] for r in db.execute(
+                "SELECT receipts.job FROM receipts "
+                "WHERE NOT EXISTS (SELECT 1 FROM audit WHERE audit.job=receipts.job "
+                "AND audit.action='readback') ORDER BY receipts.revision"
+            )]
+
+    def record_readback(self, job, result):
+        with self.writing() as db:
+            prior = db.execute("SELECT body FROM audit WHERE job=? AND action='readback' "
+                               "ORDER BY seq DESC LIMIT 1", (job,)).fetchone()
+            if not prior or json.loads(prior["body"]) != result:
+                self.log(db, "readback", job, result)
 
     def snapshot(self, topic):
         with self.reading() as db:
@@ -202,7 +292,7 @@ class Board:
                     "seen": dict(seen) if seen else None, "proposal": dict(proposal) if proposal else None,
                     "review": dict(review) if review else None}
 
-    def finish(self, job, epoch, revision, topic, decision):
+    def finish(self, job, epoch, revision, topic, decision, *, generation=1):
         """Enforce epoch, revision and permission in the same transaction as the write."""
         with self.writing() as db:
             state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
@@ -218,6 +308,7 @@ class Board:
                 return json.loads(receipt["body"])
             if row["status"] != "running" or row["epoch"] != epoch:
                 raise PermissionError("job has no current claim")
+            self.require_claim(db, job, generation)
             if state["revision"] != revision:
                 raise StaleBoard("board changed after observation")
 
@@ -263,7 +354,7 @@ class Board:
             if accepted:
                 plan = candidate
             recorded = set()
-            if len(moves) > 2 or moves and not accepted:
+            if len(moves) > move_limit(plan) or moves and not accepted:
                 raise PermissionError("unapproved change size or evidence")
             for move in moves:
                 key, (team, slot) = move["task"], move["to"]
@@ -294,6 +385,7 @@ class Board:
                 db.execute("UPDATE reviews SET status='resolved', evidence=? WHERE topic=?",
                            (encode(decision), review_topic))
 
+            self.require_claim(db, job, generation)
             revision += 1
             db.execute("UPDATE state SET revision=?, plan=? WHERE id=1", (revision, encode(plan)))
             db.execute("UPDATE inbox SET status='done' WHERE job=?", (job,))

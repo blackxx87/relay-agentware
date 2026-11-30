@@ -182,3 +182,26 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 .proof-actions code { overflow-wrap: anywhere; }
 
 .selector .dataset { margin-top: .4rem; font-size: .73rem; line-height: 1.35; }
+
+.views { display: flex; gap: .55rem; margin-top: 1.15rem; }
+.views button { flex: 1; max-width: 10rem; color: #dce7ff; background: #17233e; border: 1px solid #526286; }
+.views button:hover { background: #263354; }
+.views button[aria-current] { color: #211846; background: #ded5ff; border-color: #ded5ff; }
+.selector .drill { margin-top: .48rem; }
+.evidence-result { margin-top: 1.05rem; }
+.evidence-result .proof-actions { margin-block-start: .85rem; }
+.result .evidence-note { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+#stop-summary { color: var(--warn); }
+@media (max-width: 460px) {
+  .bar .controls { flex-wrap: nowrap; }
+  .views { gap: .32rem; margin-top: .75rem; }
+  .views button { padding-inline: .45rem; }
+}
+
+.detail-content a { color: var(--violet); text-underline-offset: .15rem; }
+
+@media (max-width: 460px) {
+  .intro { gap: .8rem; padding-block: 1.05rem .85rem; }
+  .intro h1 { font-size: 2.65rem; }
+  .intro p { font-size: .91rem; margin-top: .45rem; }
+}

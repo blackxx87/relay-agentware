@@ -8,7 +8,7 @@ import sys
 from threading import Event
 import time
 
-from relay.agent import process_next
+from relay.agent import process_next, readback
 from relay.board import Board
 from relay.catalog import CATALOG, cases, initialize, read_input
 from relay.proof import export_proof, verify_proof
@@ -33,6 +33,8 @@ def observed_loop(board, args):
     faults = {"write": stall_write} if args.stall_write else None
     if inbox:
         board.trace("inbox_watching", None, {"transport":"connector JSON", "epoch":epoch})
+    for job in board.unverified_receipts():
+        show(readback(board, job, {}))
     while board.is_active(epoch):
         if inbox:
             inbox.scan(board, epoch)
@@ -108,6 +110,11 @@ def build_parser():
     enqueue.add_argument("path", type=Path)
     enqueue.add_argument("--text", action="store_true", help="ingest untrusted text as data")
 
+    release = commands.add_parser("release-event", help="map a public release to a local event")
+    release.add_argument("--live", action="store_true", help="read the configured public GitHub release")
+    release.add_argument("--record", type=Path, help="use a different recorded release and mapping")
+    release.add_argument("--output", type=Path, help="write the event into an explicit local connector path")
+
     worker = commands.add_parser("work", help="process queued observations")
     worker.add_argument("database", type=Path)
     worker.add_argument("--continuous", action="store_true")
@@ -149,6 +156,16 @@ def main():
             show({"id": key, **{k: case[k] for k in ("label", "domain", "intro")}})
     elif command == "demo":
         demo(args)
+    elif command == "release-event":
+        from relay.inbox import publish
+        from relay.releases import archived_release, fetch_release, map_release
+        mapping, event, evidence = archived_release(args.record) if args.record else archived_release()
+        if args.live:
+            event, evidence = map_release(fetch_release(mapping), mapping)
+        result = {"event":event, "provenance": evidence, "mode": "live" if args.live else "recorded"}
+        if args.output:
+            publish(args.output.parent, args.output.name, event)
+        show(result)
     elif command == "verify-proof":
         show(verify_proof(json.loads(args.path.read_text()), expected_head=args.head))
     elif command == "ui":

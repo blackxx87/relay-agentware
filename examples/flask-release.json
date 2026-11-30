@@ -1,0 +1,20 @@
+{
+  "mapping": {
+    "owner": "pallets",
+    "repository": "flask",
+    "tag": "3.1.0",
+    "timezone": "UTC",
+    "day_one": "2024-11-10",
+    "target": "api",
+    "source_version": 1
+  },
+  "record": {
+    "id": 185264271,
+    "tag_name": "3.1.0",
+    "published_at": "2024-11-13T18:29:05Z",
+    "html_url": "https://github.com/pallets/flask/releases/tag/3.1.0",
+    "draft": false,
+    "prerelease": false
+  },
+  "fields_sha256": "50d2ceebd2c669a0bcdf92a76b9cd578ef5985cbcd25d3e98db91e7783d5e114"
+}

@@ -1,5 +1,6 @@
 """Validate an operational plan at the local board import boundary."""
 
+from relay.planner import MAX_MOVE_TASKS
 from relay.policy import is_int, valid_name
 
 SECTIONS = {"teams", "resources", "gates", "tasks", "commitments", "intake"}
@@ -22,6 +23,12 @@ def validate_plan(plan):
     if not isinstance(plan, dict) or not SECTIONS <= plan.keys() \
             or any(not isinstance(plan[key], dict) for key in SECTIONS):
         raise ValueError("Plan requires teams, resources, gates, tasks, commitments and intake objects")
+
+    if "recovery" in plan:
+        policy = plan["recovery"]
+        if not isinstance(policy, dict) or policy.keys() != {"max_moves"} \
+                or not is_int(policy["max_moves"], 1, MAX_MOVE_TASKS):
+            raise ValueError(f"Recovery policy requires max_moves from 1 to {MAX_MOVE_TASKS}")
 
     teams, resources, gates = (plan[section] for section in ("teams", "resources", "gates"))
     for key, team in teams.items():

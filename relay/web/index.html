@@ -20,7 +20,12 @@
     </div>
   </header>
   <main id="main" class="wrap" tabindex="-1">
-    <section class="intro" aria-labelledby="title">
+    <nav class="views" aria-label="Console views">
+      <button type="button" data-show="run" aria-current="true">Run</button>
+      <button type="button" data-show="scenarios">Scenarios</button>
+      <button type="button" data-show="evidence">Evidence</button>
+    </nav>
+    <section class="intro" aria-labelledby="title" data-views="run scenarios">
       <div>
         <h1 id="title">Relay</h1>
         <p>Recover delivery plans when capacity, dependencies or approvals change</p>
@@ -29,13 +34,14 @@
         <label for="scenario">Scenario</label>
         <div class="run-controls">
           <select id="scenario" disabled></select>
-          <button id="run" class="primary" disabled>Run scenario</button>
+          <button id="run" class="primary" disabled data-views="run">Run scenario</button>
         </div>
-        <p class="dataset">Synthetic demo data · Same format for real data</p>
+        <p class="dataset" id="dataset">Synthetic sandbox data</p>
+        <button id="kill" class="secondary drill" disabled data-views="run">Start stop drill</button>
       </div>
     </section>
     <p id="alert" class="alert" role="alert" hidden></p>
-    <section class="result" aria-labelledby="result-title">
+    <section class="result" aria-labelledby="result-title" data-views="run">
       <div class="result-head">
         <div>
           <p id="category" class="domain">SOFTWARE DELIVERY</p>
@@ -49,13 +55,25 @@
       <ol id="stages" class="stages" aria-label="Execution progress" hidden>
         <li>Observe</li><li>Decide</li><li>Apply</li><li>Verify</li>
       </ol>
+      <p id="protected-dates" class="evidence-note" hidden></p>
       <div class="result-foot">
         <p id="outcome" class="outcome" aria-live="polite">Run the scenario to see the persisted result</p>
         <button id="arm" class="secondary" hidden>Re-arm agent</button>
       </div>
+      <p id="stop-summary" class="evidence-note" hidden></p>
+    </section>
+    <section class="result evidence-result" aria-labelledby="evidence-title" data-views="evidence" hidden>
+      <h2 id="evidence-title">Run evidence</h2>
+      <p id="evidence-outcome" class="summary">Run a scenario to generate a receipt</p>
+      <p id="evidence-revision" class="evidence-note" hidden></p>
+      <p id="evidence-stop" class="evidence-note" hidden></p>
+      <div class="proof-actions" id="proof-actions" hidden>
+        <a id="proof-download" href="/api/proof" download="relay-audit.json">Download audit proof</a>
+        <code id="proof-head"></code>
+      </div>
     </section>
     <section class="details" aria-label="Run details and proof">
-      <details id="input-panel">
+      <details id="input-panel" data-views="scenarios" open hidden>
         <summary><span>Change scenario inputs</span><small id="input-hint">Loading</small></summary>
         <div class="detail-content">
           <form id="scenario-inputs">
@@ -67,29 +85,24 @@
           </form>
         </div>
       </details>
-      <details>
+      <details id="decision-panel" data-views="evidence" hidden>
         <summary><span>Decision and constraints</span><small id="decision-hint">Source, options and commitments</small></summary>
         <div id="decision" class="detail-content"><p>Run a scenario to inspect the decision</p></div>
       </details>
-      <details>
+      <details id="stop-panel" data-views="evidence" hidden>
         <summary><span>Kill Switch</span><small id="stop-hint">Try stopping a pending write</small></summary>
         <div class="detail-content">
           <p id="kill-help">Start a sandbox run with a stalled write and a second update waiting in the queue. When the adapter stalls, press Stop agent and check the persisted board.</p>
-          <button id="kill" class="secondary" disabled>Start stop drill</button>
           <p id="kill-receipt" class="evidence-note" hidden></p>
         </div>
       </details>
-      <details>
+      <details id="audit-panel" data-views="evidence" hidden>
         <summary><span>Live audit trail</span><small id="audit-hint">Waiting for a run</small></summary>
         <div class="detail-content">
-          <div class="proof-actions" id="proof-actions" hidden>
-            <a id="proof-download" href="/api/proof" download="relay-audit.json">Download audit proof</a>
-            <code id="proof-head"></code>
-          </div>
           <div id="audit"><p>Tool calls and receipts appear here as they happen</p></div>
         </div>
       </details>
-      <details>
+      <details data-views="evidence" hidden>
         <summary><span>Verification suite</span><small id="suite-hint">Scenarios, control tests and Trap Pack</small></summary>
         <div id="suite" class="detail-content"><p>Run the test suite to regenerate its evidence</p></div>
       </details>
