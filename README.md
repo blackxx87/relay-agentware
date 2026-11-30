@@ -1,26 +1,52 @@
 # Relay
 
-An updated estimate can put two customer deliveries at risk. Relay watches approved sources, works out the smallest permitted schedule repair, applies it and independently checks the saved result. When a repair cannot meet the rules, Relay records the constraint that blocked it and opens a review.
+When a disruption makes a plan infeasible, Relay finds an authorized change, saves it, reads the result back, and flags cases that need a human decision.
 
-In the ten-move proof, one change pushes the first week's load from 18 to 28 hours against an 18-hour limit. Relay defers ten one-hour internal tasks together, restores both weeks to 18/18 hours and keeps both delivery dates. The [verified receipt](evidence/ten-moves.audit.json) records a single commit.
+Built by Vertrix Ecosystem for Agentware 2026 · Open Track.
 
-Built by Vertrix Ecosystem for Agentware 2026 · Open Track. The receipts below identify the plans and results that can be reproduced locally.
+## Run the judge demo
 
-## Open the console
-
-Python 3.11 or newer is the only prerequisite. The demo runs locally at no cost and uses no accounts, API keys or package installation.
+Python 3.11 or newer is the only prerequisite. The console works offline and uses no accounts, API keys or package installation.
 
 ```sh
 python3 -m relay ui
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/). **Run** opens with Shared migration selected. **Scenarios** exposes inputs for the selected case. **Evidence** brings the result, revision and downloadable receipt to the top. Changing views keeps the selected inputs and the current run. **Run textile shift** is available on that first screen. Use `--port 8766` if the default port is in use.
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). Use `--port 8766` if the default port is in use.
 
-### What the shift replay saves
+### 1. Follow one textile incident from trigger to receipt
 
-Start **Run textile shift**. After the simulated outage, Relay moves the operation from 17:45 to 18:45 and verifies the other 12 placements. The assisted planner in the comparison finds the same window. Both plans show zero lateness at shift close and one hour of physical downtime.
+Select **Run textile shift** once. The local connector publishes the simulated outage on machine **MAQ118**. Relay reads that event, finds an authorized slot, commits the change and checks the stored plan before showing the result in **Evidence**.
 
-Select **Compare planning work for this shift** in Evidence. The central workload model gives **14 vs 6 active minutes**, a difference of **8 person-minutes**. The range across the editable profiles is **3 minutes added to 8 minutes saved**. The modeled two-minute ordinary entry uses a published textile scheduling study as a proxy. Open the [impact method](evidence/BUSINESS-IMPACT.md) for the roles, source, break-even assumptions, monthly scenario and offline replay.
+The published plan had a one-hour operation scheduled from **17:45 to 18:45**. The simulated outage occupies that window. Relay reschedules the operation to **18:45** and verifies a scheduled finish at **19:45**. The other **12 operations** keep their original times and the shift has **zero overlaps**. Open **Assignments at their original times** for the interval check. Download the receipt and save the displayed SHA-256 digest. [Published schedule](https://zenodo.org/records/4106746) · [Reference receipt](evidence/textile-production.audit.json)
+
+### 2. Compare the planning work for that shift
+
+Select **Compare planning work for this shift** from the verified result. The comparison still links to the live receipt from that run. The assisted planner in the reference procedure also finds 18:45. Both plans keep the simulated one-hour machine outage and have zero delay against the 23:00 shift deadline.
+
+| Active work in the central profile | Ordinary procedure | With Relay |
+| --- | ---: | ---: |
+| Planner reads, checks, records and hands off the change | 13 min | 5 min |
+| Receiving lead checks and acknowledges the handoff | 1 min | 1 min |
+| **Total active work per incident** | **14 min** | **6 min** |
+
+The modeled saving is **8 person-minutes (0.13 person-hours)** for this incident. Across the three editable profiles it ranges from **3 minutes added to 8 saved**. One ordinary registration uses a two-minute entry proxy from de Beurs's textile scheduling study. The other durations are assumptions. An additional eight minutes of external manual entry brings the central estimate to a tie. The console can change each duration and export the exact inputs. [Source, editable assumptions and paired proofs](evidence/BUSINESS-IMPACT.md)
+
+Count the active minutes of the people who actually perform each activity. Ten independent incidents identical to this central case would save **80 person-minutes**. A single incident still counts only the activities its participants perform. The monthly software mix in the impact guide is a separate illustration.
+
+### 3. Repeat the textile case to test Stop
+
+Return to **Run**, keep **Textile shift** selected and select **Start stop drill**. This second run holds the adapter before its write and leaves another job queued. At **Write pending · adapter stalled**, press **Stop agent**. The supervisor terminates the stalled worker. Both jobs are cancelled and the stored board stays at **revision zero**. Open **Evidence** to download this separate receipt. **Re-arm agent** leaves the cancelled jobs cancelled.
+
+Verify a downloaded receipt against the digest shown for that same run.
+
+```sh
+python3 -m relay verify-proof /path/to/relay-audit.json --head SAVED_SHA256
+```
+
+### 4. Apply the same checks to software deliveries
+
+In **Ten-move recovery**, a migration estimate rises from **6 to 16 hours**. The team's capacity is **18 hours per week**. The first week's load rises from **18 to 28** and the second week starts at **8**. Relay moves ten authorized one-hour tasks to the second week. Both weeks finish at **18 of 18 hours** and both customer dates hold. The ten hours were reassigned to a different week. [Verified software receipt](evidence/ten-moves.audit.json)
 
 ### See a review avoided
 
@@ -40,24 +66,9 @@ Choose **Shared migration** in **Scenarios**. Set the estimate to 21 hours and n
 
 **Ten-move recovery** is in the Engineering proofs group. Its default capacity is 18 hours, enough for all ten moves. Set it to 17 and Relay explains why the full repair is blocked. Open **Decision and constraints** to review the proposed or applied moves.
 
-### Stop a write and verify what remains
+## Scenario families
 
-From **Run**, choose **Ten-move recovery**, then **Start stop drill**. Wait for **Write pending · adapter stalled**, then press **Stop agent**. One job is stalled before the transaction and a second is waiting. Stop closes the write gate, both jobs are cancelled, and the supervisor terminates the stalled worker. In **Evidence**, check revision zero and download the stop receipt before re-arming. Re-arming leaves those jobs cancelled.
-
-Verify a receipt from this repository with its saved digest.
-
-```sh
-python3 -m relay verify-proof evidence/ten-moves.audit.json --head "$(cat evidence/ten-moves.audit.head)"
-python3 -m relay verify-proof evidence/ten-move-stop.audit.json --head "$(cat evidence/ten-move-stop.audit.head)"
-```
-
-For your own run, save the SHA-256 value shown in **Evidence** independently of the downloaded JSON. Use that value in `--head`.
-
-```sh
-python3 -m relay verify-proof /path/to/relay-audit.json --head SAVED_SHA256
-```
-
-## Twelve adjustable scenarios
+The console offers twelve adjustable cases for estimates and capacity, supplier and file dependencies, staffing and equipment, incident work, scope and approvals. The same event and verification cycle also supports the three engineering demonstrations for the ten-move plan, the archived Flask release, and the published textile shift. Use **Scenarios** to change an input and **Evidence** to see the resulting decision and receipt.
 
 | Scenario | Source change | Default result |
 | --- | --- | --- |

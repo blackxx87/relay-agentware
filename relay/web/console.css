@@ -225,7 +225,7 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 .textile-verification h3 { margin: 0; font-size: 1rem; }
 .textile-verification dl {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .6rem 1rem;
   margin: .75rem 0;
 }
@@ -309,3 +309,6 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 }
 #impact-source a { color: var(--violet); text-underline-offset: .15rem; }
 #business-impact { scroll-margin-block-start: 7.5rem; }
+
+#impact-run-proof { margin: .65rem 0; }
+#impact-run-head { overflow-wrap: anywhere; }

@@ -273,6 +273,12 @@ function renderAudit(entries) {
   box.replaceChildren(list);
 }
 
+function timeAfter(clock, minutes) {
+  const [hours, remainder] = clock.split(":").map(Number);
+  const end = hours * 60 + remainder + minutes;
+  return [Math.floor(end / 60), end % 60].map(value => String(value).padStart(2, "0")).join(":");
+}
+
 function renderTextile(result) {
   const panel = el("textile-verification");
   panel.hidden = !result;
@@ -284,12 +290,14 @@ function renderTextile(result) {
   setText("textile-operation", result.task + " · " + result.product);
   setText("textile-original", result.from_local_shift_time);
   setText("textile-verified", result.to_local_shift_time);
+  setText("textile-finish", timeAfter(result.to_local_shift_time, result.duration_minutes));
   setText("textile-intervals", result.unchanged_machine_assignments + " assignments unchanged · "
     + result.overlaps + " overlaps across " + result.checked_machine_assignments + " intervals");
   el("textile-source").href = result.source;
   setText("textile-source", result.source_credit);
-  setText("textile-simulation", "Simulated one-hour outage at " + result.from_local_shift_time
-    + " · Authorized recovery starts " + result.authorized_starts.join(" and "));
+  setText("textile-simulation", "Simulated one-hour outage " + result.from_local_shift_time + "–" +
+    timeAfter(result.from_local_shift_time, result.duration_minutes) +
+    " · Authorized recovery starts " + result.authorized_starts.join(" and "));
   el("textile-schedule").replaceChildren(...result.unchanged_schedule.map(row =>
     make("li", row.start + "–" + row.end + " · " + row.task + (row.product ? " · " + row.product : ""))));
 }
@@ -410,6 +418,7 @@ function showState(view) {
     setText("proof-head", "SHA-256 " + view.proof_head);
     el("proof-download").href = "/api/proof?head=" + encodeURIComponent(view.proof_head);
   }
+  syncImpactReceipt();
   setText("stop-hint", killed ? "Writes blocked until re-armed" : "Try stopping a pending write");
   el("kill-receipt").hidden = !stop;
   el("stop-summary").hidden = !stop;
@@ -645,6 +654,11 @@ function renderImpact(result) {
   setText("impact-net", laborNet(labor.difference));
   setText("impact-range", labor.ordinary + " vs " + labor.relay + " active minutes. Three reference profiles · " +
     impactRange(result.profiles) + ".");
+  const roles = [...new Set(Object.values(labor.activities).flat().map(row => row.role))];
+  const roleMinutes = (role, path) => labor.activities[path].filter(row => row.role === role)
+    .reduce((total, row) => total + row.minutes_total, 0);
+  setText("impact-role-totals", roles.map(role => role + " " + roleMinutes(role, "ordinary") +
+    " → " + roleMinutes(role, "relay") + " min").join(" · "));
   const operational = Object.keys(impactPaths).map(path => paths[path].operational);
   const operation = operational[1].operation;
   const delivery = operational.map(row => impactUnit(row.delivery_delay_minutes, "h")).join(" / ");
@@ -705,6 +719,18 @@ function renderImpact(result) {
     return make("li", label + " · " + totals);
   }));
   el("impact-results").hidden = false;
+  syncImpactReceipt();
+}
+
+function syncImpactReceipt() {
+  const view = state.latest;
+  const show = el("impact-case").value === textileCase && view?.scenario === textileCase &&
+    view.mode === "normal" && view.proof_head && last(view.audit ?? [], "textile_readback");
+  el("impact-run-proof").hidden = !show;
+  if (show) {
+    el("impact-run-download").href = "/api/proof?head=" + encodeURIComponent(view.proof_head);
+    setText("impact-run-head", "SHA-256 " + view.proof_head);
+  }
 }
 
 function installImpact(model) {
@@ -774,12 +800,18 @@ function installImpact(model) {
       if (current === latest) setText("impact-status", error.message);
     }
   }
-  selected.addEventListener("change", recalculate);
+  selected.addEventListener("change", () => {
+    syncImpactReceipt();
+    recalculate();
+  });
   el("textile-impact-link").addEventListener("click", event => {
     event.preventDefault();
     el("business-impact").scrollIntoView({block:"start"});
     el("impact-title").focus({preventScroll:true});
-    if (selected.value === textileCase) return;
+    if (selected.value === textileCase) {
+      syncImpactReceipt();
+      return;
+    }
     selected.value = textileCase;
     recalculate();
   });
