@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -835,6 +836,167 @@ process_next(Board(sys.argv[1]), faults={"ack": lambda: os._exit(19)})
         reason = self.await_trace(board, "decided")["body"]
         self.assertEqual(reason["search"]["status"], "move_limit")
         self.assertEqual(sum(task["slot"] == 2 for task in board.status()["plan"]["tasks"].values()), 1)
+
+
+    def fault_env(self, source):
+        fault_dir = self.location / "python-startup"
+        fault_dir.mkdir()
+        (fault_dir / "sitecustomize.py").write_text(source)
+        return {**os.environ, "PYTHONPATH": os.pathsep.join((str(fault_dir), str(ROOT))),
+                "RELAY_TEST_MARKER": str(self.location / "fault-delivered")}
+
+    def test_57_supervised_postcommit_crash_keeps_the_inbox_live(self):
+        board = self.board(seed=False)
+        inbox = self.location / "inbox"
+        source = inbox / "estimator"
+        env = self.fault_env("""
+import os
+from threading import Event
+from relay import agent
+normal = agent.perhaps_fault
+
+def interrupt(faults, stage, call, *args, **kwargs):
+    if stage == "ack":
+        try:
+            descriptor = os.open(os.environ["RELAY_TEST_MARKER"], os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(descriptor)
+            os._exit(73)
+    if stage == "write" and args[0].endswith("/blocked"):
+        Event().wait()
+    return normal(faults, stage, call, *args, **kwargs)
+
+agent.perhaps_fault = interrupt
+""")
+        publish(source, "01.json", event("first"))
+        publish(source, "02.json", event("second", value=18, version=2))
+        command = self.cmd("supervise", "--inbox", str(inbox))
+        process = subprocess.Popen(command, cwd=ROOT, env=env, text=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(self.finish_process, process)
+        for name in ("first", "second"):
+            receipt = self.await_trace(board, "readback", job=f"estimator/{name}")
+            self.assertEqual(receipt["body"]["readback"], "current")
+        self.assertIsNone(process.poll())
+        self.assertEqual(board.status()["revision"], 2)
+        self.assertEqual(self.await_trace(board, "supervisor_worker_exit")["body"]["returncode"], 73)
+        publish(source, "03.json", event("third", value=17, version=3))
+        self.await_trace(board, "readback", job="estimator/third")
+        self.assertIsNone(process.poll())
+        commits = [row["job"] for row in board.audit() if row["action"] == "board_committed"]
+        self.assertEqual(commits, ["estimator/first", "estimator/second", "estimator/third"])
+
+        publish(source, "04.json", event("blocked", value=16, version=4))
+        publish(source, "05.json", event("waiting", value=15, version=5))
+        self.await_trace(board, "write_pending", job="estimator/blocked")
+        self.await_trace(board, "queued", job="estimator/waiting")
+        stopped = self.control("stop")
+        _, stderr = process.communicate(timeout=3)
+        self.assertEqual(process.returncode, 0, stderr)
+        self.assertEqual(set(stopped["cancelled"]), {"estimator/blocked", "estimator/waiting"})
+        self.assertEqual(stopped["last_committed_revision"], 3)
+
+        self.control("arm")
+        later = subprocess.Popen(command, cwd=ROOT, env=env, text=True,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(self.finish_process, later)
+        publish(source, "06.json", event("next", value=14, version=6))
+        self.await_trace(board, "readback", job="estimator/next")
+        status = board.status()
+        self.assertEqual(status["revision"], 4)
+        self.assertTrue(all(status["jobs"][name] == "cancelled" for name in stopped["cancelled"]))
+        if evidence := os.environ.get("RELAY_RECOVERY_EVIDENCE"):
+            proof = export_proof(board.status(include_audit=True))
+            output = Path(evidence)
+            output.write_text(json.dumps(proof, indent=2) + "\n")
+            output.with_suffix(".head").write_text(proof["head"] + "\n")
+        self.control("stop")
+        later.communicate(timeout=3)
+        self.assertEqual(later.returncode, 0)
+
+
+    def test_58_persistent_worker_failure_has_a_bounded_restart_budget(self):
+        board = self.board(seed=False)
+        inbox = self.location / "inbox"
+        publish(inbox / "estimator", "01.json", event("queued"))
+        env = self.fault_env("""
+import os
+from relay import agent
+def crash(*args, **kwargs):
+    os._exit(73)
+agent.process_next = crash
+""")
+        result = subprocess.run(self.cmd("supervise", "--inbox", str(inbox)), env=env,
+                                cwd=ROOT, capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 73, result.stderr)
+        rows = board.audit()
+        self.assertEqual(sum(row["action"] == "supervisor_worker_exit" for row in rows), 3)
+        self.assertEqual(rows[-1]["action"], "supervisor_restart_exhausted")
+        self.assertEqual(board.status()["jobs"], {"estimator/queued": "queued"})
+        self.assertEqual(board.status()["revision"], 0)
+
+    @staticmethod
+    def ten_move_alternatives(count):
+        fixture = judge_cases()["ten-moves"]
+        plan = fixture["plan"]
+        plan["teams"]["Studio"]["capacity"]["3"] = count
+        for index in range(1, count + 1):
+            task = plan["tasks"][f"internal-{index:02}"]
+            task["allow"].append(["Studio", 3])
+            task["deadline"] = 3
+        return fixture
+
+    def test_59_extra_destinations_preserve_the_ten_move_optimum(self):
+        fixture = self.ten_move_alternatives(4)
+        board = Board(self.db)
+        initialize(board, fixture)
+        result = process_next(board)
+        self.assertEqual((result["outcome"], result["readback"]), ("recover", "current"))
+        self.assertEqual(len(result["moves"]), 10)
+        self.assertEqual({tuple(move["to"]) for move in result["moves"]}, {("Studio", 2)})
+        decision = self.await_trace(board, "decided")["body"]
+        self.assertEqual(decision["search"]["lower_bound"], 10)
+        self.assertEqual(decision["search"]["checked"], 16)
+        self.assertEqual(board.status()["observed"]["load"]["Studio/2"]["used"], 18)
+
+    def test_60_stop_during_multi_destination_search_fences_the_write(self):
+        from unittest.mock import patch
+        from relay import planner
+
+        board = Board(self.db)
+        initialize(board, self.ten_move_alternatives(10))
+        inspect = planner.inspect
+        checked = 0
+
+        def stop_on_first_candidate(plan):
+            nonlocal checked
+            if plan["tasks"]["internal-01"]["slot"] != 1:
+                checked += 1
+                if checked == 1:
+                    board.stop()
+            return inspect(plan)
+
+        with patch.object(planner, "inspect", side_effect=stop_on_first_candidate):
+            self.assertEqual(process_next(board)["status"], "cancelled")
+        self.assertGreater(checked, 0)
+        self.assertLessEqual(checked, 16)
+        self.assertEqual(board.status()["revision"], 0)
+        self.assertFalse(any(row["action"] == "board_committed" for row in board.audit()))
+
+
+    def test_61_budget_exhaustion_never_applies_an_unproven_candidate(self):
+        from unittest.mock import patch
+
+        board = Board(self.db)
+        initialize(board, self.ten_move_alternatives(4))
+        with patch("relay.planner.MAX_ALTERNATIVES", 1):
+            result = process_next(board)
+        self.assertEqual(result["outcome"], "review")
+        self.assertEqual(result["moves"], [])
+        self.assertEqual(self.await_trace(board, "decided")["body"]["search"]["status"], "budget_exhausted")
+        self.assertEqual(board.status()["plan"]["tasks"]["internal-01"]["slot"], 1)
 
 
 if __name__ == "__main__":

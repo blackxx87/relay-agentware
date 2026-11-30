@@ -102,23 +102,66 @@ def move_priority(plan, moves):
     )
 
 
+def capacity_lower_bound(plan, options, check):
+    """Minimum moves needed by each overloaded bucket, ignoring incoming work."""
+    assessment = inspect(plan)
+    overloaded = {
+        (group, key): item["used"] - item["limit"]
+        for group in ("load", "equipment") for key, item in assessment[group].items()
+        if item["used"] > item["limit"]
+    }
+    relief = defaultdict(list)
+    for choices in options if overloaded else ():
+        check()
+        task = plan["tasks"][choices[0][0]]
+        team, slot = task["team"], task["slot"]
+        team_key = "load", f"{team}/{slot}"
+        if team_key in overloaded:
+            relief[team_key].append(task["hours"])
+        if task.get("resource") and any(destination != slot for _, _, destination in choices):
+            equipment_key = "equipment", f"{task['resource']}/{slot}"
+            if equipment_key in overloaded:
+                relief[equipment_key].append(task["hours"])
+
+    lower = 1
+    for key, deficit in overloaded.items():
+        check()
+        for count, units in enumerate(sorted(relief[key], reverse=True), 1):
+            deficit -= units
+            if deficit <= 0:
+                lower = max(lower, count)
+                break
+        # An unrelievable bucket is still recorded by the normal diagnostics.
+    return lower
+
+
 def recover(plan, cancelled=lambda: False):
     """Return a plan only when fully checked and optimal in the searched space."""
-    options = list(available_moves(plan))
+    def check():
+        if cancelled():
+            raise InterruptedError("execution gate closed during search")
+
+    check()
+    options = []
+    for choices in available_moves(plan):
+        if len(options) % 16 == 0:
+            check()
+        options.append(choices)
+    lower = capacity_lower_bound(plan, options, check)
     checked = 0
     rejected = []
     nearest = None
     limit = move_limit(plan)
-    for count in range(1, min(limit, len(options)) + 1):
+    for count in range(lower, min(limit, len(options)) + 1):
         best = None
         feasible = 0
         for group in combinations(options, count):
             for moves in product(*group):
                 if checked >= MAX_ALTERNATIVES:
                     return None, [], {"checked": checked, "status": "budget_exhausted",
-                                      "move_limit": limit, "rejected": rejected}
-                if checked % 16 == 0 and cancelled():
-                    raise InterruptedError("execution gate closed during search")
+                                      "move_limit": limit, "lower_bound": lower, "rejected": rejected}
+                if checked % 16 == 0:
+                    check()
                 checked += 1
                 candidate = deepcopy(plan)
                 for key, team, slot in moves:
@@ -150,9 +193,9 @@ def recover(plan, cancelled=lambda: False):
                 for key, team, slot in moves
             ]
             return candidate, changes, {"checked": checked, "feasible_at_best_size": feasible,
-                                         "status": "optimal", "move_limit": limit,
+                                         "status": "optimal", "move_limit": limit, "lower_bound": lower,
                                          "winning_rank": rank[:4], "rejected": rejected}
     status = "move_limit" if len(options) > limit else "infeasible"
     if nearest and nearest[1] not in rejected:
         rejected.append(nearest[1])
-    return None, [], {"checked": checked, "status": status, "move_limit": limit, "rejected": rejected}
+    return None, [], {"checked": checked, "status": status, "move_limit": limit, "lower_bound": lower, "rejected": rejected}

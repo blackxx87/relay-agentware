@@ -8,6 +8,9 @@ import time
 from relay.board import CLAIM_SECONDS
 
 GRACE_SECONDS = 0.25
+RESTART_DELAY = 0.10
+MAX_RESTARTS = 2
+STABLE_SECONDS = 30
 
 
 def reap(child):
@@ -38,30 +41,53 @@ def supervise(board, *, stall=False, inbox=None):
     child = None
     try:
         child = subprocess.Popen(command)
+        child_started = time.monotonic()
+        restarts = 0
+        exit_seen = None
         while board.is_active(epoch):
             exit_code = child.poll()
-            if exit_code is not None:
-                if not exit_code or "running" not in board.status()["jobs"].values():
-                    return exit_code
-                deadline = time.monotonic() + CLAIM_SECONDS + GRACE_SECONDS
-                while board.is_active(epoch) and not board.expired_claim(epoch, child.pid):
-                    if time.monotonic() >= deadline:
-                        return exit_code
-                    time.sleep(0.03)
-                if board.is_active(epoch):
-                    board.trace("supervisor_worker_exit", None, {"returncode": exit_code, "epoch": epoch})
-                    board.recover_expired(epoch, child.pid)
-                    child = subprocess.Popen(command)
-                continue
             expired = board.expired_claim(epoch, child.pid)
-            if expired:
+            if exit_code is None and not expired:
+                time.sleep(0.02)
+                continue
+            if not board.is_active(epoch):
+                break
+
+            if exit_code is not None:
+                owned = board.worker_claim(epoch, child.pid)
+                if owned and not expired:
+                    now = time.monotonic()
+                    exit_seen = exit_seen if exit_seen is not None else now
+                    if now - exit_seen >= CLAIM_SECONDS + GRACE_SECONDS:
+                        board.trace("supervisor_claim_wait_exhausted", owned["job"], {"epoch": epoch})
+                        return exit_code or 1
+                    time.sleep(0.03)
+                    continue
+                if not owned and inbox is None:
+                    return exit_code
+                board.trace("supervisor_worker_exit", None, {"returncode": exit_code, "epoch": epoch})
+            else:
                 reap(child)
                 board.trace("supervisor_timeout", expired, {"worker_exit": "terminated", "epoch": epoch})
+
+            if expired:
                 board.recover_expired(epoch, child.pid)
-                if board.is_active(epoch):
-                    child = subprocess.Popen(command)
-                continue
-            time.sleep(0.02)
+            if not board.is_active(epoch):
+                break
+            if time.monotonic() - child_started >= STABLE_SECONDS:
+                restarts = 0
+            if restarts >= MAX_RESTARTS:
+                board.trace("supervisor_restart_exhausted", None,
+                            {"epoch": epoch, "restarts": restarts, "returncode": child.returncode})
+                return child.returncode or 1
+
+            restarts += 1
+            time.sleep(RESTART_DELAY)
+            if not board.is_active(epoch):
+                break
+            child = subprocess.Popen(command)
+            child_started = time.monotonic()
+            exit_seen = None
 
         started = time.monotonic()
         try:

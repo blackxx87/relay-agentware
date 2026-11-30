@@ -241,17 +241,19 @@ class Board:
                 raise Stopped("board write fence is closed")
             self.require_claim(db, job, generation)
 
-    def expired_claim(self, epoch, worker_pid):
+    def worker_claim(self, epoch, worker_pid):
         with self.reading() as db:
             if not db.execute("SELECT 1 FROM sqlite_master WHERE name='claims'").fetchone():
                 return None
-            row = db.execute(
-                "SELECT inbox.job FROM inbox JOIN claims USING(job) "
-                "WHERE epoch=? AND status='running' AND worker_pid=? AND expires_ns<=? "
-                "ORDER BY inbox.rowid LIMIT 1",
-                (epoch, worker_pid, time.time_ns()),
+            return db.execute(
+                "SELECT inbox.job, claims.expires_ns FROM inbox JOIN claims USING(job) "
+                "WHERE epoch=? AND status='running' AND worker_pid=? ORDER BY inbox.rowid LIMIT 1",
+                (epoch, worker_pid),
             ).fetchone()
-            return row["job"] if row else None
+
+    def expired_claim(self, epoch, worker_pid):
+        claim = self.worker_claim(epoch, worker_pid)
+        return claim["job"] if claim and claim["expires_ns"] <= time.time_ns() else None
 
     def retire(self, job, epoch, reason, *, generation=1):
         """Reject input only while the current attempt holds the write gate."""
