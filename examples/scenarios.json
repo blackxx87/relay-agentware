@@ -27,7 +27,12 @@
     },
     "reviews": {},
     "observations": [{"source": "estimator", "event": {"event": "migration-19h", "kind": "estimate", "target": "migration", "value": 19, "version": 1, "reference": "record/migration-19h"}}],
-    "expected": {"outcome": "recover", "tasks": ["internal-guide"]}
+    "expected": {"outcome": "recover", "tasks": ["internal-guide"]},
+    "controls": {
+      "estimate": {"label": "Revised migration estimate", "path": ["observations", 0, "event", "value"], "min": 12, "max": 30, "unit": "h"},
+      "next-capacity": {"label": "Week 2 team capacity", "path": ["plan", "teams", "Studio", "capacity", "2"], "min": 10, "max": 32, "unit": "h"},
+      "guide": {"label": "Internal guide effort", "path": ["plan", "tasks", "internal-guide", "hours"], "min": 2, "max": 10, "unit": "h"}
+    }
   },
   "qa-absence": {
     "label": "QA coverage",
@@ -58,7 +63,19 @@
     },
     "reviews": {},
     "observations": [{"source": "staffing", "event": {"event": "qa-absence", "kind": "capacity", "target": "QA/1", "value": 32, "version": 1, "reference": "record/qa-absence", "note": "Staffing absence reduces team capacity this week"}}],
-    "expected": {"outcome": "recover", "tasks": ["audit"]}
+    "expected": {"outcome": "recover", "tasks": ["audit"]},
+    "controls": {
+      "remaining": {"label": "QA capacity after absence", "path": ["observations", 0, "event", "value"], "min": 24, "max": 40, "unit": "h"},
+      "support-capacity": {"label": "Support capacity", "path": ["plan", "teams", "Support", "capacity", "1"], "min": 20, "max": 38, "unit": "h"},
+      "support-skill": {
+        "label": "Support accessibility qualification",
+        "path": ["plan", "teams", "Support", "skills"],
+        "choices": {
+          "certified": {"label": "Qualified", "value": ["accessibility"]},
+          "unqualified": {"label": "Unqualified", "value": []}
+        }
+      }
+    }
   },
   "supplier-delay": {
     "label": "Late supplier access",
@@ -85,7 +102,12 @@
     },
     "reviews": {},
     "observations": [{"source": "supplier", "event": {"event": "api-day4", "kind": "dependency", "target": "api", "value": 4, "version": 1, "reference": "record/api-day4", "note": "Vendor API access is delayed by the external partner"}}],
-    "expected": {"outcome": "recover", "tasks": ["integration", "supplement"]}
+    "expected": {"outcome": "recover", "tasks": ["integration", "supplement"]},
+    "controls": {
+      "arrival": {"label": "Supplier access day", "path": ["observations", 0, "event", "value"], "min": 2, "max": 5, "unit": "day"},
+      "integration": {"label": "Integration effort", "path": ["plan", "tasks", "integration", "hours"], "min": 5, "max": 12, "unit": "h"},
+      "late-capacity": {"label": "Day 5 team capacity", "path": ["plan", "teams", "Web", "capacity", "5"], "min": 6, "max": 16, "unit": "h"}
+    }
   },
   "urgent-maintenance": {
     "label": "Urgent maintenance",
@@ -113,7 +135,12 @@
     },
     "reviews": {},
     "observations": [{"source": "owner", "event": {"event": "incident-42", "kind": "incident", "target": "hotfix", "value": 6, "version": 1, "reference": "record/incident-42"}}],
-    "expected": {"outcome": "recover", "tasks": ["training"]}
+    "expected": {"outcome": "recover", "tasks": ["training"]},
+    "controls": {
+      "incident": {"label": "Confirmed incident effort", "path": ["observations", 0, "event", "value"], "min": 1, "max": 14, "unit": "h"},
+      "training": {"label": "Deferrable training effort", "path": ["plan", "tasks", "training", "hours"], "min": 2, "max": 10, "unit": "h"},
+      "next-capacity": {"label": "Next period capacity", "path": ["plan", "teams", "Ops", "capacity", "2"], "min": 0, "max": 24, "unit": "h"}
+    }
   },
   "scope-request": {
     "label": "Unapproved scope request",
@@ -140,7 +167,11 @@
     },
     "reviews": {},
     "observations": [{"source": "requests", "event": {"event": "new-section", "kind": "scope", "target": "extra-section", "value": 12, "version": 1, "reference": "record/new-section", "note": "New customer requirements outside approved scope need stakeholder permission"}}],
-    "expected": {"outcome": "review", "tasks": []}
+    "expected": {"outcome": "review", "tasks": []},
+    "controls": {
+      "requested": {"label": "Requested additional effort", "path": ["observations", 0, "event", "value"], "min": 1, "max": 24, "unit": "h"},
+      "capacity": {"label": "Current team capacity", "path": ["plan", "teams", "Studio", "capacity", "1"], "min": 33, "max": 60, "unit": "h"}
+    }
   },
   "machine-capacity": {
     "label": "Unavailable press",
@@ -168,7 +199,12 @@
     },
     "reviews": {},
     "observations": [{"source": "scheduler", "event": {"event": "press-booked", "kind": "availability", "target": "Press/1", "value": 4, "version": 1, "reference": "record/press-booked", "note": "Printing press equipment unavailable for production"}}],
-    "expected": {"outcome": "review", "tasks": []}
+    "expected": {"outcome": "review", "tasks": []},
+    "controls": {
+      "press": {"label": "Press availability in slot 1", "path": ["observations", 0, "event", "value"], "min": 0, "max": 14, "unit": "h"},
+      "next-press": {"label": "Press availability in slot 2", "path": ["plan", "resources", "Press", "2"], "min": 0, "max": 12, "unit": "h"},
+      "test-run": {"label": "Flexible test run effort", "path": ["plan", "tasks", "test-run", "hours"], "min": 2, "max": 8, "unit": "h"}
+    }
   },
   "approval-cleared": {
     "label": "Campaign approved",
@@ -195,7 +231,18 @@
       "approval/brand": {"reason": "waiting for brand approval"}
     },
     "observations": [{"source": "owner", "event": {"event": "brand-approved", "kind": "approval", "target": "brand", "value": true, "version": 1, "reference": "record/brand-approved"}}],
-    "expected": {"outcome": "resolved", "tasks": []}
+    "expected": {"outcome": "resolved", "tasks": []},
+    "controls": {
+      "approval": {
+        "label": "Brand approval",
+        "path": ["observations", 0, "event", "value"],
+        "choices": {
+          "granted": {"label": "Granted", "value": true},
+          "withheld": {"label": "Withheld", "value": false}
+        }
+      },
+      "capacity": {"label": "Publication team capacity", "path": ["plan", "teams", "Content", "capacity", "1"], "min": 8, "max": 36, "unit": "h"}
+    }
   },
   "routine-update": {
     "label": "Routine re-estimate",
@@ -220,7 +267,11 @@
     },
     "reviews": {},
     "observations": [{"source": "estimator", "event": {"event": "service-34h", "kind": "estimate", "target": "service", "value": 34, "version": 1, "reference": "record/service-34h"}}],
-    "expected": {"outcome": "observe", "tasks": []}
+    "expected": {"outcome": "observe", "tasks": []},
+    "controls": {
+      "estimate": {"label": "Revised service effort", "path": ["observations", 0, "event", "value"], "min": 20, "max": 54, "unit": "h"},
+      "capacity": {"label": "Service team capacity", "path": ["plan", "teams", "Studio", "capacity", "1"], "min": 25, "max": 52, "unit": "h"}
+    }
   },
   "two-small-moves": {
     "label": "Two small deferrals",
@@ -249,7 +300,11 @@
     },
     "reviews": {},
     "observations": [{"source": "estimator", "event": {"event": "intake-7h", "kind": "estimate", "target": "intake", "value": 7, "version": 1, "reference": "record/intake-7h"}}],
-    "expected": {"outcome": "recover", "tasks": ["label-review", "stock-check"]}
+    "expected": {"outcome": "recover", "tasks": ["label-review", "stock-check"]},
+    "controls": {
+      "intake": {"label": "Unexpected intake effort", "path": ["observations", 0, "event", "value"], "min": 0, "max": 14, "unit": "h"},
+      "next-capacity": {"label": "Next shift capacity", "path": ["plan", "teams", "Ops", "capacity", "2"], "min": 12, "max": 32, "unit": "h"}
+    }
   },
   "dependency-chain": {
     "label": "Cascading dependencies",
@@ -276,7 +331,12 @@
     },
     "reviews": {},
     "observations": [{"source": "supplier", "event": {"event": "copy-day2", "kind": "dependency", "target": "source-copy", "value": 2, "version": 1, "reference": "record/copy-day2"}}],
-    "expected": {"outcome": "recover", "tasks": ["proof", "stage"]}
+    "expected": {"outcome": "recover", "tasks": ["proof", "stage"]},
+    "controls": {
+      "arrival": {"label": "Final source file day", "path": ["observations", 0, "event", "value"], "min": 1, "max": 3, "unit": "day"},
+      "proof-capacity": {"label": "Day 3 proofing capacity", "path": ["plan", "teams", "Packaging", "capacity", "3"], "min": 4, "max": 16, "unit": "h"},
+      "stage-capacity": {"label": "Day 4 staging capacity", "path": ["plan", "teams", "Packaging", "capacity", "4"], "min": 4, "max": 16, "unit": "h"}
+    }
   },
   "approval-withdrawn": {
     "label": "Approval withdrawn again",
@@ -302,8 +362,27 @@
     "reviews": {
       "approval/supplier-clearance": {"reason": "clearance pending"}
     },
-    "observations": [{"source": "owner", "event": {"event": "supplier-cleared", "kind": "approval", "target": "supplier-clearance", "value": true, "version": 1, "reference": "record/supplier-cleared"}}, {"source": "owner", "event": {"event": "supplier-withdrawn", "kind": "approval", "target": "supplier-clearance", "value": false, "version": 2, "reference": "record/supplier-withdrawn", "note": "Approval revoked by project owner, release permission withdrawn"}}],
-    "expected": {"outcome": "review", "tasks": []}
+    "observations": [{"source": "owner", "event": {"event": "supplier-cleared", "kind": "approval", "target": "supplier-clearance", "value": true, "version": 1, "reference": "record/supplier-cleared"}}, {"source": "owner", "event": {"event": "supplier-decision-v2", "kind": "approval", "target": "supplier-clearance", "value": false, "version": 2, "reference": "record/supplier-decision-v2", "note": "Latest project owner approval and release permission"}}],
+    "expected": {"outcome": "review", "tasks": []},
+    "controls": {
+      "initial": {
+        "label": "Initial supplier clearance",
+        "path": ["observations", 0, "event", "value"],
+        "choices": {
+          "granted": {"label": "Granted", "value": true},
+          "withheld": {"label": "Withheld", "value": false}
+        }
+      },
+      "followup": {
+        "label": "Latest supplier clearance",
+        "path": ["observations", 1, "event", "value"],
+        "choices": {
+          "granted": {"label": "Granted", "value": true},
+          "withheld": {"label": "Withheld", "value": false}
+        }
+      },
+      "capacity": {"label": "Dispatch capacity", "path": ["plan", "teams", "Ops", "capacity", "1"], "min": 16, "max": 32, "unit": "h"}
+    }
   },
   "least-disruption": {
     "label": "Choose the lighter move",
@@ -335,6 +414,11 @@
     },
     "reviews": {},
     "observations": [{"source": "estimator", "event": {"event": "review-8h", "kind": "estimate", "target": "review", "value": 8, "version": 1, "reference": "record/review-8h"}}],
-    "expected": {"outcome": "recover", "tasks": ["internal-small"]}
+    "expected": {"outcome": "recover", "tasks": ["internal-small"]},
+    "controls": {
+      "added": {"label": "Additional review effort", "path": ["observations", 0, "event", "value"], "min": 0, "max": 17, "unit": "h"},
+      "next-capacity": {"label": "Next slot studio capacity", "path": ["plan", "teams", "Studio", "capacity", "2"], "min": 0, "max": 24, "unit": "h"},
+      "partner-capacity": {"label": "Partner capacity", "path": ["plan", "teams", "Partner", "capacity", "1"], "min": 0, "max": 16, "unit": "h"}
+    }
   }
 }

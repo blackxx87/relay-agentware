@@ -1,5 +1,6 @@
 """Read reproducible sandbox configurations and start a separate case board."""
 
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -39,7 +40,63 @@ def unique_object(pairs):
     return result
 
 
-def initialize(board, case):
+def initialize(board, case, *, applied=None):
     board.init(case["plan"], case["reviews"])
+    if applied:
+        board.trace("scenario_inputs", None, applied)
     for observation in case["observations"]:
         board.submit(observation["source"], observation["event"])
+
+
+def control_value(case, spec):
+    value = case
+    for key in spec["path"]:
+        value = value[key]
+    return value
+
+
+def case_controls(case):
+    """Expose only the controls a judge may set in this synthetic case."""
+    result = {}
+    for key, spec in case.get("controls", {}).items():
+        default = control_value(case, spec)
+        if "choices" in spec:
+            choices = {name: item["label"] for name, item in spec["choices"].items()}
+            default = next(name for name, item in spec["choices"].items()
+                           if item["value"] == default)
+            result[key] = {"label": spec["label"], "choices": choices, "default": default}
+        else:
+            result[key] = {k: spec[k] for k in ("label", "min", "max", "unit")}
+            result[key]["default"] = default
+    return result
+
+
+def configure(case, overrides):
+    """Make a new fixture using explicit paths defined by the trusted catalog."""
+    if not isinstance(overrides, dict):
+        raise ValueError("Scenario inputs must be an object")
+    controls = case_controls(case)
+    if overrides.keys() - controls.keys():
+        raise ValueError("This case does not expose one or more of those inputs")
+
+    fixture = deepcopy(case)
+    applied = {}
+    for key, control in controls.items():
+        spec = case["controls"][key]
+        selected = overrides.get(key, control["default"])
+        if "choices" in spec:
+            if not isinstance(selected, str) or selected not in spec["choices"]:
+                raise ValueError(f"Choose a listed option for {spec['label']}")
+            choice = spec["choices"][selected]
+            value, display = deepcopy(choice["value"]), choice["label"]
+        else:
+            if type(selected) is not int or not spec["min"] <= selected <= spec["max"]:
+                raise ValueError(f"{spec['label']} must be a whole number from {spec['min']} to {spec['max']}")
+            value, display = selected, f"{selected} {spec['unit']}"
+        parent = fixture
+        for segment in spec["path"][:-1]:
+            parent = parent[segment]
+        parent[spec["path"][-1]] = value
+        applied[key] = {"label": spec["label"], "selection": selected, "display": display,
+                        "changed": selected != control["default"]}
+    return fixture, applied
