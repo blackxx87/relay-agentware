@@ -12,7 +12,8 @@ import unittest
 
 from relay.agent import decide, process_next
 from relay.board import Board, StaleBoard, Stopped, digest
-from relay.catalog import cases, initialize
+from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
+from relay.proof import export_proof, verify_proof
 from relay.triage import route
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -385,6 +386,92 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(sum(row["action"] == "board_committed" for row in board.audit()), 2)
         self.assertTrue(any(row["action"] == "tool_interrupted"
                             and row["body"]["reason"] == "StaleBoard" for row in board.audit()))
+
+
+    def test_33_parameter_controls_are_bound_and_validated(self):
+        for key, case in CATALOG.items():
+            with self.subTest(case=key):
+                self.assertGreaterEqual(len(case_controls(case)), 2)
+                self.assertEqual(configure(case, {})[0], case)
+        for override in ({"next-capacity":-1}, {"next-capacity":True},
+                         {"next-capacity":17.1}, {"plan":{"tasks":{}}}):
+            with self.assertRaises(ValueError):
+                configure(CATALOG["shared-migration"], override)
+        with self.assertRaises(ValueError):
+            configure(CATALOG["approval-cleared"], {"approval":"elevated"})
+
+    def test_34_stop_terminates_stalled_adapter_and_preserves_queue(self):
+        fixture, applied = configure(CATALOG["shared-migration"], {"estimate":21, "guide":7})
+        board = Board(self.db)
+        initialize(board, with_queued_work(fixture), applied=applied)
+        before = board.status()
+        process = subprocess.Popen(self.cmd("supervise", "--stall-write"), cwd=ROOT,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(self.finish_process, process)
+        self.await_trace(board, "adapter_stalled")
+        started = time.monotonic()
+        stopped = self.control("stop")
+        _, errors = process.communicate(timeout=3)
+        elapsed = round((time.monotonic() - started) * 1_000, 2)
+        self.assertEqual(process.returncode, 0, errors)
+        report = self.await_trace(board, "supervisor_stopped")["body"]
+        self.assertEqual(report["worker_exit"], "terminated")
+        self.assertEqual(len(stopped["cancelled"]), 2)
+        after = self.control("status")
+        self.assertEqual(after["plan_hash"], before["plan_hash"])
+        self.assertEqual(after["revision"], 0)
+        self.assertEqual(set(after["jobs"].values()), {"cancelled"})
+        for key in stopped["cancelled"]:
+            self.assertIsNone(self.control("verify", key))
+        restarted = subprocess.run(self.cmd("supervise", "--stall-write"), cwd=ROOT,
+                                   check=True, capture_output=True, timeout=2)
+        self.assertEqual(restarted.stdout, b"")
+        self.assertFalse(self.control("status")["armed"])
+        RUN_METRICS["stalled_adapter"] = {**report, "stop_to_worker_exit_ms": elapsed,
+                                          "cancelled": 2, "revision": 0}
+
+    def test_35_sha256_proof_rejects_modified_deleted_and_moved_entries(self):
+        board = self.board()
+        process_next(board)
+        original = export_proof(board.status(include_audit=True))
+        self.assertTrue(verify_proof(original, expected_head=original["head"])["valid"])
+        mutated = deepcopy(original)
+        mutated["records"][2]["event"]["action"] = "substituted"
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            verify_proof(mutated)
+        removed = deepcopy(original)
+        removed["records"].pop(2)
+        with self.assertRaisesRegex(ValueError, "sequence mismatch"):
+            verify_proof(removed)
+        reordered = deepcopy(original)
+        reordered["records"][2], reordered["records"][3] = reordered["records"][3], reordered["records"][2]
+        with self.assertRaisesRegex(ValueError, "sequence mismatch"):
+            verify_proof(reordered)
+        with self.assertRaisesRegex(ValueError, "head differs"):
+            verify_proof(original, expected_head="f" * 64)
+
+    def test_36_old_worker_epoch_cannot_claim_rearmed_inbox(self):
+        board = self.board()
+        epoch = board.status()["epoch"]
+        self.control("stop")
+        self.control("arm")
+        board.submit("estimator", event("new-epoch", version=2))
+        stale = subprocess.run(self.cmd("work", "--epoch", str(epoch)), cwd=ROOT,
+                               check=True, capture_output=True, timeout=3)
+        self.assertEqual(stale.stdout, b"")
+        self.assertEqual(board.status()["jobs"]["estimator/new-epoch"], "queued")
+        self.assertEqual(process_next(board)["outcome"], "recover")
+
+    def test_37_scope_gate_is_independent_of_available_hours(self):
+        fixture, applied = configure(CATALOG["scope-request"], {"requested":5, "capacity":42})
+        board = Board(self.db)
+        initialize(board, fixture, applied=applied)
+        prior = board.status()["plan_hash"]
+        result = process_next(board)
+        decision = self.await_trace(board, "decided")["body"]
+        self.assertEqual(result["outcome"], "review")
+        self.assertEqual(decision["proposal_impact"]["issues"], [])
+        self.assertEqual(board.status()["plan_hash"], prior)
 
 
 if __name__ == "__main__":

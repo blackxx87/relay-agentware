@@ -18,7 +18,16 @@ Open [the local console](http://127.0.0.1:8765/) and click **Run scenario**. No 
 
 The shared migration starts at **38/40 hours**. The confirmed change raises it to **43/40**. Relay moves a five-hour internal guide to the next slot, restores **38/40** in the first slot and independently reads the result. Both customer commitments keep their promised dates.
 
-For the stop proof, open **Kill Switch**, click **Start stop drill** and wait for **Write pending**. Click **Stop agent** to cancel the operation. The worker exits and the persisted plan stays at revision zero. The stop drill opens a visible 15-second window before a real board write.
+Open **Change scenario inputs** to adjust two or three operational factors in any scenario. Each run lists the values it used under **Decision and constraints**. In Shared migration, raise the estimate to 21 hours and set the Week 2 capacity to 17 hours. Relay records a review and keeps the original assignments. Increase Week 2 capacity to 18 hours and run again. The same agent can recover within capacity.
+
+For the stop proof, open **Kill Switch**, click **Start stop drill** and wait for **Write pending · adapter stalled**. The sandbox stalls its adapter before the board transaction and queues a follow-up. Click **Stop agent**. The same durable gate cancels both jobs and an independent supervisor terminates the unresponsive worker. The persisted plan stays at revision zero.
+
+Open **Live audit trail** to find the SHA-256 digest and download the proof. To verify it independently, run the command below. Supply the digest you saved when the proof was captured.
+
+```sh
+python3 -m relay verify-proof relay-audit.json --head SAVED_SHA256
+```
+
 
 ## Reproduce the evidence
 
@@ -28,7 +37,7 @@ python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve scenario results, thirty-two technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
+Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, thirty-seven technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
 
 The additional scenarios cover a two-move repair, a chain of dependent steps, a re-opened approval review and a choice among three feasible moves. All twelve cases use [the same fixture schema](examples/scenarios.json) and decision path.
 
@@ -58,7 +67,7 @@ python3 -m relay verify .local/live.sqlite estimator/migration-19h
 python3 -m relay stop .local/live.sqlite
 ```
 
-The inbox runs unattended after the event arrives. Give the console a moment to acknowledge a just-enqueued event before querying its receipt. The `trace DATABASE --follow` command watches the audit from another terminal. The `stop DATABASE` command works with the browser closed. For an isolated stop test, use `python3 -m unittest discover -s tests -k stop_before_commit`.
+The inbox runs unattended after the event arrives. Give the console a moment to acknowledge a just-enqueued event before querying its receipt. The `trace DATABASE --follow` command watches the audit from another terminal. The `stop DATABASE` command works with the browser closed. For an isolated test with the worker stalled, use `python3 -m unittest discover -s tests -k stop_terminates_stalled`.
 
 ## Use real operational inputs
 

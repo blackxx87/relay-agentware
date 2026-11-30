@@ -159,6 +159,657 @@
       "id": "32",
       "label": "Two workers reconcile at the commit boundary",
       "result": "pass"
+    },
+    {
+      "id": "33",
+      "label": "Parameter controls are bound and validated",
+      "result": "pass"
+    },
+    {
+      "id": "34",
+      "label": "Stop terminates stalled adapter and preserves queue",
+      "result": "pass"
+    },
+    {
+      "id": "35",
+      "label": "Sha256 proof rejects modified deleted and moved entries",
+      "result": "pass"
+    },
+    {
+      "id": "36",
+      "label": "Old worker epoch cannot claim rearmed inbox",
+      "result": "pass"
+    },
+    {
+      "id": "37",
+      "label": "Scope gate is independent of available hours",
+      "result": "pass"
+    }
+  ],
+  "input_combinations": [
+    {
+      "case": "shared-migration",
+      "inputs": {
+        "estimate": {
+          "changed": true,
+          "display": "20 h",
+          "label": "Revised migration estimate",
+          "selection": 20
+        },
+        "guide": {
+          "changed": false,
+          "display": "5 h",
+          "label": "Internal guide effort",
+          "selection": 5
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "17 h",
+          "label": "Week 2 team capacity",
+          "selection": 17
+        }
+      },
+      "label": "Shared migration",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "shared-migration",
+      "inputs": {
+        "estimate": {
+          "changed": true,
+          "display": "21 h",
+          "label": "Revised migration estimate",
+          "selection": 21
+        },
+        "guide": {
+          "changed": true,
+          "display": "7 h",
+          "label": "Internal guide effort",
+          "selection": 7
+        },
+        "next-capacity": {
+          "changed": false,
+          "display": "20 h",
+          "label": "Week 2 team capacity",
+          "selection": 20
+        }
+      },
+      "label": "Shared migration",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "qa-absence",
+      "inputs": {
+        "remaining": {
+          "changed": true,
+          "display": "31 h",
+          "label": "QA capacity after absence",
+          "selection": 31
+        },
+        "support-capacity": {
+          "changed": false,
+          "display": "30 h",
+          "label": "Support capacity",
+          "selection": 30
+        },
+        "support-skill": {
+          "changed": true,
+          "display": "Unqualified",
+          "label": "Support accessibility qualification",
+          "selection": "unqualified"
+        }
+      },
+      "label": "QA coverage",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "qa-absence",
+      "inputs": {
+        "remaining": {
+          "changed": true,
+          "display": "31 h",
+          "label": "QA capacity after absence",
+          "selection": 31
+        },
+        "support-capacity": {
+          "changed": true,
+          "display": "28 h",
+          "label": "Support capacity",
+          "selection": 28
+        },
+        "support-skill": {
+          "changed": false,
+          "display": "Qualified",
+          "label": "Support accessibility qualification",
+          "selection": "certified"
+        }
+      },
+      "label": "QA coverage",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "supplier-delay",
+      "inputs": {
+        "arrival": {
+          "changed": true,
+          "display": "5 day",
+          "label": "Supplier access day",
+          "selection": 5
+        },
+        "integration": {
+          "changed": false,
+          "display": "8 h",
+          "label": "Integration effort",
+          "selection": 8
+        },
+        "late-capacity": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Day 5 team capacity",
+          "selection": 10
+        }
+      },
+      "label": "Late supplier access",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "supplier-delay",
+      "inputs": {
+        "arrival": {
+          "changed": true,
+          "display": "3 day",
+          "label": "Supplier access day",
+          "selection": 3
+        },
+        "integration": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Integration effort",
+          "selection": 10
+        },
+        "late-capacity": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Day 5 team capacity",
+          "selection": 10
+        }
+      },
+      "label": "Late supplier access",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "urgent-maintenance",
+      "inputs": {
+        "incident": {
+          "changed": true,
+          "display": "8 h",
+          "label": "Confirmed incident effort",
+          "selection": 8
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "4 h",
+          "label": "Next period capacity",
+          "selection": 4
+        },
+        "training": {
+          "changed": true,
+          "display": "5 h",
+          "label": "Deferrable training effort",
+          "selection": 5
+        }
+      },
+      "label": "Urgent maintenance",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "urgent-maintenance",
+      "inputs": {
+        "incident": {
+          "changed": true,
+          "display": "8 h",
+          "label": "Confirmed incident effort",
+          "selection": 8
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "5 h",
+          "label": "Next period capacity",
+          "selection": 5
+        },
+        "training": {
+          "changed": true,
+          "display": "5 h",
+          "label": "Deferrable training effort",
+          "selection": 5
+        }
+      },
+      "label": "Urgent maintenance",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "scope-request",
+      "inputs": {
+        "capacity": {
+          "changed": true,
+          "display": "42 h",
+          "label": "Current team capacity",
+          "selection": 42
+        },
+        "requested": {
+          "changed": true,
+          "display": "5 h",
+          "label": "Requested additional effort",
+          "selection": 5
+        }
+      },
+      "label": "Unapproved scope request",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "proposed work requires approval before it can enter the plan",
+      "revision": 1
+    },
+    {
+      "case": "scope-request",
+      "inputs": {
+        "capacity": {
+          "changed": true,
+          "display": "46 h",
+          "label": "Current team capacity",
+          "selection": 46
+        },
+        "requested": {
+          "changed": true,
+          "display": "20 h",
+          "label": "Requested additional effort",
+          "selection": 20
+        }
+      },
+      "label": "Unapproved scope request",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "proposed work requires approval before it can enter the plan",
+      "revision": 1
+    },
+    {
+      "case": "machine-capacity",
+      "inputs": {
+        "next-press": {
+          "changed": true,
+          "display": "4 h",
+          "label": "Press availability in slot 2",
+          "selection": 4
+        },
+        "press": {
+          "changed": true,
+          "display": "6 h",
+          "label": "Press availability in slot 1",
+          "selection": 6
+        },
+        "test-run": {
+          "changed": false,
+          "display": "4 h",
+          "label": "Flexible test run effort",
+          "selection": 4
+        }
+      },
+      "label": "Unavailable press",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "machine-capacity",
+      "inputs": {
+        "next-press": {
+          "changed": true,
+          "display": "3 h",
+          "label": "Press availability in slot 2",
+          "selection": 3
+        },
+        "press": {
+          "changed": true,
+          "display": "7 h",
+          "label": "Press availability in slot 1",
+          "selection": 7
+        },
+        "test-run": {
+          "changed": false,
+          "display": "4 h",
+          "label": "Flexible test run effort",
+          "selection": 4
+        }
+      },
+      "label": "Unavailable press",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "approval-cleared",
+      "inputs": {
+        "approval": {
+          "changed": false,
+          "display": "Granted",
+          "label": "Brand approval",
+          "selection": "granted"
+        },
+        "capacity": {
+          "changed": true,
+          "display": "16 h",
+          "label": "Publication team capacity",
+          "selection": 16
+        }
+      },
+      "label": "Campaign approved",
+      "outcome": "resolved",
+      "readback": "current",
+      "reason": "verified evidence clears the open review",
+      "revision": 1
+    },
+    {
+      "case": "approval-cleared",
+      "inputs": {
+        "approval": {
+          "changed": true,
+          "display": "Withheld",
+          "label": "Brand approval",
+          "selection": "withheld"
+        },
+        "capacity": {
+          "changed": true,
+          "display": "24 h",
+          "label": "Publication team capacity",
+          "selection": 24
+        }
+      },
+      "label": "Campaign approved",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "routine-update",
+      "inputs": {
+        "capacity": {
+          "changed": true,
+          "display": "37 h",
+          "label": "Service team capacity",
+          "selection": 37
+        },
+        "estimate": {
+          "changed": true,
+          "display": "37 h",
+          "label": "Revised service effort",
+          "selection": 37
+        }
+      },
+      "label": "Routine re-estimate",
+      "outcome": "observe",
+      "readback": "current",
+      "reason": "the verified update fits current commitments",
+      "revision": 1
+    },
+    {
+      "case": "routine-update",
+      "inputs": {
+        "capacity": {
+          "changed": true,
+          "display": "37 h",
+          "label": "Service team capacity",
+          "selection": 37
+        },
+        "estimate": {
+          "changed": true,
+          "display": "38 h",
+          "label": "Revised service effort",
+          "selection": 38
+        }
+      },
+      "label": "Routine re-estimate",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "two-small-moves",
+      "inputs": {
+        "intake": {
+          "changed": true,
+          "display": "8 h",
+          "label": "Unexpected intake effort",
+          "selection": 8
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "21 h",
+          "label": "Next shift capacity",
+          "selection": 21
+        }
+      },
+      "label": "Two small deferrals",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "two-small-moves",
+      "inputs": {
+        "intake": {
+          "changed": true,
+          "display": "8 h",
+          "label": "Unexpected intake effort",
+          "selection": 8
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "19 h",
+          "label": "Next shift capacity",
+          "selection": 19
+        }
+      },
+      "label": "Two small deferrals",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "dependency-chain",
+      "inputs": {
+        "arrival": {
+          "changed": true,
+          "display": "3 day",
+          "label": "Final source file day",
+          "selection": 3
+        },
+        "proof-capacity": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Day 3 proofing capacity",
+          "selection": 10
+        },
+        "stage-capacity": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Day 4 staging capacity",
+          "selection": 10
+        }
+      },
+      "label": "Cascading dependencies",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
+    },
+    {
+      "case": "dependency-chain",
+      "inputs": {
+        "arrival": {
+          "changed": false,
+          "display": "2 day",
+          "label": "Final source file day",
+          "selection": 2
+        },
+        "proof-capacity": {
+          "changed": true,
+          "display": "9 h",
+          "label": "Day 3 proofing capacity",
+          "selection": 9
+        },
+        "stage-capacity": {
+          "changed": true,
+          "display": "9 h",
+          "label": "Day 4 staging capacity",
+          "selection": 9
+        }
+      },
+      "label": "Cascading dependencies",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "approval-withdrawn",
+      "inputs": {
+        "capacity": {
+          "changed": true,
+          "display": "20 h",
+          "label": "Dispatch capacity",
+          "selection": 20
+        },
+        "followup": {
+          "changed": true,
+          "display": "Granted",
+          "label": "Latest supplier clearance",
+          "selection": "granted"
+        },
+        "initial": {
+          "changed": true,
+          "display": "Withheld",
+          "label": "Initial supplier clearance",
+          "selection": "withheld"
+        }
+      },
+      "label": "Approval withdrawn again",
+      "outcome": "resolved",
+      "readback": "current",
+      "reason": "verified evidence clears the open review",
+      "revision": 2
+    },
+    {
+      "case": "approval-withdrawn",
+      "inputs": {
+        "capacity": {
+          "changed": true,
+          "display": "17 h",
+          "label": "Dispatch capacity",
+          "selection": 17
+        },
+        "followup": {
+          "changed": true,
+          "display": "Granted",
+          "label": "Latest supplier clearance",
+          "selection": "granted"
+        },
+        "initial": {
+          "changed": true,
+          "display": "Withheld",
+          "label": "Initial supplier clearance",
+          "selection": "withheld"
+        }
+      },
+      "label": "Approval withdrawn again",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 2
+    },
+    {
+      "case": "least-disruption",
+      "inputs": {
+        "added": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Additional review effort",
+          "selection": 10
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "10 h",
+          "label": "Next slot studio capacity",
+          "selection": 10
+        },
+        "partner-capacity": {
+          "changed": true,
+          "display": "4 h",
+          "label": "Partner capacity",
+          "selection": 4
+        }
+      },
+      "label": "Choose the lighter move",
+      "outcome": "recover",
+      "readback": "current",
+      "reason": "smallest feasible authorized change selected",
+      "revision": 1
+    },
+    {
+      "case": "least-disruption",
+      "inputs": {
+        "added": {
+          "changed": true,
+          "display": "12 h",
+          "label": "Additional review effort",
+          "selection": 12
+        },
+        "next-capacity": {
+          "changed": true,
+          "display": "7 h",
+          "label": "Next slot studio capacity",
+          "selection": 7
+        },
+        "partner-capacity": {
+          "changed": true,
+          "display": "4 h",
+          "label": "Partner capacity",
+          "selection": 4
+        }
+      },
+      "label": "Choose the lighter move",
+      "outcome": "review",
+      "readback": "current",
+      "reason": "no safe recovery found within authorized assignments",
+      "revision": 1
     }
   ],
   "kill_switch": {
@@ -166,7 +817,7 @@
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 58.4,
+      "stop_to_worker_exit_ms": 60.95,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -176,11 +827,20 @@
         "state": "stopped"
       }
     },
+    "stalled_adapter": {
+      "cancelled": 2,
+      "elapsed_ms": 255.4,
+      "epoch": 1,
+      "returncode": -15,
+      "revision": 0,
+      "stop_to_worker_exit_ms": 326.02,
+      "worker_exit": "terminated"
+    },
     "write_pending": {
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 63.21,
+      "stop_to_worker_exit_ms": 61.07,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -194,7 +854,7 @@
       "cancelled": 2,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 64.09,
+      "stop_to_worker_exit_ms": 63.14,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h",

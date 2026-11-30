@@ -297,7 +297,8 @@ function showState(view) {
 
 function renderSuite(report) {
   if (!report?.scenarios) return;
-  const summary = report.scenarios.length + " scenarios · " + report.checks.length + " checks";
+  const variants = report.input_combinations ?? [];
+  const summary = report.scenarios.length + " scenarios · " + variants.length + " variants";
   setText("suite-hint", summary);
   const box = el("suite");
   const caseList = make("ul");
@@ -307,10 +308,19 @@ function renderSuite(report) {
   const checksList = make("ul");
   for (const check of report.checks) checksList.append(make("li", check.label + " · " + check.result));
   checks.append(checksList);
+  const variations = make("details");
+  variations.append(make("summary", "Input variations (" + variants.length + ")"));
+  const variantList = make("ul");
+  for (const entry of variants) {
+    const values = Object.values(entry.inputs).filter(input => input.changed)
+      .map(input => input.label + " " + input.display).join(" · ");
+    variantList.append(make("li", entry.label + " · " + values + " · " + pretty(entry.outcome)));
+  }
+  variations.append(variantList);
   const trap = report.trap_pack;
   const trapText = trap ? "Official Trap Pack · " + trap.rejected + "/" + trap.total
     + " rejected at the authority boundary · " + trap.board_mutations + " board writes" : "Trap Pack evidence unavailable";
-  box.replaceChildren(make("p", trapText), caseList, checks);
+  box.replaceChildren(make("p", trapText), caseList, variations, checks);
 }
 
 let actionVersion = 0;
