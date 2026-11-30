@@ -13,7 +13,7 @@ Relay accepts a structured event from an allow-listed connector and observes the
 
 Relay uses a local multinomial Naive Bayes classifier trained on short project-authored examples. It suggests a human review queue for free text or abstains with the general queue. No LLM endpoint is involved. Text labels have no authority to change the board or select tools.
 
-A bounded combinatorial search handles scheduling. It evaluates authorized placement alternatives against hard constraints and chooses the lowest-disruption valid candidate within its declared search space. Scores rank one feasible placement ahead of another; they cannot override a capacity limit, authorization or a commitment.
+A bounded combinatorial search handles scheduling. It evaluates authorized placement alternatives against hard constraints and chooses the lowest-disruption valid candidate within its declared search space. Scores rank feasible placements. Hard constraints still enforce capacity, authorization and commitments.
 
 ## Permissions and human role
 
