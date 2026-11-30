@@ -150,8 +150,10 @@ function showState(view) {
   const running = view.worker === "running";
   const item = state.cases[view.scenario ?? field.value];
   const events = view.audit ?? [];
-  const decision = last(events, "decided");
-  const receipt = last(events, "readback");
+  const activeJob = events.findLast(entry => entry.action === "claimed")?.job;
+  const jobEvents = activeJob ? events.filter(entry => entry.job === activeJob) : [];
+  const decision = last(jobEvents, "decided");
+  const receipt = last(jobEvents, "readback");
   const stop = last(events, "operator_stop");
   const verified = receipt?.readback === "current" && receipt?.revision === view.revision;
   if (item) {
@@ -200,7 +202,7 @@ function showState(view) {
   progress.hidden = !view.scenario;
   let firstOpen = false;
   for (const [index, item] of [...progress.children].entries()) {
-    const complete = events.some(entry => entry.action === stageEvents[index]);
+    const complete = jobEvents.some(entry => entry.action === stageEvents[index]);
     item.dataset.state = complete ? "done" : !firstOpen && killed ? "stopped"
       : !firstOpen && running ? "current" : "";
     if (!complete) firstOpen = true;
