@@ -247,6 +247,7 @@ async function doAction(path, body) {
   alert(null);
   try {
     await request(path, body);
+    state.latest = await request("/api/state");
   } catch (error) {
     alert(error.message);
   } finally {

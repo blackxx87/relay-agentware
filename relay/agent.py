@@ -87,8 +87,10 @@ def process_next(board, *, prewrite=0, preread=0, faults=None):
             board.trace("reading", job, {"topic": topic, "attempt": attempt})
             wait_cancellable(board, epoch, preread)
             snapshot = perhaps_fault(faults, "read", board.snapshot, topic)
+            value = body.get("value")
+            safe_value = value if type(value) in (bool, int) else {"digest": digest(value)}
             board.trace("observed", job, {"revision": snapshot["revision"], "source": source,
-                                          "value": body.get("value"), "reference": body["reference"],
+                                          "value": safe_value, "reference": body["reference"],
                                           "source_version": body["version"],
                                           "plan_hash": digest(snapshot["plan"])})
             decision = decide(snapshot, body, lambda: not board.is_active(epoch))

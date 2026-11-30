@@ -63,15 +63,14 @@ class Console:
         with self.state_lock:
             if not self.board:
                 return {"armed": True, "worker": "idle", "audit": []}
-            status = self.board.status()
-            audit = self.board.audit()
+            status = self.board.status(include_audit=True)
             exit_code = self.worker.poll()
             lifecycle = "running" if exit_code is None else "finished" if exit_code == 0 else "error"
             return {
                 "scenario": self.scenario, "mode": self.mode, "worker": lifecycle,
                 "armed": status["armed"], "epoch": status["epoch"], "revision": status["revision"],
                 "jobs": status["jobs"], "reviews": status["reviews"], "observed": status["observed"],
-                "audit": audit,
+                "audit": status["audit"],
             }
 
     def control(self, action):

@@ -200,7 +200,11 @@ class Board:
         with self.writing() as db:
             state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
             row = db.execute("SELECT * FROM inbox WHERE job=?", (job,)).fetchone()
-            if not state["armed"] or state["epoch"] != epoch or row["status"] == "cancelled":
+            if not state["armed"] or state["epoch"] != epoch:
+                raise Stopped("board write fence is closed")
+            if not row:
+                raise PermissionError("job was not admitted to the inbox")
+            if row["status"] == "cancelled":
                 raise Stopped("board write fence is closed")
             if row["status"] == "done":
                 receipt = db.execute("SELECT body FROM receipts WHERE job=?", (job,)).fetchone()
@@ -284,7 +288,10 @@ class Board:
             state = db.execute("SELECT revision, plan FROM state WHERE id=1").fetchone()
             commit = db.execute("SELECT body FROM audit WHERE job=? AND action='board_committed'",
                                 (job,)).fetchone()
-            if not commit or json.loads(commit["body"])["plan_hash"] != row["plan_hash"]:
+            marker = json.loads(commit["body"]) if commit else {}
+            if (marker.get("plan_hash") != row["plan_hash"]
+                    or marker.get("review_hash") != row["review_hash"]
+                    or marker.get("revision") != row["revision"]):
                 result = "mismatch"
             elif state["revision"] == row["revision"]:
                 review = db.execute("SELECT * FROM reviews WHERE topic=?", (row["review_topic"],)).fetchone()
@@ -298,17 +305,25 @@ class Board:
             return {**json.loads(row["body"]), "readback": result,
                     "observed_revision": state["revision"], "plan_hash": row["plan_hash"]}
 
-    def status(self):
+    def status(self, *, include_audit=False):
         with self.reading() as db:
             state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
             plan = json.loads(state["plan"])
-            return {"revision": state["revision"], "epoch": state["epoch"],
+            view = {"revision": state["revision"], "epoch": state["epoch"],
                     "armed": bool(state["armed"]), "plan": plan, "observed": inspect(plan),
                     "reviews": {row["topic"]: row["status"] for row in
                                 db.execute("SELECT topic,status FROM reviews ORDER BY topic")},
                     "jobs": {r["job"]: r["status"] for r in db.execute("SELECT job,status FROM inbox")}}
 
+            if include_audit:
+                view["audit"] = self.audit_rows(db, 0)
+            return view
+
+    @staticmethod
+    def audit_rows(db, after):
+        return [{**dict(row), "body": json.loads(row["body"])}
+                for row in db.execute("SELECT * FROM audit WHERE seq>? ORDER BY seq", (after,))]
+
     def audit(self, after=0):
         with self.reading() as db:
-            return [{**dict(row), "body": json.loads(row["body"])}
-                    for row in db.execute("SELECT * FROM audit WHERE seq>? ORDER BY seq", (after,))]
+            return self.audit_rows(db, after)
