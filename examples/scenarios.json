@@ -1,0 +1,340 @@
+{
+  "shared-migration": {
+    "label": "Shared migration",
+    "domain": "Software delivery",
+    "intro": "A revised estimate overloads two commitments that share the same task.",
+    "plan": {
+      "teams": {
+        "Studio": {
+          "capacity": {"1": 40, "2": 20},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "migration": {"team": "Studio", "slot": 1, "hours": 14, "deadline": 1},
+        "alpha": {"team": "Studio", "slot": 1, "hours": 7, "deadline": 1},
+        "beta": {"team": "Studio", "slot": 1, "hours": 12, "deadline": 1},
+        "internal-guide": {"team": "Studio", "slot": 1, "hours": 5, "deadline": 2, "allow": [["Studio", 2]]},
+        "next-week": {"team": "Studio", "slot": 2, "hours": 13, "deadline": 2}
+      },
+      "commitments": {
+        "Customer A": {"deadline": 1, "tasks": ["alpha", "migration"]},
+        "Customer B": {"deadline": 1, "tasks": ["beta", "migration"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "estimator", "event": {"event": "migration-19h", "kind": "estimate", "target": "migration", "value": 19, "version": 1, "reference": "record/migration-19h"}}],
+    "expected": {"outcome": "recover", "tasks": ["internal-guide"]}
+  },
+  "qa-absence": {
+    "label": "QA coverage",
+    "domain": "Team operations",
+    "intro": "An absence cuts capacity below the scheduled QA workload.",
+    "plan": {
+      "teams": {
+        "QA": {
+          "capacity": {"1": 40},
+          "skills": ["accessibility"]
+        },
+        "Support": {
+          "capacity": {"1": 30},
+          "skills": ["accessibility"]
+        }
+      },
+      "tasks": {
+        "release": {"team": "QA", "slot": 1, "hours": 31, "deadline": 1},
+        "audit": {"team": "QA", "slot": 1, "hours": 6, "deadline": 1, "allow": [["Support", 1]], "skill": "accessibility"},
+        "support-queue": {"team": "Support", "slot": 1, "hours": 20, "deadline": 1}
+      },
+      "commitments": {
+        "Release": {"deadline": 1, "tasks": ["release", "audit"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "staffing", "event": {"event": "qa-absence", "kind": "capacity", "target": "QA/1", "value": 32, "version": 1, "reference": "record/qa-absence", "note": "Staffing absence reduces team capacity this week"}}],
+    "expected": {"outcome": "recover", "tasks": ["audit"]}
+  },
+  "supplier-delay": {
+    "label": "Late supplier access",
+    "domain": "E-commerce",
+    "intro": "The API milestone moves and two tasks need to trade their slots.",
+    "plan": {
+      "teams": {
+        "Web": {
+          "capacity": {"2": 8, "3": 8, "4": 8, "5": 8},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "api": {"team": "Web", "slot": 2, "hours": 0, "deadline": 5, "milestone": true},
+        "integration": {"team": "Web", "slot": 3, "hours": 8, "deadline": 5, "allow": [["Web", 5]], "depends": ["api"]},
+        "supplement": {"team": "Web", "slot": 5, "hours": 8, "deadline": 5, "allow": [["Web", 3]]}
+      },
+      "commitments": {
+        "Store handoff": {"deadline": 5, "tasks": ["api", "integration", "supplement"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "supplier", "event": {"event": "api-day4", "kind": "dependency", "target": "api", "value": 4, "version": 1, "reference": "record/api-day4", "note": "Vendor API access is delayed by the external partner"}}],
+    "expected": {"outcome": "recover", "tasks": ["integration", "supplement"]}
+  },
+  "urgent-maintenance": {
+    "label": "Urgent maintenance",
+    "domain": "Service operations",
+    "intro": "A confirmed incident consumes six hours before a fixed service deadline.",
+    "plan": {
+      "teams": {
+        "Ops": {
+          "capacity": {"1": 40, "2": 20},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "support": {"team": "Ops", "slot": 1, "hours": 32, "deadline": 1},
+        "training": {"team": "Ops", "slot": 1, "hours": 4, "deadline": 2, "allow": [["Ops", 2]]}
+      },
+      "commitments": {
+        "Service commitment": {"deadline": 1, "tasks": ["support"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {
+        "hotfix": {"team": "Ops", "slot": 1, "hours": 0, "deadline": 1}
+      }
+    },
+    "reviews": {},
+    "observations": [{"source": "owner", "event": {"event": "incident-42", "kind": "incident", "target": "hotfix", "value": 6, "version": 1, "reference": "record/incident-42"}}],
+    "expected": {"outcome": "recover", "tasks": ["training"]}
+  },
+  "scope-request": {
+    "label": "Unapproved scope request",
+    "domain": "Client website",
+    "intro": "A twelve-hour request would exceed capacity and needs the owner's approval.",
+    "plan": {
+      "teams": {
+        "Studio": {
+          "capacity": {"1": 40},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "agreed-site": {"team": "Studio", "slot": 1, "hours": 33, "deadline": 1}
+      },
+      "commitments": {
+        "Website": {"deadline": 1, "tasks": ["agreed-site"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {
+        "extra-section": {"team": "Studio", "slot": 1, "hours": 0, "deadline": 1}
+      }
+    },
+    "reviews": {},
+    "observations": [{"source": "requests", "event": {"event": "new-section", "kind": "scope", "target": "extra-section", "value": 12, "version": 1, "reference": "record/new-section", "note": "New customer requirements outside approved scope need stakeholder permission"}}],
+    "expected": {"outcome": "review", "tasks": []}
+  },
+  "machine-capacity": {
+    "label": "Unavailable press",
+    "domain": "Small manufacturing",
+    "intro": "The team is available, but the contracted run requires an already booked press.",
+    "plan": {
+      "teams": {
+        "Print": {
+          "capacity": {"1": 16, "2": 16},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "ship-order": {"team": "Print", "slot": 1, "hours": 6, "deadline": 1, "resource": "Press"},
+        "test-run": {"team": "Print", "slot": 1, "hours": 4, "deadline": 2, "allow": [["Print", 2]], "resource": "Press"}
+      },
+      "commitments": {
+        "Printed order": {"deadline": 1, "tasks": ["ship-order"]}
+      },
+      "gates": {},
+      "resources": {
+        "Press": {"1": 10, "2": 8}
+      },
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "scheduler", "event": {"event": "press-booked", "kind": "availability", "target": "Press/1", "value": 4, "version": 1, "reference": "record/press-booked", "note": "Printing press equipment unavailable for production"}}],
+    "expected": {"outcome": "review", "tasks": []}
+  },
+  "approval-cleared": {
+    "label": "Campaign approved",
+    "domain": "Marketing",
+    "intro": "Sign-off arrives and clears the open review for publication.",
+    "plan": {
+      "teams": {
+        "Content": {
+          "capacity": {"1": 32},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "publish": {"team": "Content", "slot": 1, "hours": 16, "deadline": 1, "gates": ["brand"]}
+      },
+      "commitments": {
+        "Campaign": {"deadline": 1, "tasks": ["publish"]}
+      },
+      "gates": {"brand": false},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {
+      "approval/brand": {"reason": "waiting for brand approval"}
+    },
+    "observations": [{"source": "owner", "event": {"event": "brand-approved", "kind": "approval", "target": "brand", "value": true, "version": 1, "reference": "record/brand-approved"}}],
+    "expected": {"outcome": "resolved", "tasks": []}
+  },
+  "routine-update": {
+    "label": "Routine re-estimate",
+    "domain": "Service delivery",
+    "intro": "A confirmed adjustment remains within capacity and commitments.",
+    "plan": {
+      "teams": {
+        "Studio": {
+          "capacity": {"1": 40},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "service": {"team": "Studio", "slot": 1, "hours": 30, "deadline": 1}
+      },
+      "commitments": {
+        "Service delivery": {"deadline": 1, "tasks": ["service"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "estimator", "event": {"event": "service-34h", "kind": "estimate", "target": "service", "value": 34, "version": 1, "reference": "record/service-34h"}}],
+    "expected": {"outcome": "observe", "tasks": []}
+  },
+  "two-small-moves": {
+    "label": "Two small deferrals",
+    "domain": "Fulfilment",
+    "intro": "No single move closes the seven-hour gap. Two moves fit exactly in the next slot.",
+    "plan": {
+      "teams": {
+        "Ops": {
+          "capacity": {"1": 40, "2": 20},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "dispatch": {"team": "Ops", "slot": 1, "hours": 32, "deadline": 1},
+        "intake": {"team": "Ops", "slot": 1, "hours": 0, "deadline": 1},
+        "stock-check": {"team": "Ops", "slot": 1, "hours": 4, "deadline": 2, "allow": [["Ops", 2]]},
+        "label-review": {"team": "Ops", "slot": 1, "hours": 4, "deadline": 2, "allow": [["Ops", 2]]},
+        "next-shift": {"team": "Ops", "slot": 2, "hours": 12, "deadline": 2}
+      },
+      "commitments": {
+        "Dispatch": {"deadline": 1, "tasks": ["dispatch", "intake"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "estimator", "event": {"event": "intake-7h", "kind": "estimate", "target": "intake", "value": 7, "version": 1, "reference": "record/intake-7h"}}],
+    "expected": {"outcome": "recover", "tasks": ["label-review", "stock-check"]}
+  },
+  "dependency-chain": {
+    "label": "Cascading dependencies",
+    "domain": "Product launch",
+    "intro": "A late source file moves two successive steps while the launch date stays fixed.",
+    "plan": {
+      "teams": {
+        "Packaging": {
+          "capacity": {"1": 8, "2": 8, "3": 8, "4": 8},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "source-copy": {"team": "Packaging", "slot": 1, "hours": 0, "deadline": 3, "milestone": true},
+        "proof": {"team": "Packaging", "slot": 2, "hours": 8, "deadline": 3, "allow": [["Packaging", 3]], "depends": ["source-copy"]},
+        "stage": {"team": "Packaging", "slot": 3, "hours": 8, "deadline": 4, "allow": [["Packaging", 4]], "depends": ["proof"]}
+      },
+      "commitments": {
+        "Launch": {"deadline": 4, "tasks": ["source-copy", "proof", "stage"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "supplier", "event": {"event": "copy-day2", "kind": "dependency", "target": "source-copy", "value": 2, "version": 1, "reference": "record/copy-day2"}}],
+    "expected": {"outcome": "recover", "tasks": ["proof", "stage"]}
+  },
+  "approval-withdrawn": {
+    "label": "Approval withdrawn again",
+    "domain": "Supplier governance",
+    "intro": "A confirmed clearance closes a review. Its withdrawal must reopen the same review.",
+    "plan": {
+      "teams": {
+        "Ops": {
+          "capacity": {"1": 24},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "ship": {"team": "Ops", "slot": 1, "hours": 18, "deadline": 1, "gates": ["supplier-clearance"]}
+      },
+      "commitments": {
+        "Contract date": {"deadline": 1, "tasks": ["ship"]}
+      },
+      "gates": {"supplier-clearance": false},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {
+      "approval/supplier-clearance": {"reason": "clearance pending"}
+    },
+    "observations": [{"source": "owner", "event": {"event": "supplier-cleared", "kind": "approval", "target": "supplier-clearance", "value": true, "version": 1, "reference": "record/supplier-cleared"}}, {"source": "owner", "event": {"event": "supplier-withdrawn", "kind": "approval", "target": "supplier-clearance", "value": false, "version": 2, "reference": "record/supplier-withdrawn", "note": "Approval revoked by project owner, release permission withdrawn"}}],
+    "expected": {"outcome": "review", "tasks": []}
+  },
+  "least-disruption": {
+    "label": "Choose the lighter move",
+    "domain": "Studio scheduling",
+    "intro": "Three moves work. Keep the team and move the smallest amount of work.",
+    "plan": {
+      "teams": {
+        "Studio": {
+          "capacity": {"1": 40, "2": 20},
+          "skills": []
+        },
+        "Partner": {
+          "capacity": {"1": 10},
+          "skills": []
+        }
+      },
+      "tasks": {
+        "delivery": {"team": "Studio", "slot": 1, "hours": 24, "deadline": 1},
+        "internal-small": {"team": "Studio", "slot": 1, "hours": 4, "deadline": 2, "allow": [["Studio", 2], ["Partner", 1]]},
+        "internal-large": {"team": "Studio", "slot": 1, "hours": 8, "deadline": 2, "allow": [["Studio", 2]]},
+        "review": {"team": "Studio", "slot": 1, "hours": 0, "deadline": 1}
+      },
+      "commitments": {
+        "Customer delivery": {"deadline": 1, "tasks": ["delivery", "review"]}
+      },
+      "gates": {},
+      "resources": {},
+      "intake": {}
+    },
+    "reviews": {},
+    "observations": [{"source": "estimator", "event": {"event": "review-8h", "kind": "estimate", "target": "review", "value": 8, "version": 1, "reference": "record/review-8h"}}],
+    "expected": {"outcome": "recover", "tasks": ["internal-small"]}
+  }
+}
