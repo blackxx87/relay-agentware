@@ -44,7 +44,7 @@ def decide(snapshot, event, cancelled):
     after, moves, search = evidence, [], None
     if outcome == "observe":
         if impact["issues"]:
-            recovered, moves, search = recover(evidence, cancelled)
+            recovered, moves, search = recover(evidence, cancelled, assessment=impact)
             if recovered:
                 after = recovered
                 outcome, reason = "recover", "smallest feasible authorized change selected"

@@ -7,6 +7,7 @@ from itertools import combinations, product
 MAX_MOVE_TASKS = 10
 LEGACY_MOVE_TASKS = 2
 MAX_ALTERNATIVES = 5_000
+CANCEL_BATCH = 16
 
 
 def move_limit(plan):
@@ -78,10 +79,15 @@ def affected_commitments(plan, task_ids):
                   if touched.intersection(commitment["tasks"]))
 
 
-def available_moves(plan):
-    for key, task in sorted(plan["tasks"].items()):
+def available_moves(plan, check):
+    for index, (key, task) in enumerate(sorted(plan["tasks"].items())):
+        if index and index % CANCEL_BATCH == 0:
+            check()
         choices = []
-        for team, slot in sorted({tuple(route) for route in task.get("allow", [])}):
+        routes = sorted({tuple(route) for route in task.get("allow", [])})
+        for route_index, (team, slot) in enumerate(routes):
+            if route_index and route_index % CANCEL_BATCH == 0:
+                check()
             if (team, slot) == (task["team"], task["slot"]):
                 continue
             if task.get("skill") and task["skill"] not in plan["teams"][team]["skills"]:
@@ -102,17 +108,19 @@ def move_priority(plan, moves):
     )
 
 
-def capacity_lower_bound(plan, options, check):
+def capacity_lower_bound(plan, options, assessment, check):
     """Minimum moves needed by each overloaded bucket, ignoring incoming work."""
-    assessment = inspect(plan)
+    if len(options) < 2:
+        return 1
     overloaded = {
         (group, key): item["used"] - item["limit"]
         for group in ("load", "equipment") for key, item in assessment[group].items()
         if item["used"] > item["limit"]
     }
     relief = defaultdict(list)
-    for choices in options if overloaded else ():
-        check()
+    for index, choices in enumerate(options if overloaded else ()):
+        if index and index % CANCEL_BATCH == 0:
+            check()
         task = plan["tasks"][choices[0][0]]
         team, slot = task["team"], task["slot"]
         team_key = "load", f"{team}/{slot}"
@@ -124,9 +132,12 @@ def capacity_lower_bound(plan, options, check):
                 relief[equipment_key].append(task["hours"])
 
     lower = 1
-    for key, deficit in overloaded.items():
-        check()
+    for index, (key, deficit) in enumerate(overloaded.items()):
+        if index and index % CANCEL_BATCH == 0:
+            check()
         for count, units in enumerate(sorted(relief[key], reverse=True), 1):
+            if count % CANCEL_BATCH == 0:
+                check()
             deficit -= units
             if deficit <= 0:
                 lower = max(lower, count)
@@ -135,19 +146,15 @@ def capacity_lower_bound(plan, options, check):
     return lower
 
 
-def recover(plan, cancelled=lambda: False):
+def recover(plan, cancelled=lambda: False, *, assessment=None):
     """Return a plan only when fully checked and optimal in the searched space."""
     def check():
         if cancelled():
             raise InterruptedError("execution gate closed during search")
 
     check()
-    options = []
-    for choices in available_moves(plan):
-        if len(options) % 16 == 0:
-            check()
-        options.append(choices)
-    lower = capacity_lower_bound(plan, options, check)
+    options = list(available_moves(plan, check))
+    lower = capacity_lower_bound(plan, options, assessment if assessment is not None else inspect(plan), check)
     checked = 0
     rejected = []
     nearest = None
@@ -160,7 +167,7 @@ def recover(plan, cancelled=lambda: False):
                 if checked >= MAX_ALTERNATIVES:
                     return None, [], {"checked": checked, "status": "budget_exhausted",
                                       "move_limit": limit, "lower_bound": lower, "rejected": rejected}
-                if checked % 16 == 0:
+                if checked and checked % CANCEL_BATCH == 0:
                     check()
                 checked += 1
                 candidate = deepcopy(plan)
