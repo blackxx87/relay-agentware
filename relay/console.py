@@ -12,7 +12,7 @@ import time
 
 from relay.board import Board
 from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
-from relay.inbox import publish
+from relay.inbox import publish_batch
 from relay.proof import export_proof
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,13 +36,8 @@ def publish_demo(board, inbox, observations):
         else:
             return
         time.sleep(0.65)
-        staging = inbox.with_name("delivery")
-        for index, item in enumerate(observations, 1):
-            if not board.is_active(epoch):
-                return
-            publish(staging / item["source"], f"{index:04d}-update.json", item["event"])
         if board.is_active(epoch):
-            staging.rename(inbox)
+            publish_batch(inbox, observations)
     except (OSError, sqlite3.Error):
         board.trace("demo_connector_failed", None, {"transport":"local JSON"})
         board.stop()

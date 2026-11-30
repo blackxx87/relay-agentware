@@ -7,6 +7,7 @@ import sqlite3
 import time
 
 from relay.planner import inspect
+from relay.plans import validate_plan
 from relay.policy import apply_authorization, apply_observation, envelope_error
 
 
@@ -84,6 +85,7 @@ class Board:
             db.close()
 
     def init(self, plan, reviews):
+        validate_plan(plan)
         with self.writing() as db:
             for statement in SCHEMA.strip().split(";"):
                 if statement.strip():

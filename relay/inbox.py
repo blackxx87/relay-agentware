@@ -27,6 +27,15 @@ def publish(directory, name, event):
             Path(pending.name).unlink(missing_ok=True)
 
 
+def publish_batch(directory, observations):
+    """Expose a complete first delivery to an already-watching inbox."""
+    with tempfile.TemporaryDirectory(dir=directory.parent, prefix="delivery-") as staging:
+        pending = Path(staging) / "inbox"
+        for index, item in enumerate(observations, 1):
+            publish(pending / item["source"], f"{index:04d}-update.json", item["event"])
+        pending.rename(directory)
+
+
 class FileInbox:
     def __init__(self, root):
         self.root = root

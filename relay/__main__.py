@@ -98,6 +98,10 @@ def build_parser():
     init_args.add_argument("--catalog", type=Path, default=CATALOG)
     init_args.add_argument("--no-event", action="store_true", help="leave the inbox empty")
 
+    manual = commands.add_parser("init-plan", help="import a private operational plan")
+    manual.add_argument("database", type=Path)
+    manual.add_argument("plan", type=Path)
+
     enqueue = commands.add_parser("enqueue", help="publish a local connector observation")
     enqueue.add_argument("database", type=Path)
     enqueue.add_argument("source")
@@ -152,7 +156,7 @@ def main():
         serve(args.port, args.output)
     else:
         board = Board(args.database)
-        if command != "init" and not args.database.is_file():
+        if command not in {"init", "init-plan"} and not args.database.is_file():
             raise ValueError("board has not been initialized")
         if command == "init":
             fixture = cases(args.catalog)[args.scenario]
@@ -160,6 +164,9 @@ def main():
                 fixture = {**fixture, "observations": []}
             initialize(board, fixture)
             show({"board": str(args.database), "status": "initialized"})
+        elif command == "init-plan":
+            board.init(read_input(args.plan, limit=2_000_000), {})
+            show({"board": str(args.database), "status":"initialized"})
         elif command == "enqueue":
             show(board.submit(args.source, read_input(args.path, args.text)))
         elif command == "work":

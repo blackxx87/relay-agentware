@@ -12,15 +12,15 @@ def cases(path=CATALOG):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def read_input(path, as_text=False):
+def read_input(path, as_text=False, *, limit=INPUT_LIMIT):
     with Path(path).open("rb") as stream:
-        raw = stream.read(INPUT_LIMIT + 1)
-    return parse_input(raw, as_text)
+        raw = stream.read(limit + 1)
+    return parse_input(raw, as_text, limit=limit)
 
 
-def parse_input(raw, as_text=False):
-    if len(raw) > INPUT_LIMIT:
-        raise ValueError("observation is larger than 32 KiB")
+def parse_input(raw, as_text=False, *, limit=INPUT_LIMIT):
+    if len(raw) > limit:
+        raise ValueError(f"Input exceeds the {limit}-byte limit")
     if as_text:
         return raw.decode("utf-8", errors="replace")
     return json.loads(raw.decode("utf-8"), parse_constant=lambda value: invalid_constant(value),
