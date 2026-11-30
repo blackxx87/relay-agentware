@@ -1,0 +1,448 @@
+{
+  "format": "relay.audit.sha256.v1",
+  "head": "93f7a291036f6307613ddc426d92f47b8058a1fe5a69461383bbc490035a1416",
+  "records": [
+    {
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event": {
+        "seq": 1,
+        "at_ns": 1796009410007125000,
+        "action": "board_initialized",
+        "job": null,
+        "body": {
+          "plan_hash": "a9bc835b758cab6932b3f3f8fe0beb4be439580a4f662a8a45fdef6a1a34b3b5",
+          "revision": 0
+        }
+      },
+      "sha256": "17ab492431abccaa06228d8c382f51c80e153308489cfce7d236ee69dfc82201"
+    },
+    {
+      "previous": "17ab492431abccaa06228d8c382f51c80e153308489cfce7d236ee69dfc82201",
+      "event": {
+        "seq": 2,
+        "at_ns": 1796009410042969000,
+        "action": "inbox_watching",
+        "job": null,
+        "body": {
+          "epoch": 1,
+          "transport": "connector JSON"
+        }
+      },
+      "sha256": "a6aeadbebf514c1c947b84a5dba557504e029639f70473434a5c812e597589cf"
+    },
+    {
+      "previous": "a6aeadbebf514c1c947b84a5dba557504e029639f70473434a5c812e597589cf",
+      "event": {
+        "seq": 3,
+        "at_ns": 1796009410162769000,
+        "action": "queued",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "digest": "f610617cb5998e588a4f3f166d1b570ef06fe0bfe221fcabf0772b1fbf196d1a",
+          "kind": "scope",
+          "reference": "record/scope-proposal-1",
+          "source": "requests",
+          "target": "extra-section",
+          "version": 1
+        }
+      },
+      "sha256": "07d8532723f064e03f48dac8c3da2e2f6691f31ac631e94a9c5265168f6fd884"
+    },
+    {
+      "previous": "07d8532723f064e03f48dac8c3da2e2f6691f31ac631e94a9c5265168f6fd884",
+      "event": {
+        "seq": 4,
+        "at_ns": 1796009410169240000,
+        "action": "claimed",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "epoch": 1
+        }
+      },
+      "sha256": "550cf384f24b868f1ad898502e1add61a37f53fa6ecefb406a3a7f80234d17e9"
+    },
+    {
+      "previous": "550cf384f24b868f1ad898502e1add61a37f53fa6ecefb406a3a7f80234d17e9",
+      "event": {
+        "seq": 5,
+        "at_ns": 1796009410174215000,
+        "action": "reading",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "attempt": 1,
+          "topic": "scope/extra-section"
+        }
+      },
+      "sha256": "7c867f2f31726567f2f70513d072b469b9e047d11a5d6d9a1f16fe2b18f29caf"
+    },
+    {
+      "previous": "7c867f2f31726567f2f70513d072b469b9e047d11a5d6d9a1f16fe2b18f29caf",
+      "event": {
+        "seq": 6,
+        "at_ns": 1796009410180150000,
+        "action": "observed",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "plan_hash": "a9bc835b758cab6932b3f3f8fe0beb4be439580a4f662a8a45fdef6a1a34b3b5",
+          "reference": "record/scope-proposal-1",
+          "revision": 0,
+          "source": "requests",
+          "source_version": 1,
+          "value": 5
+        }
+      },
+      "sha256": "6592a6d199e5017dc1b9a9f1accb0af76c4e95b6b020067c49c9e8515ba18925"
+    },
+    {
+      "previous": "6592a6d199e5017dc1b9a9f1accb0af76c4e95b6b020067c49c9e8515ba18925",
+      "event": {
+        "seq": 7,
+        "at_ns": 1796009410185941000,
+        "action": "decided",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "affected_commitments": [],
+          "after": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 33
+              }
+            }
+          },
+          "before": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 33
+              }
+            }
+          },
+          "impact": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 33
+              }
+            }
+          },
+          "moves": [],
+          "outcome": "review",
+          "proposal_impact": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 38
+              }
+            }
+          },
+          "reason": "proposed work requires approval before it can enter the plan",
+          "review_lifecycle": "opened",
+          "review_route": {
+            "label": "general",
+            "margin": null
+          },
+          "search": null,
+          "source_reference": "record/scope-proposal-1",
+          "source_version": 1
+        }
+      },
+      "sha256": "6f39825dd018abe20c028eeab381b6e35482638106d433c3a548d27676b9e46b"
+    },
+    {
+      "previous": "6f39825dd018abe20c028eeab381b6e35482638106d433c3a548d27676b9e46b",
+      "event": {
+        "seq": 8,
+        "at_ns": 1796009410191706000,
+        "action": "write_pending",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "attempt": 1,
+          "revision": 0
+        }
+      },
+      "sha256": "d8e63aabaa251a8aa709f15ea24e10a3c40329e4653ba1a9579ea0d40a0c2cf7"
+    },
+    {
+      "previous": "d8e63aabaa251a8aa709f15ea24e10a3c40329e4653ba1a9579ea0d40a0c2cf7",
+      "event": {
+        "seq": 9,
+        "at_ns": 1796009410203336000,
+        "action": "board_committed",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "job": "requests/scope-proposal-1",
+          "moves": [],
+          "outcome": "review",
+          "plan_hash": "a9bc835b758cab6932b3f3f8fe0beb4be439580a4f662a8a45fdef6a1a34b3b5",
+          "review_hash": "d0c1a18a13dc73e6ad0bb09a77cd172a1f4e39569f7006f433e5b729028c88bc",
+          "revision": 1,
+          "status": "committed"
+        }
+      },
+      "sha256": "7594a8f48e11108386744eef6e5ec12071b2920f6422b14b2747b120bef8c552"
+    },
+    {
+      "previous": "7594a8f48e11108386744eef6e5ec12071b2920f6422b14b2747b120bef8c552",
+      "event": {
+        "seq": 10,
+        "at_ns": 1796009410209330000,
+        "action": "readback",
+        "job": "requests/scope-proposal-1",
+        "body": {
+          "job": "requests/scope-proposal-1",
+          "moves": [],
+          "observed_revision": 1,
+          "outcome": "review",
+          "plan_hash": "a9bc835b758cab6932b3f3f8fe0beb4be439580a4f662a8a45fdef6a1a34b3b5",
+          "readback": "current",
+          "revision": 1,
+          "status": "committed"
+        }
+      },
+      "sha256": "a4179a65f6dfe0b7b54c7fa9393608b9c8fc469af558cc7f0ccf033fa1e55670"
+    },
+    {
+      "previous": "a4179a65f6dfe0b7b54c7fa9393608b9c8fc469af558cc7f0ccf033fa1e55670",
+      "event": {
+        "seq": 11,
+        "at_ns": 1796009410332946000,
+        "action": "queued",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "digest": "c4ccccc5754d233eb77d459c4e192969464fb04339cb7a580475f6cd2ee549ed",
+          "kind": "authorization",
+          "reference": "record/scope-authorization-1",
+          "source": "owner",
+          "target": "scope/extra-section",
+          "version": 1
+        }
+      },
+      "sha256": "198d1d882256bd00f330418d9f76edc8ed88655672cb245be6050541ed2ecb46"
+    },
+    {
+      "previous": "198d1d882256bd00f330418d9f76edc8ed88655672cb245be6050541ed2ecb46",
+      "event": {
+        "seq": 12,
+        "at_ns": 1796009410342708000,
+        "action": "claimed",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "epoch": 1
+        }
+      },
+      "sha256": "9e93eb109d37faf01dabdeec7cba4b71d2ecbdfc8de6939c68d256f3a9662314"
+    },
+    {
+      "previous": "9e93eb109d37faf01dabdeec7cba4b71d2ecbdfc8de6939c68d256f3a9662314",
+      "event": {
+        "seq": 13,
+        "at_ns": 1796009410347568000,
+        "action": "reading",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "attempt": 1,
+          "topic": "authorization/scope/extra-section"
+        }
+      },
+      "sha256": "1274fec90fa9ab79b2d676055b8922b62247d025e8afc4a6790fa076f6ddcabf"
+    },
+    {
+      "previous": "1274fec90fa9ab79b2d676055b8922b62247d025e8afc4a6790fa076f6ddcabf",
+      "event": {
+        "seq": 14,
+        "at_ns": 1796009410355600000,
+        "action": "observed",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "plan_hash": "a9bc835b758cab6932b3f3f8fe0beb4be439580a4f662a8a45fdef6a1a34b3b5",
+          "reference": "record/scope-authorization-1",
+          "revision": 1,
+          "source": "owner",
+          "source_version": 1,
+          "value": {
+            "digest": "5c1ff350f2a2067d8a22649967f6d247ea14b7c372aae4f5467e29700df374be"
+          }
+        }
+      },
+      "sha256": "83d549f00d1cd1f6f9713770b3d535ed25442a8cf1e4ffd4a76f60fa12b94a30"
+    },
+    {
+      "previous": "83d549f00d1cd1f6f9713770b3d535ed25442a8cf1e4ffd4a76f60fa12b94a30",
+      "event": {
+        "seq": 15,
+        "at_ns": 1796009410362298000,
+        "action": "decided",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "affected_commitments": [],
+          "after": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 38
+              }
+            }
+          },
+          "authorization": {
+            "action": "scope",
+            "hours": 5,
+            "proposal_version": 1,
+            "review": "scope/extra-section",
+            "revision": 1
+          },
+          "before": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 33
+              }
+            }
+          },
+          "impact": {
+            "commitments": {
+              "Order-814": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 38
+              }
+            }
+          },
+          "moves": [],
+          "outcome": "approved",
+          "reason": "owner's scoped authorization applied and checked",
+          "search": null,
+          "source_reference": "record/scope-authorization-1",
+          "source_version": 1
+        }
+      },
+      "sha256": "71a6affb0d191e161b288670901bde3d4b83e77e27a56f2c661541300d97a96a"
+    },
+    {
+      "previous": "71a6affb0d191e161b288670901bde3d4b83e77e27a56f2c661541300d97a96a",
+      "event": {
+        "seq": 16,
+        "at_ns": 1796009410371007000,
+        "action": "write_pending",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "attempt": 1,
+          "revision": 1
+        }
+      },
+      "sha256": "6e5a4cd58f7bc549129251424be4f16270ce3eaae7592f3ab1a25d6dd7c2a386"
+    },
+    {
+      "previous": "6e5a4cd58f7bc549129251424be4f16270ce3eaae7592f3ab1a25d6dd7c2a386",
+      "event": {
+        "seq": 17,
+        "at_ns": 1796009410382268000,
+        "action": "board_committed",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "job": "owner/scope-authorization-1",
+          "moves": [],
+          "outcome": "approved",
+          "plan_hash": "82bc7b8e0422e4fccbc4b69fda0e1178982ee6413c45ae0bd7077e535949f0c0",
+          "review_hash": "4c6c9fdca2a703d7fe4753e23918db3b6673d7cd020b05f689c1458e410a9f06",
+          "revision": 2,
+          "status": "committed"
+        }
+      },
+      "sha256": "9157b5bd740e3107df7a0f56a20dfae3ce5eb4ad0fbad26d16bbe7dac1ea612e"
+    },
+    {
+      "previous": "9157b5bd740e3107df7a0f56a20dfae3ce5eb4ad0fbad26d16bbe7dac1ea612e",
+      "event": {
+        "seq": 18,
+        "at_ns": 1796009410389561000,
+        "action": "readback",
+        "job": "owner/scope-authorization-1",
+        "body": {
+          "job": "owner/scope-authorization-1",
+          "moves": [],
+          "observed_revision": 2,
+          "outcome": "approved",
+          "plan_hash": "82bc7b8e0422e4fccbc4b69fda0e1178982ee6413c45ae0bd7077e535949f0c0",
+          "readback": "current",
+          "revision": 2,
+          "status": "committed"
+        }
+      },
+      "sha256": "e25b33f9187850ae28515d90b862421db6ac139e988ced60ea49092f359aa4d0"
+    },
+    {
+      "previous": "e25b33f9187850ae28515d90b862421db6ac139e988ced60ea49092f359aa4d0",
+      "event": {
+        "seq": 19,
+        "action": "board_checkpoint",
+        "body": {
+          "armed": true,
+          "epoch": 1,
+          "revision": 2,
+          "plan_hash": "82bc7b8e0422e4fccbc4b69fda0e1178982ee6413c45ae0bd7077e535949f0c0",
+          "jobs": {
+            "requests/scope-proposal-1": "done",
+            "owner/scope-authorization-1": "done"
+          }
+        }
+      },
+      "sha256": "93f7a291036f6307613ddc426d92f47b8058a1fe5a69461383bbc490035a1416"
+    }
+  ]
+}

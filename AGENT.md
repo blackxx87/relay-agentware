@@ -4,7 +4,7 @@ Relay accepts a structured event from an allow-listed connector and observes the
 
 ## Tools and resources
 
-- Local inbox transport via the CLI and SQLite.
+- Local inbox transport via watched connector folders or the CLI. Both share the SQLite queue, stop epoch and source-version checks.
 - SQLite tool for board snapshots, constrained writes and independent readback.
 - Local HTML console for starting sandbox scenarios, inspecting evidence and stopping the worker.
 - Python 3.11+ standard library. No credentials, dependencies to install, network calls, or API fees for a sandbox run.

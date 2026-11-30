@@ -1,0 +1,8 @@
+{
+  "event": "scope-proposal-1",
+  "kind": "scope",
+  "target": "extra-section",
+  "version": 1,
+  "value": 5,
+  "reference": "record/scope-proposal-1"
+}

@@ -2,7 +2,7 @@
 
 ## Write boundary
 
-The operating system account that owns the local board is trusted. The agent API separates trusted connector identity from the event payload. It accepts known event kinds, versioned records and authorized placement changes. Text, unknown connectors and undocumented fields cannot grant authority. The sandbox has no tool for sending messages, making purchases, deploying or deleting records.
+The operating system account that owns the local board is trusted. The agent API separates trusted connector identity from the event payload. It accepts known event kinds, versioned records and authorized placement changes. Text, unknown connectors and undocumented fields cannot grant authority. For a file-based adapter, the operator binds source authority to the private connector directory. Keep write access to the owner channel restricted. A scoped owner authorization is tied to an open review and the exact board revision. It can grant one assignment or confirm one matching scope proposal. All hard scheduling constraints still apply. The sandbox has no tool for sending messages, making purchases, deploying or deleting records.
 
 The writer revalidates the event and each permitted move in a short SQLite write transaction. It checks the current execution epoch, job claim and board revision before writing. The accepted event, applied moves, review and completion receipt are committed together. Equal and older source versions cannot overwrite newer evidence. An absent or conflicting value goes to review with the previous confirmed value preserved.
 

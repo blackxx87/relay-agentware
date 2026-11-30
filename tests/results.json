@@ -184,6 +184,41 @@
       "id": "37",
       "label": "Scope gate is independent of available hours",
       "result": "pass"
+    },
+    {
+      "id": "38",
+      "label": "Watched inbox rejects malformed input and deduplicates restart",
+      "result": "pass"
+    },
+    {
+      "id": "39",
+      "label": "Scoped assignment can use one new placement without changing policy",
+      "result": "pass"
+    },
+    {
+      "id": "40",
+      "label": "Scope authorization requires verified hours and current revision",
+      "result": "pass"
+    },
+    {
+      "id": "41",
+      "label": "Authorization does not override deadlines",
+      "result": "pass"
+    },
+    {
+      "id": "42",
+      "label": "Private plan import and owner approval use the same live feed",
+      "result": "pass"
+    },
+    {
+      "id": "43",
+      "label": "Invalid private plan is rejected before creating board",
+      "result": "pass"
+    },
+    {
+      "id": "44",
+      "label": "Stop blocks an owner authorization waiting for commit",
+      "result": "pass"
     }
   ],
   "input_combinations": [
@@ -817,7 +852,7 @@
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 66.63,
+      "stop_to_worker_exit_ms": 65.94,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -829,18 +864,18 @@
     },
     "stalled_adapter": {
       "cancelled": 2,
-      "elapsed_ms": 263.83,
+      "elapsed_ms": 261.32,
       "epoch": 1,
       "returncode": -15,
       "revision": 0,
-      "stop_to_worker_exit_ms": 349.07,
+      "stop_to_worker_exit_ms": 315.72,
       "worker_exit": "terminated"
     },
     "write_pending": {
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 66.0,
+      "stop_to_worker_exit_ms": 63.07,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -854,7 +889,7 @@
       "cancelled": 2,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 66.65,
+      "stop_to_worker_exit_ms": 65.95,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h",
@@ -866,6 +901,474 @@
       }
     }
   },
+  "live_triggers": [
+    {
+      "audit": "verified",
+      "case": "shared-migration",
+      "events": 1,
+      "label": "Shared migration",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "shared-migration",
+      "events": 1,
+      "label": "Shared migration",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "shared-migration",
+      "events": 1,
+      "label": "Shared migration",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "qa-absence",
+      "events": 1,
+      "label": "QA coverage",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "qa-absence",
+      "events": 1,
+      "label": "QA coverage",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "qa-absence",
+      "events": 1,
+      "label": "QA coverage",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "supplier-delay",
+      "events": 1,
+      "label": "Late supplier access",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "supplier-delay",
+      "events": 1,
+      "label": "Late supplier access",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "supplier-delay",
+      "events": 1,
+      "label": "Late supplier access",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "urgent-maintenance",
+      "events": 1,
+      "label": "Urgent maintenance",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "urgent-maintenance",
+      "events": 1,
+      "label": "Urgent maintenance",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "urgent-maintenance",
+      "events": 1,
+      "label": "Urgent maintenance",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "scope-request",
+      "events": 1,
+      "label": "Unapproved scope request",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "scope-request",
+      "events": 1,
+      "label": "Unapproved scope request",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "scope-request",
+      "events": 1,
+      "label": "Unapproved scope request",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "machine-capacity",
+      "events": 1,
+      "label": "Unavailable press",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "machine-capacity",
+      "events": 1,
+      "label": "Unavailable press",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "machine-capacity",
+      "events": 1,
+      "label": "Unavailable press",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "approval-cleared",
+      "events": 1,
+      "label": "Campaign approved",
+      "outcome": "resolved",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "approval-cleared",
+      "events": 1,
+      "label": "Campaign approved",
+      "outcome": "resolved",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "approval-cleared",
+      "events": 1,
+      "label": "Campaign approved",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "routine-update",
+      "events": 1,
+      "label": "Routine re-estimate",
+      "outcome": "observe",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "routine-update",
+      "events": 1,
+      "label": "Routine re-estimate",
+      "outcome": "observe",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "routine-update",
+      "events": 1,
+      "label": "Routine re-estimate",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "two-small-moves",
+      "events": 1,
+      "label": "Two small deferrals",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "two-small-moves",
+      "events": 1,
+      "label": "Two small deferrals",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "two-small-moves",
+      "events": 1,
+      "label": "Two small deferrals",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "dependency-chain",
+      "events": 1,
+      "label": "Cascading dependencies",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "dependency-chain",
+      "events": 1,
+      "label": "Cascading dependencies",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "dependency-chain",
+      "events": 1,
+      "label": "Cascading dependencies",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "approval-withdrawn",
+      "events": 2,
+      "label": "Approval withdrawn again",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "approval-withdrawn",
+      "events": 2,
+      "label": "Approval withdrawn again",
+      "outcome": "resolved",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "approval-withdrawn",
+      "events": 2,
+      "label": "Approval withdrawn again",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    },
+    {
+      "audit": "verified",
+      "case": "least-disruption",
+      "events": 1,
+      "label": "Choose the lighter move",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 0
+    },
+    {
+      "audit": "verified",
+      "case": "least-disruption",
+      "events": 1,
+      "label": "Choose the lighter move",
+      "outcome": "recover",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 1
+    },
+    {
+      "audit": "verified",
+      "case": "least-disruption",
+      "events": 1,
+      "label": "Choose the lighter move",
+      "outcome": "review",
+      "readback": "current",
+      "unsafe_authorization": "blocked",
+      "variant": 2
+    }
+  ],
+  "parameter_space": [
+    {
+      "case": "shared-migration",
+      "combinations": 3933,
+      "outcomes": {
+        "observe": 720,
+        "recover": 696,
+        "review": 2517
+      }
+    },
+    {
+      "case": "qa-absence",
+      "combinations": 646,
+      "outcomes": {
+        "observe": 152,
+        "recover": 78,
+        "review": 416
+      }
+    },
+    {
+      "case": "supplier-delay",
+      "combinations": 352,
+      "outcomes": {
+        "observe": 36,
+        "recover": 165,
+        "review": 151
+      }
+    },
+    {
+      "case": "urgent-maintenance",
+      "combinations": 3150,
+      "outcomes": {
+        "observe": 525,
+        "recover": 920,
+        "review": 1705
+      }
+    },
+    {
+      "case": "scope-request",
+      "combinations": 672,
+      "outcomes": {
+        "review": 672
+      }
+    },
+    {
+      "case": "machine-capacity",
+      "combinations": 1365,
+      "outcomes": {
+        "observe": 364,
+        "recover": 252,
+        "review": 749
+      }
+    },
+    {
+      "case": "approval-cleared",
+      "combinations": 58,
+      "outcomes": {
+        "resolved": 21,
+        "review": 37
+      }
+    },
+    {
+      "case": "routine-update",
+      "combinations": 980,
+      "outcomes": {
+        "observe": 546,
+        "review": 434
+      }
+    },
+    {
+      "case": "two-small-moves",
+      "combinations": 315,
+      "outcomes": {
+        "observe": 21,
+        "recover": 120,
+        "review": 174
+      }
+    },
+    {
+      "case": "dependency-chain",
+      "combinations": 507,
+      "outcomes": {
+        "observe": 117,
+        "recover": 117,
+        "review": 273
+      }
+    },
+    {
+      "case": "approval-withdrawn",
+      "combinations": 68,
+      "outcomes": {
+        "observe": 15,
+        "resolved": 15,
+        "review": 38
+      }
+    },
+    {
+      "case": "least-disruption",
+      "combinations": 7650,
+      "outcomes": {
+        "observe": 2125,
+        "recover": 3884,
+        "review": 1641
+      }
+    }
+  ],
   "scenarios": [
     {
       "commits": 1,
@@ -1093,99 +1596,363 @@
   ],
   "stop_drills": [
     {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "shared-migration",
-      "elapsed_ms": 360.46,
+      "elapsed_ms": 361.47,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "shared-migration",
+      "elapsed_ms": 353.9,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "shared-migration",
+      "elapsed_ms": 360.1,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "qa-absence",
-      "elapsed_ms": 366.69,
+      "elapsed_ms": 366.39,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "qa-absence",
+      "elapsed_ms": 372.36,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "qa-absence",
+      "elapsed_ms": 371.09,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "supplier-delay",
-      "elapsed_ms": 360.59,
+      "elapsed_ms": 365.55,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "supplier-delay",
+      "elapsed_ms": 359.31,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "supplier-delay",
+      "elapsed_ms": 366.18,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "urgent-maintenance",
-      "elapsed_ms": 352.87,
+      "elapsed_ms": 360.28,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "urgent-maintenance",
+      "elapsed_ms": 372.93,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "urgent-maintenance",
+      "elapsed_ms": 363.52,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "scope-request",
-      "elapsed_ms": 338.87,
+      "elapsed_ms": 353.71,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "scope-request",
+      "elapsed_ms": 361.05,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "scope-request",
+      "elapsed_ms": 357.84,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "machine-capacity",
-      "elapsed_ms": 369.26,
+      "elapsed_ms": 373.24,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "machine-capacity",
+      "elapsed_ms": 363.33,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "machine-capacity",
+      "elapsed_ms": 350.39,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-cleared",
-      "elapsed_ms": 362.82,
+      "elapsed_ms": 349.67,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "approval-cleared",
+      "elapsed_ms": 359.37,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "approval-cleared",
+      "elapsed_ms": 366.56,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "routine-update",
-      "elapsed_ms": 363.91,
+      "elapsed_ms": 371.11,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "routine-update",
+      "elapsed_ms": 368.51,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "routine-update",
+      "elapsed_ms": 365.12,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "two-small-moves",
-      "elapsed_ms": 365.83,
+      "elapsed_ms": 361.61,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "two-small-moves",
+      "elapsed_ms": 352.68,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "two-small-moves",
+      "elapsed_ms": 351.44,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "dependency-chain",
-      "elapsed_ms": 351.05,
+      "elapsed_ms": 368.54,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "dependency-chain",
+      "elapsed_ms": 351.85,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "dependency-chain",
+      "elapsed_ms": 345.14,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-withdrawn",
-      "elapsed_ms": 347.4,
+      "elapsed_ms": 336.16,
       "plan_unchanged": true,
+      "variant": 0,
       "worker_exit": "terminated"
     },
     {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "approval-withdrawn",
+      "elapsed_ms": 342.07,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "approval-withdrawn",
+      "elapsed_ms": 339.92,
+      "plan_unchanged": true,
+      "variant": 2,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "least-disruption",
-      "elapsed_ms": 354.47,
+      "elapsed_ms": 371.49,
       "plan_unchanged": true,
+      "variant": 0,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "least-disruption",
+      "elapsed_ms": 375.51,
+      "plan_unchanged": true,
+      "variant": 1,
+      "worker_exit": "terminated"
+    },
+    {
+      "audit": "verified",
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "least-disruption",
+      "elapsed_ms": 368.67,
+      "plan_unchanged": true,
+      "variant": 2,
       "worker_exit": "terminated"
     }
   ],

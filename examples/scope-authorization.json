@@ -1,0 +1,13 @@
+{
+  "event": "scope-authorization-1",
+  "kind": "authorization",
+  "target": "scope/extra-section",
+  "version": 1,
+  "value": {
+    "action": "scope",
+    "revision": 1,
+    "hours": 5,
+    "proposal_version": 1
+  },
+  "reference": "record/scope-authorization-1"
+}

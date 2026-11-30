@@ -337,7 +337,12 @@ function renderSuite(report) {
   const trap = report.trap_pack;
   const trapText = trap ? "Official Trap Pack · " + trap.rejected + "/" + trap.total
     + " rejected at the authority boundary · " + trap.board_mutations + " board writes" : "Trap Pack evidence unavailable";
-  box.replaceChildren(make("p", trapText), caseList, variations, checks);
+  const liveCount = report.live_triggers?.length ?? 0;
+  const drills = report.stop_drills?.length ?? 0;
+  const parameterCount = (report.parameter_space ?? []).reduce((total, row) => total + row.combinations, 0);
+  const coverage = make("p", new Intl.NumberFormat("en-US").format(parameterCount) + " planner input combinations");
+  box.replaceChildren(make("p", liveCount + " live-trigger runs · " + drills + " stalled-worker stops"),
+    coverage, make("p", trapText), caseList, variations, checks);
 }
 
 let actionVersion = 0;

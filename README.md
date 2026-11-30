@@ -16,7 +16,7 @@ python3 -m relay ui
 
 Open [the local console](http://127.0.0.1:8765/) and click **Run scenario**. No package installation, accounts, keys or paid calls. The sandbox uses only local files and SQLite. Port 8765 is the default. Use `--port 8766` if it is already in use.
 
-The shared migration starts at **38/40 hours**. The confirmed change raises it to **43/40**. Relay moves a five-hour internal guide to the next slot, restores **38/40** in the first slot and independently reads the result. Both customer commitments keep their promised dates.
+Relay starts listening for an update file from the simulated source in every scenario. The shared migration starts at **38/40 hours**. The confirmed change raises it to **43/40**. Relay moves a five-hour internal guide to the next slot, restores **38/40** in the first slot and independently reads the result. Both customer commitments keep their promised dates.
 
 Open **Change scenario inputs** to adjust two or three operational factors in any scenario. Each run lists the values it used under **Decision and constraints**. In Shared migration, raise the estimate to 21 hours and set the Week 2 capacity to 17 hours. Relay records a review and keeps the original assignments. Increase Week 2 capacity to 18 hours and run again. The same agent can recover within capacity.
 
@@ -37,7 +37,7 @@ python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, a stalled-worker drill for each scenario, thirty-seven technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
+Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, live triggers and stalled-worker stops on all thirty-six runs, a planner sweep of all 19,696 permitted selector combinations, forty-four technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
 
 The additional scenarios cover a two-move repair, a chain of dependent steps, a re-opened approval review and a choice among three feasible moves. All twelve cases use [the same fixture schema](examples/scenarios.json) and decision path.
 
@@ -71,9 +71,22 @@ The inbox runs unattended after the event arrives. Give the console a moment to 
 
 ## Use real operational inputs
 
-Use the scenario catalog as the schema for a private board configuration. Initialize it with the team capacities, tasks, commitments and allowed moves from your operation using `python3 -m relay init DATABASE CASE --catalog FILE --no-event`. Map incoming estimate, availability, dependency or approval changes to the [event contract](examples/migration-update.json). An adapter publishes each event through the documented CLI ingress with its configured source. Keep source identifiers and versions stable so retries and older messages can be recognized.
+Import a private operational plan with `python3 -m relay init-plan .local/work.sqlite /path/to/private-plan.json`. Use the `plan` shape in [the case catalog](examples/scenarios.json). The importer checks teams, capacities, tasks, commitments, gates, equipment and dependencies. Use stable internal identifiers and keep the plan outside the public repository.
 
-Run the adapter against an authorized test system first. The repository provides local ingress and a SQLite board. Connecting a live ERP or project board requires a provider-specific adapter and verified source identity, access controls and data handling for that deployment.
+Start the worker in observation mode. Each authorized adapter publishes the same [versioned event contract](examples/migration-update.json) into its assigned subdirectory. Write a temporary file and rename it to a fresh `.json` filename after it is complete.
+
+```sh
+mkdir -p .local/drop/estimator
+python3 -m relay work .local/work.sqlite --continuous --inbox .local/drop
+```
+
+For supervised intake use `python3 -m relay supervise .local/work.sqlite --inbox .local/drop`. The independent stop command and SHA-256 export use the same SQLite board. Update identity and version checks are shared by file intake and CLI submission. The inbox does not move source files.
+
+A project owner may send a scoped authorization tied to the current board revision and an open review. It can approve the exact previously requested work or one new placement for a flexible task. The planner rechecks capacity, skills, timing, prerequisites and protected dates at the write boundary. A stale or unsafe authorization leaves the plan and existing review unchanged.
+
+To try it on synthetic data, initialize the `scope-request` case with `--no-event`. Publish the [five-hour request](examples/scope-request.json) in `requests/`. After the review is recorded at revision 1, publish its [matching authorization](examples/scope-authorization.json) in `owner/`. The changed plan and approval are independently verified.
+
+Keep the intake directories private. Map publishing permission to the actual connector's identity, especially for `owner/`. A live ERP or planning tool needs its own authorized adapter. The video and public repository use synthetic inputs.
 
 ## Design notes
 

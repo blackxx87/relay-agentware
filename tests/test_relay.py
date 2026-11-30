@@ -13,6 +13,7 @@ import unittest
 from relay.agent import decide, process_next
 from relay.board import Board, StaleBoard, Stopped, digest
 from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
+from relay.inbox import publish
 from relay.proof import export_proof, verify_proof
 from relay.triage import route
 
@@ -75,10 +76,11 @@ class RelayTests(unittest.TestCase):
             process.terminate()
         process.communicate(timeout=3)
 
-    def await_trace(self, board, action):
+    def await_trace(self, board, action, *, job=None):
         deadline = time.monotonic() + 4
         while time.monotonic() < deadline:
-            match = next((row for row in board.audit() if row["action"] == action), None)
+            match = next((row for row in board.audit() if row["action"] == action
+                          and (job is None or row["job"] == job)), None)
             if match:
                 return match
             time.sleep(.008)
@@ -472,6 +474,155 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(result["outcome"], "review")
         self.assertEqual(decision["proposal_impact"]["issues"], [])
         self.assertEqual(board.status()["plan_hash"], prior)
+
+
+    def test_38_watched_inbox_rejects_malformed_input_and_deduplicates_restart(self):
+        board = self.board(seed=False)
+        inbox = self.location / "external"
+        inbox.mkdir()
+        worker = self.worker("--continuous", "--inbox", str(inbox))
+        self.await_trace(board, "inbox_watching")
+        channel = inbox / "estimator"
+        channel.mkdir()
+        (channel / "0000-invalid.json").write_text("{")
+        (channel / "0001-partial.part").write_text("{")
+        publish(channel, "0002-update.json", event("published-update"))
+        self.await_trace(board, "inbox_read_rejected")
+        self.await_trace(board, "readback")
+        self.assertEqual(self.control("status")["revision"], 1)
+        worker.terminate()
+        worker.communicate(timeout=3)
+        restarted = self.worker("--continuous", "--inbox", str(inbox))
+        self.await_trace(board, "duplicate")
+        self.assertEqual(self.control("status")["revision"], 1)
+        self.control("stop")
+        restarted.communicate(timeout=3)
+
+    def test_39_scoped_assignment_can_use_one_new_placement_without_changing_policy(self):
+        def update(plan):
+            plan["teams"]["Studio"]["capacity"]["2"] = 16
+            plan["teams"]["Backup"] = {"capacity":{"1":8},"skills":[]}
+
+        board = self.board(patch=update)
+        self.assertEqual(process_next(board)["outcome"], "review")
+        denied = event("forged", "authorization", "estimate/migration",
+                       {"action":"assignment","revision":1,"task":"internal-guide","team":"Backup","slot":1})
+        board.submit("supplier", denied)
+        self.assertEqual(process_next(board)["status"], "rejected")
+        denied["event"] = "actual-owner"
+        board.submit("owner", denied)
+        accepted = process_next(board)
+        self.assertEqual(accepted["outcome"], "approved")
+        self.assertEqual(accepted["readback"], "current")
+        final = board.status()
+        self.assertEqual(final["plan"]["tasks"]["internal-guide"]["team"], "Backup")
+        self.assertEqual(final["plan"]["tasks"]["internal-guide"]["allow"], [["Studio",2]])
+        self.assertEqual(final["reviews"], {"estimate/migration":"resolved"})
+        self.assertEqual(final["plan"]["commitments"], CATALOG["shared-migration"]["plan"]["commitments"])
+
+    def test_40_scope_authorization_requires_verified_hours_and_current_revision(self):
+        fixture, _ = configure(CATALOG["scope-request"], {"requested":5})
+        board = Board(self.db)
+        initialize(board, fixture)
+        self.assertEqual(process_next(board)["outcome"], "review")
+        target = "scope/extra-section"
+        for label, value, revision, version in (("mismatch",4,1,1),("old-board",5,1,2)):
+            approval = event(label, "authorization", target,
+                             {"action":"scope","revision":revision,"hours":value,"proposal_version":1},
+                             version=version)
+            board.submit("owner", approval)
+            self.assertEqual(process_next(board)["outcome"], "approval_declined")
+            self.assertNotIn("extra-section", board.status()["plan"]["tasks"])
+            self.assertEqual(board.status()["reviews"], {target:"open"})
+        approval = event("matching", "authorization", target,
+                         {"action":"scope","revision":3,"hours":5,"proposal_version":1}, version=3)
+        board.submit("owner", approval)
+        actual = process_next(board)
+        self.assertEqual(actual["outcome"], "approved")
+        self.assertEqual(actual["readback"], "current")
+        self.assertEqual(board.status()["plan"]["tasks"]["extra-section"]["hours"], 5)
+        self.assertEqual(board.status()["reviews"], {target:"resolved"})
+
+    def test_41_authorization_does_not_override_deadlines(self):
+        fixture, _ = configure(CATALOG["supplier-delay"], {"arrival":5, "late-capacity":10})
+        board = Board(self.db)
+        initialize(board, fixture)
+        self.assertEqual(process_next(board)["outcome"], "review")
+        before = board.status()
+        payload = event("invalid-extension", "authorization", "dependency/api",
+                        {"action":"assignment","revision":1,"task":"integration","team":"Web","slot":6})
+        board.submit("owner", payload)
+        self.assertEqual(process_next(board)["outcome"], "approval_declined")
+        self.assertEqual(board.status()["plan_hash"], before["plan_hash"])
+        self.assertEqual(board.status()["reviews"], before["reviews"])
+        decision = [row["body"] for row in board.audit() if row["action"] == "decided"][-1]
+        self.assertIn("deadline", decision["reason"])
+
+
+    def test_42_private_plan_import_and_owner_approval_use_the_same_live_feed(self):
+        private = self.location / "operational-plan.json"
+        input_plan = deepcopy(CATALOG["scope-request"]["plan"])
+        input_plan["commitments"]["Order-814"] = input_plan["commitments"].pop("Website")
+        private.write_text(json.dumps(input_plan))
+        self.assertEqual(self.control("init-plan", str(private))["status"], "initialized")
+        board = Board(self.db)
+        inbox = self.location / "private-drop"
+        process = self.worker("--continuous", "--inbox", str(inbox))
+        self.await_trace(board, "inbox_watching")
+        scope = json.loads((ROOT / "examples/scope-request.json").read_text())
+        publish(inbox / "requests", "scope.json", scope)
+        self.await_trace(board, "readback")
+        self.assertEqual(board.status()["reviews"], {"scope/extra-section":"open"})
+        approval = json.loads((ROOT / "examples/scope-authorization.json").read_text())
+        publish(inbox / "owner", "decision.json", approval)
+        deadline = time.monotonic() + 3
+        receipt = None
+        while time.monotonic() < deadline:
+            receipt = board.verify("owner/scope-authorization-1")
+            if receipt:
+                break
+            time.sleep(.01)
+        self.assertIsNotNone(receipt)
+        self.assertEqual(receipt["outcome"], "approved")
+        self.assertEqual(receipt["readback"], "current")
+        state = board.status()
+        self.assertEqual(state["plan"]["tasks"]["extra-section"]["hours"], 5)
+        self.assertEqual(state["plan"]["commitments"], input_plan["commitments"])
+        self.control("stop")
+        process.communicate(timeout=3)
+
+    def test_43_invalid_private_plan_is_rejected_before_creating_board(self):
+        malformed = deepcopy(CATALOG["supplier-delay"]["plan"])
+        malformed["tasks"]["integration"]["depends"] = ["unknown-prerequisite"]
+        path = self.location / "bad-plan.json"
+        path.write_text(json.dumps(malformed))
+        result = subprocess.run(self.cmd("init-plan", str(path)), cwd=ROOT,
+                                capture_output=True, text=True, timeout=3)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Invalid prerequisite", result.stderr)
+        self.assertFalse(self.db.exists())
+
+
+    def test_44_stop_blocks_an_owner_authorization_waiting_for_commit(self):
+        fixture, _ = configure(CATALOG["scope-request"], {"requested":5})
+        board = Board(self.db)
+        initialize(board, fixture)
+        self.assertEqual(process_next(board)["outcome"], "review")
+        prior = board.status()
+        authorization = json.loads((ROOT / "examples/scope-authorization.json").read_text())
+        job = board.submit("owner", authorization)["job"]
+        worker = self.worker("--prewrite", "8")
+        self.await_trace(board, "write_pending", job=job)
+        stopped = self.control("stop")
+        stdout, errors = worker.communicate(timeout=3)
+        self.assertEqual(worker.returncode, 0, errors)
+        self.assertEqual(json.loads(stdout)["status"], "cancelled")
+        self.assertEqual(stopped["cancelled"], [job])
+        self.assertIsNone(board.verify(job))
+        after = board.status()
+        self.assertEqual(after["plan_hash"], prior["plan_hash"])
+        self.assertEqual(after["revision"], prior["revision"])
+        self.assertEqual(after["reviews"], prior["reviews"])
 
 
 if __name__ == "__main__":
