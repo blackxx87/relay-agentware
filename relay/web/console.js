@@ -237,7 +237,8 @@ function showState(view) {
   setText("readback", killed ? "Writes blocked" : verified ? "Board verified" : "Check readback");
 
   let message = "Run the scenario to see the persisted result";
-  if (running) message = decision ? "Write pending · waiting at the board boundary" : "Reading source and board evidence";
+  if (running) message = last(events, "adapter_stalled") ? "Write pending · adapter stalled"
+    : decision ? "Applying the decision at the board boundary" : "Reading source and board evidence";
   if (verified) {
     const labels = {
       recover: receipt.moves.map(move => pretty(move.task) + " (" + move.hours + "h)").join(", ")
@@ -276,8 +277,11 @@ function showState(view) {
     const initial = last(events, "board_initialized");
     const unchanged = initial?.plan_hash === view.plan_hash && view.revision === initial.revision;
     const integrity = unchanged ? " · board unchanged" : "";
+    const supervised = last(events, "supervisor_stopped");
+    const exitLabel = supervised?.worker_exit === "terminated" ? "stalled worker terminated"
+      : running ? "waiting for worker exit" : "worker exited";
     setText("kill-receipt", "Stopped at revision " + stop.last_committed_revision + " · "
-      + stop.cancelled.length + " cancelled · " + (running ? "waiting for worker exit" : "worker exited") + integrity);
+      + stop.cancelled.length + " cancelled · " + exitLabel + integrity);
   }
 
   const distinct = [view.scenario, view.worker, events.at(-1)?.at_ns].join("/");

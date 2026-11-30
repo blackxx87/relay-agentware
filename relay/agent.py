@@ -70,8 +70,8 @@ def wait_cancellable(board, epoch, seconds):
         time.sleep(min(0.02, remaining))
 
 
-def process_next(board, *, prewrite=0, preread=0, faults=None):
-    row = board.claim()
+def process_next(board, *, prewrite=0, preread=0, faults=None, expected_epoch=None):
+    row = board.claim(expected_epoch)
     if not row:
         return None
     job, epoch, source = row["job"], row["epoch"], row["source"]

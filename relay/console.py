@@ -10,7 +10,7 @@ import tempfile
 from threading import Lock
 
 from relay.board import Board
-from relay.catalog import case_controls, cases, configure, initialize
+from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -45,12 +45,14 @@ class Console:
             fixture, applied = configure(self.cases[scenario], overrides)
             run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=self.output))
             board = Board(run_dir / "board.sqlite")
-            initialize(board, fixture, applied=applied)
-            delay = "15" if mode == "stop-test" else "0.7"
+            drill = mode == "stop-test"
+            initialize(board, with_queued_work(fixture) if drill else fixture, applied=applied)
+            command = ["supervise", str(board.path), "--stall-write"] if drill else [
+                "work", str(board.path), "--prewrite", "0.7", "--preread", "0.30"
+            ]
             try:
                 worker = subprocess.Popen(
-                    [sys.executable, "-m", "relay", "work", str(board.path),
-                     "--prewrite", delay, "--preread", "0.30"],
+                    [sys.executable, "-m", "relay", *command],
                     cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
             except OSError:

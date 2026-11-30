@@ -100,3 +100,14 @@ def configure(case, overrides):
         applied[key] = {"label": spec["label"], "selection": selected, "display": display,
                         "changed": selected != control["default"]}
     return fixture, applied
+
+
+def with_queued_work(case):
+    """Ensure the stalled-adapter drill has a second operation to cancel."""
+    if len(case["observations"]) >= 2:
+        return case
+    first = case["observations"][0]
+    event = first["event"]
+    second = {**event, "event": event["event"] + "-followup",
+              "version": event["version"] + 1, "reference": "record/queued-followup"}
+    return {**case, "observations": [first, {"source": first["source"], "event": second}]}

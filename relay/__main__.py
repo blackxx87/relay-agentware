@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+from threading import Event
 import time
 
 from relay.agent import process_next
@@ -17,12 +18,18 @@ def show(value):
 
 
 def observed_loop(board, args):
-    while True:
-        result = process_next(board, prewrite=args.prewrite, preread=args.preread)
+    epoch = args.epoch if args.epoch is not None else board.status()["epoch"]
+
+    def stall_write():
+        board.trace("adapter_stalled", None, {"stage": "before board transaction"})
+        Event().wait()
+
+    faults = {"write": stall_write} if args.stall_write else None
+    while board.is_active(epoch):
+        result = process_next(board, prewrite=args.prewrite, preread=args.preread,
+                              faults=faults, expected_epoch=epoch)
         if result:
             show(result)
-        if not board.status()["armed"]:
-            return
         if result is None:
             if not args.continuous:
                 return
@@ -88,6 +95,12 @@ def build_parser():
     worker.add_argument("--continuous", action="store_true")
     worker.add_argument("--prewrite", type=float, choices=None, default=0)
     worker.add_argument("--preread", type=float, choices=None, default=0)
+    worker.add_argument("--epoch", type=int, help=argparse.SUPPRESS)
+    worker.add_argument("--stall-write", action="store_true", help=argparse.SUPPRESS)
+    controller = commands.add_parser("supervise", help="run a worker under the SQLite stop fence")
+    controller.add_argument("database", type=Path)
+    controller.add_argument("--stall-write", action="store_true",
+                            help="reproduce an unresponsive local adapter before its transaction")
 
     for name in ("status", "stop", "arm", "trace", "verify"):
         action = commands.add_parser(name)
@@ -130,6 +143,9 @@ def main():
             if not all(0 <= delay <= 30 for delay in (args.prewrite, args.preread)):
                 raise ValueError("sandbox delay must be between zero and thirty seconds")
             observed_loop(board, args)
+        elif command == "supervise":
+            from relay.supervisor import supervise
+            sys.exit(supervise(board, stall=args.stall_write))
         elif command == "trace":
             tail(board, args.follow)
         elif command == "verify":

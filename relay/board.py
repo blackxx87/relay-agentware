@@ -162,10 +162,10 @@ class Board:
             self.log(db, "queued", job, details)
             return {"job": job, "status": "queued"}
 
-    def claim(self):
+    def claim(self, expected_epoch=None):
         with self.writing() as db:
             state = self.control(db)
-            if not state["armed"]:
+            if not state["armed"] or expected_epoch is not None and state["epoch"] != expected_epoch:
                 return None
             row = db.execute(
                 "SELECT * FROM inbox WHERE epoch=? AND status='queued' ORDER BY rowid LIMIT 1",
