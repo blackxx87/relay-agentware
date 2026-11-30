@@ -624,6 +624,177 @@ function renderCatalog(report) {
   changeScenario();
 }
 
+const impactPaths = {ordinary:"Ordinary procedure", relay:"With Relay"};
+const impactProfiles = {conservative:"Conservative", central:"Central", unfavorable:"Unfavorable"};
+const impactUnit = (minutes, unit) => minutes == null ? "Insufficient data" :
+  (Math.abs(minutes) / 60).toFixed(2) + " " + unit;
+const laborHours = minutes => impactUnit(minutes, "person-h");
+const laborNet = minutes => Math.abs(minutes) < 1e-8 ? "0.00 person-h change" :
+  laborHours(minutes) + (minutes > 0 ? " saved" : " added");
+const impactSigned = minutes => (minutes < 0 ? "−" : minutes > 0 ? "+" : "") + laborHours(minutes);
+
+function impactRange(profiles) {
+  const values = Object.values(profiles);
+  return impactSigned(Math.min(...values)) + " to " + impactSigned(Math.max(...values)) + " net";
+}
+
+function renderImpact(result) {
+  const {labor, paths, period} = result;
+  setText("impact-basis", result.basis);
+  for (const path of Object.keys(impactPaths)) setText("impact-" + path, laborHours(labor[path]));
+  setText("impact-net", laborNet(labor.difference));
+  setText("impact-range", labor.ordinary + " vs " + labor.relay + " active minutes. Three reference profiles · " +
+    impactRange(result.profiles) + ".");
+  const operational = Object.keys(impactPaths).map(path => paths[path].operational);
+  const operation = operational[1].operation;
+  const delivery = operational.map(row => impactUnit(row.delivery_delay_minutes, "h")).join(" / ");
+  const machinery = operational.map(row => impactUnit(row.machine_downtime_minutes, "machine-h")).join(" / ");
+  const starts = operational.map(row => row.operation?.to_local_shift_time).join(" / ");
+  setText("impact-operational", (operation ? "MAQ118 start (ordinary / Relay) " + starts +
+    ". Physical downtime " + machinery + ". " : "") +
+    "Planned delivery delay (ordinary / Relay) " + delivery + ". " + result.note);
+  const source = el("impact-source");
+  source.replaceChildren();
+  source.hidden = !result.time_assumption_source;
+  if (result.time_assumption_source) {
+    const link = make("a", "de Beurs, Table 5");
+    link.href = result.time_assumption_source.url;
+    source.append("One modeled schedule entry uses a 2-minute starting proxy from ", link,
+      ". The other active minutes are assumptions.");
+  }
+  const crew = operational.map(row => impactUnit(row.crew_idle_minutes, "person-h")).join(" / ");
+  setText("impact-extra-clock", "Physical downtime (ordinary / Relay) " + machinery +
+    ". Crew idle time (ordinary / Relay) " + crew + ".");
+  el("impact-paths").replaceChildren(...Object.entries(impactPaths).map(([path, label]) => {
+    const panel = make("article", undefined, "comparison-card " + (path === "ordinary" ? "baseline" : "candidate"));
+    const sequence = paths[path].events.map(event => pretty(event.outcome) + " · " + event.moves.length + " moves").join(" → ");
+    const list = make("ul");
+    for (const row of labor.activities[path]) {
+      list.append(make("li", row.role + " · " + row.activity + " · " +
+        row.count + " × " + row.minutes_each + " min"));
+    }
+    panel.append(make("h3", label), make("p", sequence), list);
+    return panel;
+  }));
+  const limit = labor.break_even_receipt_minutes;
+  setText("impact-break-even", limit >= 0 ? "Break-even receipt review for this incident: " +
+    limit.toLocaleString("en-US", {maximumFractionDigits:2}) +
+    " active minutes in total, with all other activities fixed." :
+    "In this profile the other Relay activities already exceed the ordinary total.");
+  const proofLinks = Object.entries(impactPaths).map(([mode, label]) => {
+    const query = new URLSearchParams({case:result.case, mode});
+    return downloadLink("/api/impact/proof?" + query, label + " receipt");
+  });
+  proofLinks.push(downloadLink("/evidence/business-impact.json", "Download both workflow traces"),
+    downloadLink("/evidence/josse-replay.json", "Software ticket replay"),
+    downloadLink("/evidence/josse-sample.json", "Jira source rows"));
+  el("impact-proofs").replaceChildren(...proofLinks);
+  setText("impact-period", period.incidents + " modeled incidents · " + laborHours(period.ordinary) +
+    " ordinary / " + laborHours(period.relay) + " with Relay · " + laborNet(period.difference) + ".");
+  setText("impact-period-range", "Three reference profiles for this mix · " + impactRange(result.period_profiles) + ".");
+  const metrics = {
+    delivery_delay_minutes:["Delivery delay", "h"],
+    machine_downtime_minutes:["Machine downtime", "machine-h"],
+    crew_idle_minutes:["Crew idle time", "person-h"],
+  };
+  el("impact-period-operations").replaceChildren(...Object.entries(metrics).map(([id, [label, unit]]) => {
+    const value = period.operational_known_subtotals[id];
+    const coverage = value.unknown ? " · insufficient data for " + value.unknown + " incidents" : "";
+    const totals = value.unknown === period.incidents && period.incidents ? "Insufficient data" :
+      impactUnit(value.ordinary, unit) + " ordinary / " + impactUnit(value.relay, unit) + " with Relay" + coverage;
+    return make("li", label + " · " + totals);
+  }));
+  el("impact-results").hidden = false;
+}
+
+function installImpact(model) {
+  const form = el("impact-form");
+  const selected = el("impact-case");
+  const preset = el("impact-preset");
+  const makeOptions = (control, options) => {
+    for (const [value, label] of Object.entries(options)) {
+      const option = make("option", label);
+      option.value = value;
+      control.add(option);
+    }
+    control.disabled = false;
+  };
+  makeOptions(selected, model.cases);
+  makeOptions(preset, impactProfiles);
+  selected.value = model.initial.case;
+  preset.value = "central";
+  const fields = (group, inputs, max, step) => {
+    el("impact-" + group).replaceChildren(...Object.entries(inputs).map(([name, label]) => {
+      const block = make("div", undefined, "input-field");
+      const input = make("input");
+      input.id = "impact-" + group + "-" + name;
+      input.name = name;
+      input.type = "number";
+      input.min = 0;
+      input.max = max;
+      input.step = step;
+      input.required = true;
+      const caption = make("label", label);
+      caption.htmlFor = input.id;
+      block.append(caption, input);
+      return block;
+    }));
+  };
+  fields("minutes", Object.fromEntries(Object.entries(model.tasks).map(([name, spec]) =>
+    [name, spec.role + " · " + spec.activity])), 240, "any");
+  fields("counts", model.cases, 1000, 1);
+  const writeFields = (group, data) => {
+    for (const input of el("impact-" + group).querySelectorAll("input")) input.value = data[input.name] ?? 0;
+  };
+  const readFields = group => Object.fromEntries(Array.from(el("impact-" + group).querySelectorAll("input"),
+    input => [input.name, input.valueAsNumber]));
+  writeFields("minutes", model.initial.rates);
+  writeFields("counts", model.counts);
+  const settings = () => ({case:selected.value, preset:preset.value,
+    minutes:readFields("minutes"), counts:readFields("counts")});
+  el("impact-export").addEventListener("click", () => {
+    if (!form.reportValidity()) return;
+    const file = new Blob([JSON.stringify(settings(), null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(file);
+    const anchor = downloadLink(url, "");
+    anchor.download = "impact-settings.json";
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  let latest = 0;
+  async function recalculate() {
+    if (!form.reportValidity()) return;
+    const current = ++latest;
+    try {
+      const result = await request("/api/impact", settings());
+      if (current !== latest) return;
+      renderImpact(result);
+      setText("impact-status", "");
+    } catch (error) {
+      if (current === latest) setText("impact-status", error.message);
+    }
+  }
+  selected.addEventListener("change", recalculate);
+  el("textile-impact-link").addEventListener("click", event => {
+    event.preventDefault();
+    el("business-impact").scrollIntoView({block:"start"});
+    el("impact-title").focus({preventScroll:true});
+    if (selected.value === textileCase) return;
+    selected.value = textileCase;
+    recalculate();
+  });
+  preset.addEventListener("change", () => {
+    writeFields("minutes", model.presets[preset.value]);
+    recalculate();
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    recalculate();
+  });
+  renderImpact(model.initial);
+  setText("impact-status", "");
+}
+
 let actionVersion = 0;
 
 async function doAction(path, body) {
@@ -715,6 +886,7 @@ async function start() {
   el("stop").addEventListener("click", () => doAction("/api/stop", {}));
   el("arm").addEventListener("click", () => doAction("/api/arm", {}));
   poll();
+  request("/api/impact").then(installImpact).catch(() => setText("impact-status", "Simulation evidence unavailable."));
   request("/api/matrix").then(renderCatalog).catch(() => setText("catalog-coverage", "Comparison archive unavailable."));
   request("/api/evidence").then(renderSuite).catch(() => setText("suite-hint", "Evidence unavailable"));
 }

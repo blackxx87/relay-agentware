@@ -1,0 +1,3099 @@
+{
+  "source": "https://zenodo.org/records/7022735",
+  "selection": "Take the first two issue keys in ASCII order across the supplied raw exports for each tracker. Require a resolution timestamp and native Jira Original Estimate and Time Spent that each represent one to 40 whole hours. Match issue key and spent seconds to a single referenced row in the curated JOSSE database. Selection does not use the direction or result of the replay.",
+  "calendar_assumption": "The close event is replayed while the synthetic planning window is open. Week 1 has two hours of spare capacity at import. The fixed deadlines, work and permissions are from the synthetic Shared migration case.",
+  "issues": {
+    "ACCUMULO-4634": {
+      "source": {
+        "tracker": "Apache",
+        "issue": "ACCUMULO-4634",
+        "reference": "https://issues.apache.org/jira/browse/ACCUMULO-4634",
+        "csv": "14_ASF JIRA 2019-05-10T02_26_41+0000.csv",
+        "data_row": 987,
+        "resolved_source_timestamp": "15/May/17 21:29",
+        "original_estimate_seconds": 3600,
+        "time_spent_seconds": 7200
+      },
+      "fixture_hash": "575cc98890651f70e73c5b2b112bbde52dd2946aaf525187d95132a35aabb656",
+      "estimate_hours": 1,
+      "recorded_effort_hours": 2,
+      "simulated_week_1_capacity_hours": 27,
+      "modeled_minutes": {
+        "ordinary": 2,
+        "relay": 2,
+        "difference": 0
+      },
+      "ordinary": {
+        "events": [
+          {
+            "event": "ACCUMULO-4634-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "The planner verified the update fits the current commitments",
+            "moves": [],
+            "active_units": {
+              "quick_entry": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "a37085bd0196c247dbd8fc622fd510ca6e53e00479873ef51b90f1098c5cd4c5",
+        "final_plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "a37085bd0196c247dbd8fc622fd510ca6e53e00479873ef51b90f1098c5cd4c5",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608013753000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "2b96cb1bfcdeb6dc569ad4c48f0a648355a253313161a62694c73f70472c0b43",
+                  "revision": 0
+                }
+              },
+              "sha256": "6c1d1cb03a693d534ff35a7aca1de373159c0f5c6f4b2cd0c2697dbe22269ed5"
+            },
+            {
+              "previous": "6c1d1cb03a693d534ff35a7aca1de373159c0f5c6f4b2cd0c2697dbe22269ed5",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608017482000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 3600,
+                  "plan_hash": "2b96cb1bfcdeb6dc569ad4c48f0a648355a253313161a62694c73f70472c0b43",
+                  "reference": "https://issues.apache.org/jira/browse/ACCUMULO-4634"
+                }
+              },
+              "sha256": "ac194f9f52689d0a97b1a3903e3b5d777e0ae5fb841ac18a36eb9e6c0f58b5fc"
+            },
+            {
+              "previous": "ac194f9f52689d0a97b1a3903e3b5d777e0ae5fb841ac18a36eb9e6c0f58b5fc",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608017937000,
+                "action": "queued",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "digest": "e9deaa5fa1f57ce2d21cd0da1b6e997ea31e5ead745e606adbca5acb5fa983f2",
+                  "kind": "estimate",
+                  "reference": "josse/ACCUMULO-4634/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "af1df6e3ca840f5fca7a5131731ac4d88ad560db7a0760dc5a80db0c1e1b3110"
+            },
+            {
+              "previous": "af1df6e3ca840f5fca7a5131731ac4d88ad560db7a0760dc5a80db0c1e1b3110",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608018299000,
+                "action": "claimed",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613018190000,
+                  "generation": 1
+                }
+              },
+              "sha256": "dbf71aaa88a0814e26ed6398508d4af50892b7f4369f64639d910ef500eca04d"
+            },
+            {
+              "previous": "dbf71aaa88a0814e26ed6398508d4af50892b7f4369f64639d910ef500eca04d",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608018679000,
+                "action": "ordinary_decision",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 27,
+                        "used": 26
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "The planner verified the update fits the current commitments",
+                  "source_reference": "josse/ACCUMULO-4634/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "344717f28d75d7729f86028c5e0e1740f439a6ee91d8fd172dad8cfd6a65b293"
+            },
+            {
+              "previous": "344717f28d75d7729f86028c5e0e1740f439a6ee91d8fd172dad8cfd6a65b293",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608019241000,
+                "action": "board_committed",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-4634-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "001e2790596ba3c351fa242f195ca19f3e0fa79a9e0eb4cd96b6717595b1a96a"
+            },
+            {
+              "previous": "001e2790596ba3c351fa242f195ca19f3e0fa79a9e0eb4cd96b6717595b1a96a",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608019559000,
+                "action": "readback",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-4634-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "ca0468028fc5c0de58070e8149e01d220c6c2c40a0c91383abe9a168ce5e61f6"
+            },
+            {
+              "previous": "ca0468028fc5c0de58070e8149e01d220c6c2c40a0c91383abe9a168ce5e61f6",
+              "event": {
+                "seq": 8,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+                  "jobs": {
+                    "estimator/ACCUMULO-4634-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "a37085bd0196c247dbd8fc622fd510ca6e53e00479873ef51b90f1098c5cd4c5"
+            }
+          ]
+        }
+      },
+      "relay": {
+        "events": [
+          {
+            "event": "ACCUMULO-4634-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "the verified update fits current commitments",
+            "moves": [],
+            "active_units": {
+              "receipt_quick": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "aa94e69b3777bce88c775bfe4e44ba6d5e962d926be5b298a06d6ddfbfd882a7",
+        "final_plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "aa94e69b3777bce88c775bfe4e44ba6d5e962d926be5b298a06d6ddfbfd882a7",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608047036000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "2b96cb1bfcdeb6dc569ad4c48f0a648355a253313161a62694c73f70472c0b43",
+                  "revision": 0
+                }
+              },
+              "sha256": "aaeb9e454479ef7d91772e872eecb6439690ecbebccc9dd6c842267413f245a0"
+            },
+            {
+              "previous": "aaeb9e454479ef7d91772e872eecb6439690ecbebccc9dd6c842267413f245a0",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608050466000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 3600,
+                  "plan_hash": "2b96cb1bfcdeb6dc569ad4c48f0a648355a253313161a62694c73f70472c0b43",
+                  "reference": "https://issues.apache.org/jira/browse/ACCUMULO-4634"
+                }
+              },
+              "sha256": "e6e123a650076b19435dee4d86bfa5b027d4955d543ba9b5c11d7b040a68a684"
+            },
+            {
+              "previous": "e6e123a650076b19435dee4d86bfa5b027d4955d543ba9b5c11d7b040a68a684",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608050937000,
+                "action": "queued",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "digest": "e9deaa5fa1f57ce2d21cd0da1b6e997ea31e5ead745e606adbca5acb5fa983f2",
+                  "kind": "estimate",
+                  "reference": "josse/ACCUMULO-4634/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "d8c695a213171bffef0a31c97e344ef1739241cb2c4183ff843f38939ecbb17f"
+            },
+            {
+              "previous": "d8c695a213171bffef0a31c97e344ef1739241cb2c4183ff843f38939ecbb17f",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608051304000,
+                "action": "claimed",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613051197000,
+                  "generation": 1
+                }
+              },
+              "sha256": "fb6810c795e01cc6fdff271f82257fc5ebc79d601fff525dea47f7e12f654fce"
+            },
+            {
+              "previous": "fb6810c795e01cc6fdff271f82257fc5ebc79d601fff525dea47f7e12f654fce",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608051522000,
+                "action": "reading",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "topic": "estimate/migration"
+                }
+              },
+              "sha256": "817c7bcc9fa673cf25e0012a91238de963848b10c2b9b67d2a287036de7267a9"
+            },
+            {
+              "previous": "817c7bcc9fa673cf25e0012a91238de963848b10c2b9b67d2a287036de7267a9",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608051910000,
+                "action": "observed",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "plan_hash": "2b96cb1bfcdeb6dc569ad4c48f0a648355a253313161a62694c73f70472c0b43",
+                  "reference": "josse/ACCUMULO-4634/time-spent",
+                  "revision": 0,
+                  "source": "estimator",
+                  "source_version": 1,
+                  "value": 2
+                }
+              },
+              "sha256": "0d63185607d5e4e105f2cc6c293ddce6916277d4d077df902ab2765ae41db0f8"
+            },
+            {
+              "previous": "0d63185607d5e4e105f2cc6c293ddce6916277d4d077df902ab2765ae41db0f8",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608052207000,
+                "action": "decided",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "affected_commitments": [
+                    "Customer A",
+                    "Customer B"
+                  ],
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 27,
+                        "used": 26
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "before": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 27,
+                        "used": 25
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "impact": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 27,
+                        "used": 26
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "the verified update fits current commitments",
+                  "search": null,
+                  "source_reference": "josse/ACCUMULO-4634/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "df71a937787848b91ba66e5865ccd7e526910e8809b727f05a65a35406135829"
+            },
+            {
+              "previous": "df71a937787848b91ba66e5865ccd7e526910e8809b727f05a65a35406135829",
+              "event": {
+                "seq": 8,
+                "at_ns": 1796037608052456000,
+                "action": "write_pending",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "revision": 0
+                }
+              },
+              "sha256": "9344e210082ae42ff7bf810aa81cbb2c76040f752f05bb0561b153335b8f86ae"
+            },
+            {
+              "previous": "9344e210082ae42ff7bf810aa81cbb2c76040f752f05bb0561b153335b8f86ae",
+              "event": {
+                "seq": 9,
+                "at_ns": 1796037608053046000,
+                "action": "board_committed",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-4634-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "181c674253186efa6100683435fe97ba484b166aba633502f57938ebf03f6eb0"
+            },
+            {
+              "previous": "181c674253186efa6100683435fe97ba484b166aba633502f57938ebf03f6eb0",
+              "event": {
+                "seq": 10,
+                "at_ns": 1796037608053364000,
+                "action": "readback",
+                "job": "estimator/ACCUMULO-4634-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-4634-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "c16c7dcc5c9ca740289da713e1a24409db066ce139dd4119fdc3379f3f69a6ff"
+            },
+            {
+              "previous": "c16c7dcc5c9ca740289da713e1a24409db066ce139dd4119fdc3379f3f69a6ff",
+              "event": {
+                "seq": 11,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "655599473dac9528be4cc4be1a4502874f64416daea7e0038aedffe99cad120c",
+                  "jobs": {
+                    "estimator/ACCUMULO-4634-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "aa94e69b3777bce88c775bfe4e44ba6d5e962d926be5b298a06d6ddfbfd882a7"
+            }
+          ]
+        }
+      }
+    },
+    "ACCUMULO-708": {
+      "source": {
+        "tracker": "Apache",
+        "issue": "ACCUMULO-708",
+        "reference": "https://issues.apache.org/jira/browse/ACCUMULO-708",
+        "csv": "17_ASF JIRA 2019-05-10T02_31_02+0000.csv",
+        "data_row": 991,
+        "resolved_source_timestamp": "27/Mar/13 22:54",
+        "original_estimate_seconds": 86400,
+        "time_spent_seconds": 118800
+      },
+      "fixture_hash": "d54d9c13d17dcd3baa167a00dd188e65abaebb42f2ca8577f9ec8dc2b40f0388",
+      "estimate_hours": 24,
+      "recorded_effort_hours": 33,
+      "simulated_week_1_capacity_hours": 50,
+      "modeled_minutes": {
+        "ordinary": 20,
+        "relay": 13,
+        "difference": 7
+      },
+      "ordinary": {
+        "events": [
+          {
+            "event": "ACCUMULO-708-completed-effort",
+            "kind": "estimate",
+            "outcome": "review",
+            "revision": 1,
+            "reason": "The planner found no permitted placement that meets the constraints",
+            "moves": [],
+            "active_units": {
+              "read_event": 1,
+              "check_constraints": 1,
+              "verify_batch": 1,
+              "save_batch": 1,
+              "draft_review": 1,
+              "handoff": 1,
+              "acknowledge": 1,
+              "investigate": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": null,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "6f997410bf0cc68bbf14fc6e582f7ed5598e0f6a6fe048b080a1ac78aa6fe5eb",
+        "final_plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "6f997410bf0cc68bbf14fc6e582f7ed5598e0f6a6fe048b080a1ac78aa6fe5eb",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608080722000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "ad0fd29dddde3559f08e12e4ae3c1f93f3643d3e43a14273db4b20220d3e8ca5",
+                  "revision": 0
+                }
+              },
+              "sha256": "41c6d840caa8e402ade400e2f056e6b82785dcc21c0ac1146e2f9c1476348d9b"
+            },
+            {
+              "previous": "41c6d840caa8e402ade400e2f056e6b82785dcc21c0ac1146e2f9c1476348d9b",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608084327000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 86400,
+                  "plan_hash": "ad0fd29dddde3559f08e12e4ae3c1f93f3643d3e43a14273db4b20220d3e8ca5",
+                  "reference": "https://issues.apache.org/jira/browse/ACCUMULO-708"
+                }
+              },
+              "sha256": "7a78ef8d8d40b9dc45677d33d782626ed2e5f66679f2fea8e491a6621dce32af"
+            },
+            {
+              "previous": "7a78ef8d8d40b9dc45677d33d782626ed2e5f66679f2fea8e491a6621dce32af",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608084733000,
+                "action": "queued",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "digest": "1b987435339431558ae486976e44a54d1fd0f73f541d09895a9e43065aa8a2ed",
+                  "kind": "estimate",
+                  "reference": "josse/ACCUMULO-708/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "656a23519640e57a347d0343feb5d9440307a4af90eacc2f6c21b316f7fc3767"
+            },
+            {
+              "previous": "656a23519640e57a347d0343feb5d9440307a4af90eacc2f6c21b316f7fc3767",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608085045000,
+                "action": "claimed",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613084953000,
+                  "generation": 1
+                }
+              },
+              "sha256": "452c5eb9066a59689680a76d1137eb490b589806441c2b3d24c57f0675026bb7"
+            },
+            {
+              "previous": "452c5eb9066a59689680a76d1137eb490b589806441c2b3d24c57f0675026bb7",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608085458000,
+                "action": "ordinary_decision",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [
+                      "Studio/1: 57/50h team capacity"
+                    ],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 50,
+                        "used": 57
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "review",
+                  "reason": "The planner found no permitted placement that meets the constraints",
+                  "source_reference": "josse/ACCUMULO-708/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "51b9a6b79c24facbfe762b1523ad83d72b67796e6b45e3e9ac494e8e859196e9"
+            },
+            {
+              "previous": "51b9a6b79c24facbfe762b1523ad83d72b67796e6b45e3e9ac494e8e859196e9",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608086061000,
+                "action": "board_committed",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-708-completed-effort",
+                  "moves": [],
+                  "outcome": "review",
+                  "plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+                  "review_hash": "79eadea7eab91e7d1f7723d158de225dc4f1656e7871ef3df852abc456fb5b40",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "3725667fedbdc26bd68ec3f193a2c0d93291b34d1c705b1758cd26176f68cba3"
+            },
+            {
+              "previous": "3725667fedbdc26bd68ec3f193a2c0d93291b34d1c705b1758cd26176f68cba3",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608086404000,
+                "action": "readback",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-708-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "review",
+                  "plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "b3d1d0bcee19a6e3e7dabe3bfab9f5d7c771e48f424afdd10a4a3be6909e4628"
+            },
+            {
+              "previous": "b3d1d0bcee19a6e3e7dabe3bfab9f5d7c771e48f424afdd10a4a3be6909e4628",
+              "event": {
+                "seq": 8,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+                  "jobs": {
+                    "estimator/ACCUMULO-708-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "6f997410bf0cc68bbf14fc6e582f7ed5598e0f6a6fe048b080a1ac78aa6fe5eb"
+            }
+          ]
+        }
+      },
+      "relay": {
+        "events": [
+          {
+            "event": "ACCUMULO-708-completed-effort",
+            "kind": "estimate",
+            "outcome": "review",
+            "revision": 1,
+            "reason": "no safe recovery exists in the allowed assignments",
+            "moves": [],
+            "active_units": {
+              "receipt": 1,
+              "handoff": 1,
+              "acknowledge": 1,
+              "investigate": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": null,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "2ab642f25c00ce4c0c46185bc0d7aa6facb45227e5d7b472c5814185f0ba53a7",
+        "final_plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "2ab642f25c00ce4c0c46185bc0d7aa6facb45227e5d7b472c5814185f0ba53a7",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608112996000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "ad0fd29dddde3559f08e12e4ae3c1f93f3643d3e43a14273db4b20220d3e8ca5",
+                  "revision": 0
+                }
+              },
+              "sha256": "2a26c7488cde9cf11bd798d8ee55690e87188ad912c81b914cdb767b5da25cd8"
+            },
+            {
+              "previous": "2a26c7488cde9cf11bd798d8ee55690e87188ad912c81b914cdb767b5da25cd8",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608116480000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 86400,
+                  "plan_hash": "ad0fd29dddde3559f08e12e4ae3c1f93f3643d3e43a14273db4b20220d3e8ca5",
+                  "reference": "https://issues.apache.org/jira/browse/ACCUMULO-708"
+                }
+              },
+              "sha256": "80de78818a54f02a4ee9c5373e318cc30d49acebd63c45815e0c6447d1b64f9b"
+            },
+            {
+              "previous": "80de78818a54f02a4ee9c5373e318cc30d49acebd63c45815e0c6447d1b64f9b",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608116991000,
+                "action": "queued",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "digest": "1b987435339431558ae486976e44a54d1fd0f73f541d09895a9e43065aa8a2ed",
+                  "kind": "estimate",
+                  "reference": "josse/ACCUMULO-708/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "80c6cf753d50e0396973b89deab3f2e4a645a8d465d1d6a3acb26b98bbbf168a"
+            },
+            {
+              "previous": "80c6cf753d50e0396973b89deab3f2e4a645a8d465d1d6a3acb26b98bbbf168a",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608117365000,
+                "action": "claimed",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613117254000,
+                  "generation": 1
+                }
+              },
+              "sha256": "3a266198e2b64db2589c26368cdd9acb4aa24e8cf35fbd2c4d173f0ac1f614b2"
+            },
+            {
+              "previous": "3a266198e2b64db2589c26368cdd9acb4aa24e8cf35fbd2c4d173f0ac1f614b2",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608117646000,
+                "action": "reading",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "topic": "estimate/migration"
+                }
+              },
+              "sha256": "87dc0352c137301342249a92cceb4f3ff0599444d2703abed0afd769f999584b"
+            },
+            {
+              "previous": "87dc0352c137301342249a92cceb4f3ff0599444d2703abed0afd769f999584b",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608118103000,
+                "action": "observed",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "plan_hash": "ad0fd29dddde3559f08e12e4ae3c1f93f3643d3e43a14273db4b20220d3e8ca5",
+                  "reference": "josse/ACCUMULO-708/time-spent",
+                  "revision": 0,
+                  "source": "estimator",
+                  "source_version": 1,
+                  "value": 33
+                }
+              },
+              "sha256": "bde3b3c910bd4edb1862dcffdd4db657bd5b64b02b54fe36722145f501c53849"
+            },
+            {
+              "previous": "bde3b3c910bd4edb1862dcffdd4db657bd5b64b02b54fe36722145f501c53849",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608118527000,
+                "action": "decided",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "affected_commitments": [
+                    "Customer A",
+                    "Customer B"
+                  ],
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [
+                      "Studio/1: 57/50h team capacity"
+                    ],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 50,
+                        "used": 57
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "before": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 50,
+                        "used": 48
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "impact": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [
+                      "Studio/1: 57/50h team capacity"
+                    ],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 50,
+                        "used": 57
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "review",
+                  "reason": "no safe recovery exists in the allowed assignments",
+                  "review_lifecycle": "opened",
+                  "review_route": {
+                    "label": "general",
+                    "margin": null
+                  },
+                  "search": {
+                    "checked": 1,
+                    "lower_bound": 1,
+                    "move_limit": 2,
+                    "rejected": [
+                      {
+                        "issues": [
+                          "Studio/1: 52/50h team capacity"
+                        ],
+                        "moves": [
+                          [
+                            "internal-guide",
+                            "Studio",
+                            2
+                          ]
+                        ]
+                      }
+                    ],
+                    "status": "infeasible"
+                  },
+                  "source_reference": "josse/ACCUMULO-708/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "58e26ef94d42d2dff9b132513ceb6cfe8e10ebc4c06ebc317fd9732295b4b36f"
+            },
+            {
+              "previous": "58e26ef94d42d2dff9b132513ceb6cfe8e10ebc4c06ebc317fd9732295b4b36f",
+              "event": {
+                "seq": 8,
+                "at_ns": 1796037608118821000,
+                "action": "write_pending",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "revision": 0
+                }
+              },
+              "sha256": "0115df10003a8d7d04fa703abc6adf267c7aa44af5e355c89286323b6cedbb19"
+            },
+            {
+              "previous": "0115df10003a8d7d04fa703abc6adf267c7aa44af5e355c89286323b6cedbb19",
+              "event": {
+                "seq": 9,
+                "at_ns": 1796037608119443000,
+                "action": "board_committed",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-708-completed-effort",
+                  "moves": [],
+                  "outcome": "review",
+                  "plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+                  "review_hash": "353a57e296d7aa2c82d900f02e2c98d08c850bd06995f144e3762fd04b7e274c",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "1d3d025ebf2a0038c95ae6b0a0605c857601126efc958ccb280955d79930035f"
+            },
+            {
+              "previous": "1d3d025ebf2a0038c95ae6b0a0605c857601126efc958ccb280955d79930035f",
+              "event": {
+                "seq": 10,
+                "at_ns": 1796037608119763000,
+                "action": "readback",
+                "job": "estimator/ACCUMULO-708-completed-effort",
+                "body": {
+                  "job": "estimator/ACCUMULO-708-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "review",
+                  "plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "6bda37965fae356c86341fd37d23a60a964aa810beb1d0ced377b2a952b392b5"
+            },
+            {
+              "previous": "6bda37965fae356c86341fd37d23a60a964aa810beb1d0ced377b2a952b392b5",
+              "event": {
+                "seq": 11,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "c5bcddddebcd33504ef5af4d5e086b5ec68e61a3fb37b5092b22624b4723a208",
+                  "jobs": {
+                    "estimator/ACCUMULO-708-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "2ab642f25c00ce4c0c46185bc0d7aa6facb45227e5d7b472c5814185f0ba53a7"
+            }
+          ]
+        }
+      }
+    },
+    "AJSF-140": {
+      "source": {
+        "tracker": "JBoss",
+        "issue": "AJSF-140",
+        "reference": "https://issues.redhat.com/browse/AJSF-140",
+        "csv": "2_JBoss Issue Tracker 2019-05-09T21_47_57-0400.csv",
+        "data_row": 1976,
+        "resolved_source_timestamp": "27/Jul/09 9:49 AM",
+        "original_estimate_seconds": 28800,
+        "time_spent_seconds": 115200
+      },
+      "fixture_hash": "624b5300800e5092a0de85ce37c8a969a23fec7c07064448affdc5ff11ea0424",
+      "estimate_hours": 8,
+      "recorded_effort_hours": 32,
+      "simulated_week_1_capacity_hours": 34,
+      "modeled_minutes": {
+        "ordinary": 20,
+        "relay": 13,
+        "difference": 7
+      },
+      "ordinary": {
+        "events": [
+          {
+            "event": "AJSF-140-completed-effort",
+            "kind": "estimate",
+            "outcome": "review",
+            "revision": 1,
+            "reason": "The planner found no permitted placement that meets the constraints",
+            "moves": [],
+            "active_units": {
+              "read_event": 1,
+              "check_constraints": 1,
+              "verify_batch": 1,
+              "save_batch": 1,
+              "draft_review": 1,
+              "handoff": 1,
+              "acknowledge": 1,
+              "investigate": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": null,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "30301e396145b8aa488627c86b037ee86a10c3ff6bad2aebd823eb0378d98e93",
+        "final_plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "30301e396145b8aa488627c86b037ee86a10c3ff6bad2aebd823eb0378d98e93",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608146780000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "revision": 0
+                }
+              },
+              "sha256": "bc25724a17951c3623b521ab0977869416d31e637677a0cf6c01e5c0324d53e8"
+            },
+            {
+              "previous": "bc25724a17951c3623b521ab0977869416d31e637677a0cf6c01e5c0324d53e8",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608150340000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 28800,
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "reference": "https://issues.redhat.com/browse/AJSF-140"
+                }
+              },
+              "sha256": "d2c9e63d95619b2735101a28f0f229460e28c90ca88d77bbdae2cc70de7362a0"
+            },
+            {
+              "previous": "d2c9e63d95619b2735101a28f0f229460e28c90ca88d77bbdae2cc70de7362a0",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608150780000,
+                "action": "queued",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "digest": "5184e4112c1c863ad5b973e31051e8df9e96a3e9d9ce9dfdf2ffa0ce1cbf735d",
+                  "kind": "estimate",
+                  "reference": "josse/AJSF-140/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "dc1f5f977662d008f7f7884b6e0a5e64336b97f288b17ce4aa48e476c099f2a3"
+            },
+            {
+              "previous": "dc1f5f977662d008f7f7884b6e0a5e64336b97f288b17ce4aa48e476c099f2a3",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608151158000,
+                "action": "claimed",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613151053000,
+                  "generation": 1
+                }
+              },
+              "sha256": "5c236c862b1e169bd2bbd8e92d654acce8ddade8a70069160ade734c8cadba53"
+            },
+            {
+              "previous": "5c236c862b1e169bd2bbd8e92d654acce8ddade8a70069160ade734c8cadba53",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608151538000,
+                "action": "ordinary_decision",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [
+                      "Studio/1: 56/34h team capacity"
+                    ],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 56
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "review",
+                  "reason": "The planner found no permitted placement that meets the constraints",
+                  "source_reference": "josse/AJSF-140/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "4a8153245181657da31627a6b7741d5ac6536ce3f4aee47e4b79bd4427d3bde4"
+            },
+            {
+              "previous": "4a8153245181657da31627a6b7741d5ac6536ce3f4aee47e4b79bd4427d3bde4",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608151990000,
+                "action": "board_committed",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "job": "estimator/AJSF-140-completed-effort",
+                  "moves": [],
+                  "outcome": "review",
+                  "plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+                  "review_hash": "e4014a0ba35d5400c31c95e93493292511971113762f82fc16e12085e52cecc3",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "42577b271892a61a22df1716d1ade87ef3f9222a3b51e1b3d592db66e1ec0dda"
+            },
+            {
+              "previous": "42577b271892a61a22df1716d1ade87ef3f9222a3b51e1b3d592db66e1ec0dda",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608152287000,
+                "action": "readback",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "job": "estimator/AJSF-140-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "review",
+                  "plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "8831f9f9b69ef1e06c5821174c3479f98e000a447b66a965b9c4912373568f73"
+            },
+            {
+              "previous": "8831f9f9b69ef1e06c5821174c3479f98e000a447b66a965b9c4912373568f73",
+              "event": {
+                "seq": 8,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+                  "jobs": {
+                    "estimator/AJSF-140-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "30301e396145b8aa488627c86b037ee86a10c3ff6bad2aebd823eb0378d98e93"
+            }
+          ]
+        }
+      },
+      "relay": {
+        "events": [
+          {
+            "event": "AJSF-140-completed-effort",
+            "kind": "estimate",
+            "outcome": "review",
+            "revision": 1,
+            "reason": "no safe recovery exists in the allowed assignments",
+            "moves": [],
+            "active_units": {
+              "receipt": 1,
+              "handoff": 1,
+              "acknowledge": 1,
+              "investigate": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": null,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "3046ec39b937312dae5a147a9444b1712b1dfa9091ce50f1dbd2309a814c743e",
+        "final_plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "3046ec39b937312dae5a147a9444b1712b1dfa9091ce50f1dbd2309a814c743e",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608178910000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "revision": 0
+                }
+              },
+              "sha256": "dd4674515dc279d004a41ab72782f93f6c4eced72bb35e03305e196e12d50585"
+            },
+            {
+              "previous": "dd4674515dc279d004a41ab72782f93f6c4eced72bb35e03305e196e12d50585",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608182178000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 28800,
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "reference": "https://issues.redhat.com/browse/AJSF-140"
+                }
+              },
+              "sha256": "e92fa4ac49ba772395760b954e05b5c8b97732785574e4f2ac388761d2ba21ba"
+            },
+            {
+              "previous": "e92fa4ac49ba772395760b954e05b5c8b97732785574e4f2ac388761d2ba21ba",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608182551000,
+                "action": "queued",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "digest": "5184e4112c1c863ad5b973e31051e8df9e96a3e9d9ce9dfdf2ffa0ce1cbf735d",
+                  "kind": "estimate",
+                  "reference": "josse/AJSF-140/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "7e2bd383bc6075996d09aa069ea8d6211801233176f9a847a49a71336fc3628b"
+            },
+            {
+              "previous": "7e2bd383bc6075996d09aa069ea8d6211801233176f9a847a49a71336fc3628b",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608182872000,
+                "action": "claimed",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613182778000,
+                  "generation": 1
+                }
+              },
+              "sha256": "f40c7a01e3249775b98357b11eb73192055e37d6559c04d2d0da565d29e35dfb"
+            },
+            {
+              "previous": "f40c7a01e3249775b98357b11eb73192055e37d6559c04d2d0da565d29e35dfb",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608183082000,
+                "action": "reading",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "topic": "estimate/migration"
+                }
+              },
+              "sha256": "45baef20c0dd5a32fe4fbfa5a6cb9eacb991da8b32ee74853c361d814215cdf3"
+            },
+            {
+              "previous": "45baef20c0dd5a32fe4fbfa5a6cb9eacb991da8b32ee74853c361d814215cdf3",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608183537000,
+                "action": "observed",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "reference": "josse/AJSF-140/time-spent",
+                  "revision": 0,
+                  "source": "estimator",
+                  "source_version": 1,
+                  "value": 32
+                }
+              },
+              "sha256": "5a6e432114c90644dc1ce16975d3486ea824bd79c4e4d2f9de2a6cfaeae3692a"
+            },
+            {
+              "previous": "5a6e432114c90644dc1ce16975d3486ea824bd79c4e4d2f9de2a6cfaeae3692a",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608184083000,
+                "action": "decided",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "affected_commitments": [
+                    "Customer A",
+                    "Customer B"
+                  ],
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [
+                      "Studio/1: 56/34h team capacity"
+                    ],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 56
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "before": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 32
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "impact": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [
+                      "Studio/1: 56/34h team capacity"
+                    ],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 56
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "review",
+                  "reason": "no safe recovery exists in the allowed assignments",
+                  "review_lifecycle": "opened",
+                  "review_route": {
+                    "label": "general",
+                    "margin": null
+                  },
+                  "search": {
+                    "checked": 1,
+                    "lower_bound": 1,
+                    "move_limit": 2,
+                    "rejected": [
+                      {
+                        "issues": [
+                          "Studio/1: 51/34h team capacity"
+                        ],
+                        "moves": [
+                          [
+                            "internal-guide",
+                            "Studio",
+                            2
+                          ]
+                        ]
+                      }
+                    ],
+                    "status": "infeasible"
+                  },
+                  "source_reference": "josse/AJSF-140/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "56a388f4fe048ad64da78eb56e9ffdade2e44f3a4de4507ee49aa2ed73cdf7f2"
+            },
+            {
+              "previous": "56a388f4fe048ad64da78eb56e9ffdade2e44f3a4de4507ee49aa2ed73cdf7f2",
+              "event": {
+                "seq": 8,
+                "at_ns": 1796037608184388000,
+                "action": "write_pending",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "revision": 0
+                }
+              },
+              "sha256": "89a27ed7b397554448d9bb9c42c1b3c13a04eedff3b15789bc5a4d2a86c7abe9"
+            },
+            {
+              "previous": "89a27ed7b397554448d9bb9c42c1b3c13a04eedff3b15789bc5a4d2a86c7abe9",
+              "event": {
+                "seq": 9,
+                "at_ns": 1796037608184969000,
+                "action": "board_committed",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "job": "estimator/AJSF-140-completed-effort",
+                  "moves": [],
+                  "outcome": "review",
+                  "plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+                  "review_hash": "8b697f7a514c84a36400b8b5914e568ef7db81124b827753181d16983ac77892",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "ca9ebdcf4f33c0be29f174c0087bc2b7894f7f94d6d943bfd22eb6c7b13c247f"
+            },
+            {
+              "previous": "ca9ebdcf4f33c0be29f174c0087bc2b7894f7f94d6d943bfd22eb6c7b13c247f",
+              "event": {
+                "seq": 10,
+                "at_ns": 1796037608185312000,
+                "action": "readback",
+                "job": "estimator/AJSF-140-completed-effort",
+                "body": {
+                  "job": "estimator/AJSF-140-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "review",
+                  "plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "29146ad1526324d21a71c94add3b7a8651a506a41d6d16e86dea2588030f8aba"
+            },
+            {
+              "previous": "29146ad1526324d21a71c94add3b7a8651a506a41d6d16e86dea2588030f8aba",
+              "event": {
+                "seq": 11,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "e26b3eb54f357fb44d0f3748f61ac16caacb4fe3263291f573ec5636c38560e4",
+                  "jobs": {
+                    "estimator/AJSF-140-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "3046ec39b937312dae5a147a9444b1712b1dfa9091ce50f1dbd2309a814c743e"
+            }
+          ]
+        }
+      }
+    },
+    "AS7-1018": {
+      "source": {
+        "tracker": "JBoss",
+        "issue": "AS7-1018",
+        "reference": "https://issues.redhat.com/browse/AS7-1018",
+        "csv": "1_JBoss Issue Tracker 2019-05-09T21_01_59-0400.csv",
+        "data_row": 1657,
+        "resolved_source_timestamp": "03/Nov/11 5:45 PM",
+        "original_estimate_seconds": 14400,
+        "time_spent_seconds": 7200
+      },
+      "fixture_hash": "73c8543061f46bd99960d7819103a3d6fa5e34f4d114cdb6f35a3636e61cf28d",
+      "estimate_hours": 4,
+      "recorded_effort_hours": 2,
+      "simulated_week_1_capacity_hours": 30,
+      "modeled_minutes": {
+        "ordinary": 2,
+        "relay": 2,
+        "difference": 0
+      },
+      "ordinary": {
+        "events": [
+          {
+            "event": "AS7-1018-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "The planner verified the update fits the current commitments",
+            "moves": [],
+            "active_units": {
+              "quick_entry": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "0bba24e4c29f293e29070639e48765e308f58aa249fffcf9c72b212fca0c2271",
+        "final_plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "0bba24e4c29f293e29070639e48765e308f58aa249fffcf9c72b212fca0c2271",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608212435000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "revision": 0
+                }
+              },
+              "sha256": "e088e384480c05ba56e3a181d13c672535d9c5d29da3a49e9d59108f31d77a19"
+            },
+            {
+              "previous": "e088e384480c05ba56e3a181d13c672535d9c5d29da3a49e9d59108f31d77a19",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608215995000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 14400,
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "reference": "https://issues.redhat.com/browse/AS7-1018"
+                }
+              },
+              "sha256": "ca1b2aee9daeadaa4a136add851470f98a315439f0a2768166424608459e70d6"
+            },
+            {
+              "previous": "ca1b2aee9daeadaa4a136add851470f98a315439f0a2768166424608459e70d6",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608216463000,
+                "action": "queued",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "digest": "172918485475c6d762d742e655cd2be68eb9d292a4eeef724df4f7b96d607042",
+                  "kind": "estimate",
+                  "reference": "josse/AS7-1018/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "6607542ea4a7617da16813bd52d6d8b5e27a8dd3848c86a12848d92e306f0802"
+            },
+            {
+              "previous": "6607542ea4a7617da16813bd52d6d8b5e27a8dd3848c86a12848d92e306f0802",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608216927000,
+                "action": "claimed",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613216790000,
+                  "generation": 1
+                }
+              },
+              "sha256": "073c5ba17ff77e2d9e7cce5bbe8ce35aafe0154f5e412a44881aae69bc2dc58c"
+            },
+            {
+              "previous": "073c5ba17ff77e2d9e7cce5bbe8ce35aafe0154f5e412a44881aae69bc2dc58c",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608217331000,
+                "action": "ordinary_decision",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 26
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "The planner verified the update fits the current commitments",
+                  "source_reference": "josse/AS7-1018/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "acd64729cbb3f12587dc627b120665462bc3c1a0d70ccab7cb23143be1d1c499"
+            },
+            {
+              "previous": "acd64729cbb3f12587dc627b120665462bc3c1a0d70ccab7cb23143be1d1c499",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608217814000,
+                "action": "board_committed",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "job": "estimator/AS7-1018-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "8e786f86138eb7e00e3c0d379680a1c4a23db56be9890f4d83affe954c5ee33d"
+            },
+            {
+              "previous": "8e786f86138eb7e00e3c0d379680a1c4a23db56be9890f4d83affe954c5ee33d",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608218227000,
+                "action": "readback",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "job": "estimator/AS7-1018-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "9924ae4b3129c2932c964d41c3a875e413435c40f39dafce9e56c31b5e5eeb61"
+            },
+            {
+              "previous": "9924ae4b3129c2932c964d41c3a875e413435c40f39dafce9e56c31b5e5eeb61",
+              "event": {
+                "seq": 8,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+                  "jobs": {
+                    "estimator/AS7-1018-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "0bba24e4c29f293e29070639e48765e308f58aa249fffcf9c72b212fca0c2271"
+            }
+          ]
+        }
+      },
+      "relay": {
+        "events": [
+          {
+            "event": "AS7-1018-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "the verified update fits current commitments",
+            "moves": [],
+            "active_units": {
+              "receipt_quick": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "2ba74812f1c31092e5099cd890d1e55d6b65ea08eddcd59a8357b7b7b61829bd",
+        "final_plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "2ba74812f1c31092e5099cd890d1e55d6b65ea08eddcd59a8357b7b7b61829bd",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608245407000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "revision": 0
+                }
+              },
+              "sha256": "034a0f7b131788f92ceafa5b4ec17b0b7000abf9699510fca62080f257089b59"
+            },
+            {
+              "previous": "034a0f7b131788f92ceafa5b4ec17b0b7000abf9699510fca62080f257089b59",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608248700000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 14400,
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "reference": "https://issues.redhat.com/browse/AS7-1018"
+                }
+              },
+              "sha256": "a5f382b5e5b19311cbcf7f0717bee53d1b48047ad3da654740569787c66aa325"
+            },
+            {
+              "previous": "a5f382b5e5b19311cbcf7f0717bee53d1b48047ad3da654740569787c66aa325",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608249070000,
+                "action": "queued",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "digest": "172918485475c6d762d742e655cd2be68eb9d292a4eeef724df4f7b96d607042",
+                  "kind": "estimate",
+                  "reference": "josse/AS7-1018/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "dd8a8ae7cae2573d6341cd6b30c670e1bab23302b046cd9d9dee9deba7407a53"
+            },
+            {
+              "previous": "dd8a8ae7cae2573d6341cd6b30c670e1bab23302b046cd9d9dee9deba7407a53",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608249384000,
+                "action": "claimed",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613249293000,
+                  "generation": 1
+                }
+              },
+              "sha256": "f86e57d14e66e95c34862d9ee3a2436b730ae7b92816b0a8fe9862ae104801aa"
+            },
+            {
+              "previous": "f86e57d14e66e95c34862d9ee3a2436b730ae7b92816b0a8fe9862ae104801aa",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608249588000,
+                "action": "reading",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "topic": "estimate/migration"
+                }
+              },
+              "sha256": "8fd50921dc9759caa7b9111ab1c60b5b367f03472b0753a8c4fa519c41c3c91a"
+            },
+            {
+              "previous": "8fd50921dc9759caa7b9111ab1c60b5b367f03472b0753a8c4fa519c41c3c91a",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608250136000,
+                "action": "observed",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "reference": "josse/AS7-1018/time-spent",
+                  "revision": 0,
+                  "source": "estimator",
+                  "source_version": 1,
+                  "value": 2
+                }
+              },
+              "sha256": "13d357d1d784a14962e0a00ef97d3335b407a1d95a3b5e454635425bfce888fa"
+            },
+            {
+              "previous": "13d357d1d784a14962e0a00ef97d3335b407a1d95a3b5e454635425bfce888fa",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608250486000,
+                "action": "decided",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "affected_commitments": [
+                    "Customer A",
+                    "Customer B"
+                  ],
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 26
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "before": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 28
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "impact": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 26
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "the verified update fits current commitments",
+                  "search": null,
+                  "source_reference": "josse/AS7-1018/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "ffdb81638d068fcaffc4f71524f631e5586b3afb338ef78547ffd5b634955c68"
+            },
+            {
+              "previous": "ffdb81638d068fcaffc4f71524f631e5586b3afb338ef78547ffd5b634955c68",
+              "event": {
+                "seq": 8,
+                "at_ns": 1796037608250772000,
+                "action": "write_pending",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "revision": 0
+                }
+              },
+              "sha256": "3963e12355f8b79f7d8290f8cd8c0158560828ffd0e2ebf37b39f4aded299aaa"
+            },
+            {
+              "previous": "3963e12355f8b79f7d8290f8cd8c0158560828ffd0e2ebf37b39f4aded299aaa",
+              "event": {
+                "seq": 9,
+                "at_ns": 1796037608251308000,
+                "action": "board_committed",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "job": "estimator/AS7-1018-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "0b667c95a9e2a49589a676748dadd08af322c5db358327fe9c784f77ea46faf8"
+            },
+            {
+              "previous": "0b667c95a9e2a49589a676748dadd08af322c5db358327fe9c784f77ea46faf8",
+              "event": {
+                "seq": 10,
+                "at_ns": 1796037608251613000,
+                "action": "readback",
+                "job": "estimator/AS7-1018-completed-effort",
+                "body": {
+                  "job": "estimator/AS7-1018-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "44b1dcd5bb658e48425cd09a9575b52317a9d256bd03c212a498acb79ca5e641"
+            },
+            {
+              "previous": "44b1dcd5bb658e48425cd09a9575b52317a9d256bd03c212a498acb79ca5e641",
+              "event": {
+                "seq": 11,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "57805bf58d07a535e7ce5ece5d9e2e18e11c0a4ea57055233117306f98e179a1",
+                  "jobs": {
+                    "estimator/AS7-1018-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "2ba74812f1c31092e5099cd890d1e55d6b65ea08eddcd59a8357b7b7b61829bd"
+            }
+          ]
+        }
+      }
+    },
+    "AMQP-83": {
+      "source": {
+        "tracker": "Spring",
+        "issue": "AMQP-83",
+        "reference": "https://jira.spring.io/browse/AMQP-83",
+        "csv": "1_Spring JIRA 2019-05-10T02_36_03+0000.csv",
+        "data_row": 932,
+        "resolved_source_timestamp": "19/Jun/12 1:24 PM",
+        "original_estimate_seconds": 28800,
+        "time_spent_seconds": 3600
+      },
+      "fixture_hash": "cb8041d628397d420f658d70f041a2bed70b27ce514a991066121253cb70784d",
+      "estimate_hours": 8,
+      "recorded_effort_hours": 1,
+      "simulated_week_1_capacity_hours": 34,
+      "modeled_minutes": {
+        "ordinary": 2,
+        "relay": 2,
+        "difference": 0
+      },
+      "ordinary": {
+        "events": [
+          {
+            "event": "AMQP-83-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "The planner verified the update fits the current commitments",
+            "moves": [],
+            "active_units": {
+              "quick_entry": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "f1ac7baebfaf0b92a6d60ae992d5ff5f5686d1bbb25773ce45c504c2d83847c3",
+        "final_plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "f1ac7baebfaf0b92a6d60ae992d5ff5f5686d1bbb25773ce45c504c2d83847c3",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608278515000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "revision": 0
+                }
+              },
+              "sha256": "05c4910d233c16ac3f1ebdcba10b9f46749f164954b624fe51072021b83d1bde"
+            },
+            {
+              "previous": "05c4910d233c16ac3f1ebdcba10b9f46749f164954b624fe51072021b83d1bde",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608281797000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 28800,
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "reference": "https://jira.spring.io/browse/AMQP-83"
+                }
+              },
+              "sha256": "4554d18c4be6a4950aa45daec5a1323a2e90fb579c3a48000022626e1f14c526"
+            },
+            {
+              "previous": "4554d18c4be6a4950aa45daec5a1323a2e90fb579c3a48000022626e1f14c526",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608282243000,
+                "action": "queued",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "digest": "518e01591c712b6e0ca42cd989899ec5f553b3dbf303a8b3f29f564329ac1697",
+                  "kind": "estimate",
+                  "reference": "josse/AMQP-83/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "c3aa4a84a957eb33ca54efe1ba43c188b6a146c89d5fad5e1837e11a2ff8e8d9"
+            },
+            {
+              "previous": "c3aa4a84a957eb33ca54efe1ba43c188b6a146c89d5fad5e1837e11a2ff8e8d9",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608282598000,
+                "action": "claimed",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613282499000,
+                  "generation": 1
+                }
+              },
+              "sha256": "34d95e0e406646e7f19ecddefc15a60e264d869ead9376af867dc728edd4e449"
+            },
+            {
+              "previous": "34d95e0e406646e7f19ecddefc15a60e264d869ead9376af867dc728edd4e449",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608282934000,
+                "action": "ordinary_decision",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 25
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "The planner verified the update fits the current commitments",
+                  "source_reference": "josse/AMQP-83/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "344003afd32c5f144509b153283e5ebd329ac75393f9870bc5f23854c4590492"
+            },
+            {
+              "previous": "344003afd32c5f144509b153283e5ebd329ac75393f9870bc5f23854c4590492",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608283509000,
+                "action": "board_committed",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "job": "estimator/AMQP-83-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "0af44493d6815a21edd819d0ff850472b4986c274144cb5ec059afb341551234"
+            },
+            {
+              "previous": "0af44493d6815a21edd819d0ff850472b4986c274144cb5ec059afb341551234",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608283948000,
+                "action": "readback",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "job": "estimator/AMQP-83-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "03acac45267a58168f4490a83510aa4910c4d6ec68326c4dc6a133489fd7673b"
+            },
+            {
+              "previous": "03acac45267a58168f4490a83510aa4910c4d6ec68326c4dc6a133489fd7673b",
+              "event": {
+                "seq": 8,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+                  "jobs": {
+                    "estimator/AMQP-83-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "f1ac7baebfaf0b92a6d60ae992d5ff5f5686d1bbb25773ce45c504c2d83847c3"
+            }
+          ]
+        }
+      },
+      "relay": {
+        "events": [
+          {
+            "event": "AMQP-83-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "the verified update fits current commitments",
+            "moves": [],
+            "active_units": {
+              "receipt_quick": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "bafbd38d676fe9705bb12afcb869d8b4065c2f447acaefeb4db9ba10087d3bfa",
+        "final_plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "bafbd38d676fe9705bb12afcb869d8b4065c2f447acaefeb4db9ba10087d3bfa",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608311679000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "revision": 0
+                }
+              },
+              "sha256": "07ebf4193114f04f4bd282afb5d71307dc9e8a20c4462268127240295ec1dd2a"
+            },
+            {
+              "previous": "07ebf4193114f04f4bd282afb5d71307dc9e8a20c4462268127240295ec1dd2a",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608315435000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 28800,
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "reference": "https://jira.spring.io/browse/AMQP-83"
+                }
+              },
+              "sha256": "82ddca07583bee9fc52ec6e751e49fddba6d4d2202375660a2e6e3f952620d03"
+            },
+            {
+              "previous": "82ddca07583bee9fc52ec6e751e49fddba6d4d2202375660a2e6e3f952620d03",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608315835000,
+                "action": "queued",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "digest": "518e01591c712b6e0ca42cd989899ec5f553b3dbf303a8b3f29f564329ac1697",
+                  "kind": "estimate",
+                  "reference": "josse/AMQP-83/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "35440c0bfe484c9a6e66958d4fbba884883e2d487325d4c3ecd9f55920a8b9b2"
+            },
+            {
+              "previous": "35440c0bfe484c9a6e66958d4fbba884883e2d487325d4c3ecd9f55920a8b9b2",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608316171000,
+                "action": "claimed",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613316069000,
+                  "generation": 1
+                }
+              },
+              "sha256": "163e5ac4f84e913837e1fca89a93da4cf057550726b2774c9acf0bb958d42317"
+            },
+            {
+              "previous": "163e5ac4f84e913837e1fca89a93da4cf057550726b2774c9acf0bb958d42317",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608316387000,
+                "action": "reading",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "topic": "estimate/migration"
+                }
+              },
+              "sha256": "79c16ca31c01399fa9470d5e2514ccee46e4f7430ea1f812e0e7fef4f227b443"
+            },
+            {
+              "previous": "79c16ca31c01399fa9470d5e2514ccee46e4f7430ea1f812e0e7fef4f227b443",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608316838000,
+                "action": "observed",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "plan_hash": "11fbcdf47b799f24b758e65d9e48f6b74587e30d83f362c1f8de53ff672b6020",
+                  "reference": "josse/AMQP-83/time-spent",
+                  "revision": 0,
+                  "source": "estimator",
+                  "source_version": 1,
+                  "value": 1
+                }
+              },
+              "sha256": "189b9d8742ea43cc89ec346d30afc5ee363706be21f46588ec2449ef21217af9"
+            },
+            {
+              "previous": "189b9d8742ea43cc89ec346d30afc5ee363706be21f46588ec2449ef21217af9",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608317145000,
+                "action": "decided",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "affected_commitments": [
+                    "Customer A",
+                    "Customer B"
+                  ],
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 25
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "before": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 32
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "impact": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 34,
+                        "used": 25
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "the verified update fits current commitments",
+                  "search": null,
+                  "source_reference": "josse/AMQP-83/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "7c1ccc4be6aab26f1fc11318eda660510b7c64ebf125306af187ddf2be2f17a6"
+            },
+            {
+              "previous": "7c1ccc4be6aab26f1fc11318eda660510b7c64ebf125306af187ddf2be2f17a6",
+              "event": {
+                "seq": 8,
+                "at_ns": 1796037608317466000,
+                "action": "write_pending",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "revision": 0
+                }
+              },
+              "sha256": "591bd9e6e75770db36f6f7943f196206ecfe6c333016e1ff352fcd1f78974fe6"
+            },
+            {
+              "previous": "591bd9e6e75770db36f6f7943f196206ecfe6c333016e1ff352fcd1f78974fe6",
+              "event": {
+                "seq": 9,
+                "at_ns": 1796037608318177000,
+                "action": "board_committed",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "job": "estimator/AMQP-83-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "934dfb8859bd727335f0b3cffe316f0f0ba1f2f7a64199bfe16757cbd8024e3a"
+            },
+            {
+              "previous": "934dfb8859bd727335f0b3cffe316f0f0ba1f2f7a64199bfe16757cbd8024e3a",
+              "event": {
+                "seq": 10,
+                "at_ns": 1796037608318888000,
+                "action": "readback",
+                "job": "estimator/AMQP-83-completed-effort",
+                "body": {
+                  "job": "estimator/AMQP-83-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "3177b04af8731d5563a6df8659c2f9f59ba2a1cc520cf5a7527a36c9e3433fe7"
+            },
+            {
+              "previous": "3177b04af8731d5563a6df8659c2f9f59ba2a1cc520cf5a7527a36c9e3433fe7",
+              "event": {
+                "seq": 11,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "bf93eda4bce1419cbcb9271b33d65a0636ee248227b3b61d87dec6eac1d678af",
+                  "jobs": {
+                    "estimator/AMQP-83-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "bafbd38d676fe9705bb12afcb869d8b4065c2f447acaefeb4db9ba10087d3bfa"
+            }
+          ]
+        }
+      }
+    },
+    "BATCH-1004": {
+      "source": {
+        "tracker": "Spring",
+        "issue": "BATCH-1004",
+        "reference": "https://jira.spring.io/browse/BATCH-1004",
+        "csv": "2_Spring JIRA 2019-05-10T02_36_56+0000.csv",
+        "data_row": 631,
+        "resolved_source_timestamp": "26/Jan/09 12:38 PM",
+        "original_estimate_seconds": 14400,
+        "time_spent_seconds": 14400
+      },
+      "fixture_hash": "9f60d69df7dad39a0383a169cd43844a586cbe483dc07d81c6086dc3c1769628",
+      "estimate_hours": 4,
+      "recorded_effort_hours": 4,
+      "simulated_week_1_capacity_hours": 30,
+      "modeled_minutes": {
+        "ordinary": 2,
+        "relay": 2,
+        "difference": 0
+      },
+      "ordinary": {
+        "events": [
+          {
+            "event": "BATCH-1004-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "The planner verified the update fits the current commitments",
+            "moves": [],
+            "active_units": {
+              "quick_entry": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "d4e67764ca8b0380ed3c3ede64ecb1f756d2ecb6b78642764d6bdffb076d7d77",
+        "final_plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "d4e67764ca8b0380ed3c3ede64ecb1f756d2ecb6b78642764d6bdffb076d7d77",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608347155000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "revision": 0
+                }
+              },
+              "sha256": "62c8a01740f06522adb0b16ae203af457ba4e6a37828316b19f615e5adab40aa"
+            },
+            {
+              "previous": "62c8a01740f06522adb0b16ae203af457ba4e6a37828316b19f615e5adab40aa",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608350741000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 14400,
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "reference": "https://jira.spring.io/browse/BATCH-1004"
+                }
+              },
+              "sha256": "80eb9226381288ebd7eacd005f0b6f8cfb653acc56f6f526ab1172cf8fa6886d"
+            },
+            {
+              "previous": "80eb9226381288ebd7eacd005f0b6f8cfb653acc56f6f526ab1172cf8fa6886d",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608351265000,
+                "action": "queued",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "digest": "98e822c0f3e96a3170c397dd2c680957f37355ae0d04305ee61b518b9f071b3a",
+                  "kind": "estimate",
+                  "reference": "josse/BATCH-1004/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "d97c8e8800646c730d0c029604083135fac0a972b01b25ba450126a6bf9e2c5f"
+            },
+            {
+              "previous": "d97c8e8800646c730d0c029604083135fac0a972b01b25ba450126a6bf9e2c5f",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608351637000,
+                "action": "claimed",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613351520000,
+                  "generation": 1
+                }
+              },
+              "sha256": "6b0c17186b447079ea63a8088eee8691e223da719bff9f26f7c42ed90c7d77fc"
+            },
+            {
+              "previous": "6b0c17186b447079ea63a8088eee8691e223da719bff9f26f7c42ed90c7d77fc",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608351970000,
+                "action": "ordinary_decision",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 28
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "The planner verified the update fits the current commitments",
+                  "source_reference": "josse/BATCH-1004/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "bf524b731ac46181068dae974834b3ebaf3065e3abceb5c803c5f82c5f9e64e6"
+            },
+            {
+              "previous": "bf524b731ac46181068dae974834b3ebaf3065e3abceb5c803c5f82c5f9e64e6",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608352401000,
+                "action": "board_committed",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "job": "estimator/BATCH-1004-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "04bfaa79a305bf08934ce6e4e036dbb1cf8cf4d802fdcfc78854df0f77f352bf"
+            },
+            {
+              "previous": "04bfaa79a305bf08934ce6e4e036dbb1cf8cf4d802fdcfc78854df0f77f352bf",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608352703000,
+                "action": "readback",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "job": "estimator/BATCH-1004-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "dbc56a056efc7dbde7575caa5ca7aa6a8139772f05569de12e9eb42b0c194257"
+            },
+            {
+              "previous": "dbc56a056efc7dbde7575caa5ca7aa6a8139772f05569de12e9eb42b0c194257",
+              "event": {
+                "seq": 8,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "jobs": {
+                    "estimator/BATCH-1004-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "d4e67764ca8b0380ed3c3ede64ecb1f756d2ecb6b78642764d6bdffb076d7d77"
+            }
+          ]
+        }
+      },
+      "relay": {
+        "events": [
+          {
+            "event": "BATCH-1004-completed-effort",
+            "kind": "estimate",
+            "outcome": "observe",
+            "revision": 1,
+            "reason": "the verified update fits current commitments",
+            "moves": [],
+            "active_units": {
+              "receipt_quick": 1
+            }
+          }
+        ],
+        "operational": {
+          "delivery_delay_minutes": 0,
+          "machine_downtime_minutes": null,
+          "crew_idle_minutes": null
+        },
+        "head": "a9900deed053f84cdc756f5df4efe1e5c60dd212b48d871939149e8ec2f09ee9",
+        "final_plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+        "proof": {
+          "format": "relay.audit.sha256.v1",
+          "head": "a9900deed053f84cdc756f5df4efe1e5c60dd212b48d871939149e8ec2f09ee9",
+          "records": [
+            {
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "event": {
+                "seq": 1,
+                "at_ns": 1796037608381108000,
+                "action": "board_initialized",
+                "job": null,
+                "body": {
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "revision": 0
+                }
+              },
+              "sha256": "c4392f548da9811a5083af5a4e48cca2486c3ac3ea9fc294291f57e81cf41750"
+            },
+            {
+              "previous": "c4392f548da9811a5083af5a4e48cca2486c3ac3ea9fc294291f57e81cf41750",
+              "event": {
+                "seq": 2,
+                "at_ns": 1796037608385313000,
+                "action": "estimate_imported",
+                "job": null,
+                "body": {
+                  "initial_estimate_seconds": 14400,
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "reference": "https://jira.spring.io/browse/BATCH-1004"
+                }
+              },
+              "sha256": "5ccbd4e07c81a6a5f9aee7e21ed384b5a4f0807765f5a6319d8a09810eaeb0e7"
+            },
+            {
+              "previous": "5ccbd4e07c81a6a5f9aee7e21ed384b5a4f0807765f5a6319d8a09810eaeb0e7",
+              "event": {
+                "seq": 3,
+                "at_ns": 1796037608386118000,
+                "action": "queued",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "digest": "98e822c0f3e96a3170c397dd2c680957f37355ae0d04305ee61b518b9f071b3a",
+                  "kind": "estimate",
+                  "reference": "josse/BATCH-1004/time-spent",
+                  "source": "estimator",
+                  "target": "migration",
+                  "version": 1
+                }
+              },
+              "sha256": "4850b7347b5a68ec90a5a04b9c0a027372b1bbb86437ca61fc24009abe970f64"
+            },
+            {
+              "previous": "4850b7347b5a68ec90a5a04b9c0a027372b1bbb86437ca61fc24009abe970f64",
+              "event": {
+                "seq": 4,
+                "at_ns": 1796037608386514000,
+                "action": "claimed",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "epoch": 1,
+                  "expires_ns": 1796037613386399000,
+                  "generation": 1
+                }
+              },
+              "sha256": "d35b3aeb5495f5b9052d6de2d8d84a89c76385c3f35f1c00454f698cf9fc7e8a"
+            },
+            {
+              "previous": "d35b3aeb5495f5b9052d6de2d8d84a89c76385c3f35f1c00454f698cf9fc7e8a",
+              "event": {
+                "seq": 5,
+                "at_ns": 1796037608386745000,
+                "action": "reading",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "topic": "estimate/migration"
+                }
+              },
+              "sha256": "a5e9b0bdfb6305f4ce4520f394c67b4f283c93c16b7acaafade7b4e28bfcbd2a"
+            },
+            {
+              "previous": "a5e9b0bdfb6305f4ce4520f394c67b4f283c93c16b7acaafade7b4e28bfcbd2a",
+              "event": {
+                "seq": 6,
+                "at_ns": 1796037608387172000,
+                "action": "observed",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "reference": "josse/BATCH-1004/time-spent",
+                  "revision": 0,
+                  "source": "estimator",
+                  "source_version": 1,
+                  "value": 4
+                }
+              },
+              "sha256": "4f934d7a911aec25168b2fcd2a6b59f9e3b620d959cfe36f868ea214b0fa9852"
+            },
+            {
+              "previous": "4f934d7a911aec25168b2fcd2a6b59f9e3b620d959cfe36f868ea214b0fa9852",
+              "event": {
+                "seq": 7,
+                "at_ns": 1796037608387455000,
+                "action": "decided",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "affected_commitments": [
+                    "Customer A",
+                    "Customer B"
+                  ],
+                  "after": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 28
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "before": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 28
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "impact": {
+                    "approvals": {},
+                    "commitments": {
+                      "Customer A": {
+                        "finish": 1,
+                        "promised": 1
+                      },
+                      "Customer B": {
+                        "finish": 1,
+                        "promised": 1
+                      }
+                    },
+                    "equipment": {},
+                    "issues": [],
+                    "load": {
+                      "Studio/1": {
+                        "limit": 30,
+                        "used": 28
+                      },
+                      "Studio/2": {
+                        "limit": 20,
+                        "used": 13
+                      }
+                    },
+                    "milestones": {}
+                  },
+                  "moves": [],
+                  "outcome": "observe",
+                  "reason": "the verified update fits current commitments",
+                  "search": null,
+                  "source_reference": "josse/BATCH-1004/time-spent",
+                  "source_version": 1
+                }
+              },
+              "sha256": "a65a8af350489b5552353a832f24b039b28ed551233c934a626f066598e1c92d"
+            },
+            {
+              "previous": "a65a8af350489b5552353a832f24b039b28ed551233c934a626f066598e1c92d",
+              "event": {
+                "seq": 8,
+                "at_ns": 1796037608387712000,
+                "action": "write_pending",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "attempt": 1,
+                  "revision": 0
+                }
+              },
+              "sha256": "a6656c32d2d503dc8202ed300980ea380e5a653b5f9ca26e6527ceef4d48364a"
+            },
+            {
+              "previous": "a6656c32d2d503dc8202ed300980ea380e5a653b5f9ca26e6527ceef4d48364a",
+              "event": {
+                "seq": 9,
+                "at_ns": 1796037608388233000,
+                "action": "board_committed",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "job": "estimator/BATCH-1004-completed-effort",
+                  "moves": [],
+                  "outcome": "observe",
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "a83008b6ad6aad4d65fe3c829121baafdeb964bcae98369bb4793df790b43d55"
+            },
+            {
+              "previous": "a83008b6ad6aad4d65fe3c829121baafdeb964bcae98369bb4793df790b43d55",
+              "event": {
+                "seq": 10,
+                "at_ns": 1796037608388572000,
+                "action": "readback",
+                "job": "estimator/BATCH-1004-completed-effort",
+                "body": {
+                  "job": "estimator/BATCH-1004-completed-effort",
+                  "moves": [],
+                  "observed_revision": 1,
+                  "outcome": "observe",
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "readback": "current",
+                  "revision": 1,
+                  "status": "committed"
+                }
+              },
+              "sha256": "95aa29b6bbe609d60b2623c7f168cc318d316bbb90bbd9094610e89680c7790d"
+            },
+            {
+              "previous": "95aa29b6bbe609d60b2623c7f168cc318d316bbb90bbd9094610e89680c7790d",
+              "event": {
+                "seq": 11,
+                "action": "board_checkpoint",
+                "body": {
+                  "armed": true,
+                  "epoch": 1,
+                  "revision": 1,
+                  "plan_hash": "ec3355798d6c95902c783834efe0a17e33157f09ce7b621358c91039c4457539",
+                  "jobs": {
+                    "estimator/BATCH-1004-completed-effort": "done"
+                  }
+                }
+              },
+              "sha256": "a9900deed053f84cdc756f5df4efe1e5c60dd212b48d871939149e8ec2f09ee9"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

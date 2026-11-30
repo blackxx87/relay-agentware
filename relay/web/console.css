@@ -293,3 +293,19 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 #catalog-replay { margin-top: .8rem; }
 #catalog-heads { margin: .65rem 0; }
 #catalog-heads dd { margin: 0 0 .35rem; }
+
+#impact-form { margin-top: .9rem; }
+.impact-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 42rem; }
+#impact-status:not(:empty) { margin-top: .7rem; color: var(--muted); }
+.impact-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: .7rem 0; }
+.impact-metrics > div { padding: clamp(.48rem, 2vw, .8rem); border: 1px solid var(--line); border-radius: .65rem; background: #141e38; }
+.impact-metrics dt { font-size: .78rem; color: var(--muted); }
+.impact-metrics dd { margin: .28rem 0 0; font-weight: 700; overflow-wrap: anywhere; }
+#impact-results > details, #impact-results > button, #impact-results .detail-content > details { margin-top: .65rem; }
+#impact-results .comparison-card ul { margin-bottom: 0; }
+#impact-paths .comparison-card li + li { margin-top: .3rem; }
+@media (max-width: 520px) {
+  .impact-selectors, #impact-paths { grid-template-columns: minmax(0, 1fr); }
+}
+#impact-source a { color: var(--violet); text-underline-offset: .15rem; }
+#business-impact { scroll-margin-block-start: 7.5rem; }

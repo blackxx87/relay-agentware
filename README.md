@@ -16,6 +16,12 @@ python3 -m relay ui
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765/). **Run** opens with Shared migration selected. **Scenarios** exposes inputs for the selected case. **Evidence** brings the result, revision and downloadable receipt to the top. Changing views keeps the selected inputs and the current run. **Run textile shift** is available on that first screen. Use `--port 8766` if the default port is in use.
 
+### What the shift replay saves
+
+Start **Run textile shift**. After the simulated outage, Relay moves the operation from 17:45 to 18:45 and verifies the other 12 placements. The assisted planner in the comparison finds the same window. Both plans show zero lateness at shift close and one hour of physical downtime.
+
+Select **Compare planning work for this shift** in Evidence. The central workload model gives **14 vs 6 active minutes**, a difference of **8 person-minutes**. The range across the editable profiles is **3 minutes added to 8 minutes saved**. The modeled two-minute ordinary entry uses a published textile scheduling study as a proxy. Open the [impact method](evidence/BUSINESS-IMPACT.md) for the roles, source, break-even assumptions, monthly scenario and offline replay.
+
 ### See a review avoided
 
 Open **Evidence** and find **Ten moves, one review avoided**. In the same synthetic case with four extra allowed destinations, Relay `c2b2db1` reaches its search limit after 5,000 configurations and opens a review. Relay `679035d` checks 16, completes ten authorized moves and verifies the saved schedule. Each result repeated in six of six runs with the same starting plan, event and permissions. Download the matched [baseline receipt](evidence/version-comparison/results/four-extra-destinations/baseline-1/proof.json) and [candidate receipt](evidence/version-comparison/results/four-extra-destinations/candidate-1/proof.json).

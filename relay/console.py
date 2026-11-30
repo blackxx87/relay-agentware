@@ -14,6 +14,8 @@ from zipfile import BadZipFile
 
 from relay.board import Board
 from relay.catalog import case_controls, configure, initialize, judge_cases, with_queued_work
+from relay.impact import PATHS as IMPACT_PATHS, REPORT as IMPACT_REPORT
+from relay.impact import calculate as calculate_impact, load_report as load_impact, model_controls
 from relay.inbox import publish_batch
 from relay.matrix_evidence import MATRIX, control_proof, public_summary, selected_pair
 from relay.proof import export_proof
@@ -28,11 +30,14 @@ ASSETS = {
 }
 COMPARISON_DIR = ROOT / "evidence" / "version-comparison"
 COMPARISON_PROOFS = COMPARISON_DIR / "results" / "four-extra-destinations"
-COMPARISON_DOWNLOADS = {
+EVIDENCE_DOWNLOADS = {
     "/evidence/comparison/baseline.json": COMPARISON_PROOFS / "baseline-1" / "proof.json",
     "/evidence/comparison/candidate.json": COMPARISON_PROOFS / "candidate-1" / "proof.json",
     "/evidence/comparison/method.md": COMPARISON_DIR / "README.md",
     "/evidence/comparison/runs.json": COMPARISON_DIR / "results" / "runs.json",
+    "/evidence/business-impact.json": IMPACT_REPORT,
+    "/evidence/josse-replay.json": ROOT / "evidence" / "josse-replay.json",
+    "/evidence/josse-sample.json": ROOT / "evidence" / "josse-sample.json",
 }
 
 
@@ -224,10 +229,20 @@ def handler(console, port):
                 if path in ASSETS:
                     name, content_type = ASSETS[path]
                     self.reply((ROOT / "relay" / "web" / name).read_bytes(), content_type)
-                elif path in COMPARISON_DOWNLOADS:
-                    file = COMPARISON_DOWNLOADS[path]
+                elif path in EVIDENCE_DOWNLOADS:
+                    file = EVIDENCE_DOWNLOADS[path]
                     content_type = "application/json; charset=utf-8" if file.suffix == ".json" else "text/plain; charset=utf-8"
                     self.reply(file.read_bytes(), content_type, download=path.rsplit("/", 1)[-1])
+                elif path == "/api/impact":
+                    self.reply(model_controls(load_impact()))
+                elif path == "/api/impact/proof":
+                    values = parse_qs(requested.query)
+                    case = values.get("case", [""])[0]
+                    mode = values.get("mode", [""])[0]
+                    scenarios = load_impact()["cases"]
+                    if case not in scenarios or mode not in IMPACT_PATHS:
+                        raise ValueError("Choose a listed case and workflow")
+                    self.reply(scenarios[case][mode]["proof"], download=f"{case}-{mode}-impact.json")
                 elif path == "/api/matrix":
                     self.reply(public_summary())
                 elif path == "/api/matrix/row":
@@ -293,6 +308,8 @@ def handler(console, port):
                     raise ValueError("Expected an object")
                 if self.path == "/api/run":
                     self.reply(console.run(body.get("scenario"), body.get("mode"), body.get("inputs", {})))
+                elif self.path == "/api/impact":
+                    self.reply(calculate_impact(load_impact(), body))
                 elif self.path in ("/api/stop", "/api/arm"):
                     self.reply(console.control(self.path.split("/")[-1]))
                 else:

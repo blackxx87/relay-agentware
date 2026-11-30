@@ -85,6 +85,7 @@
         <p id="textile-intervals"></p>
         <p class="evidence-note">Published schedule · <a id="textile-source"></a></p>
         <p class="evidence-note" id="textile-simulation"></p>
+        <p class="evidence-note"><a id="textile-impact-link" href="#business-impact">Compare planning work for this shift</a></p>
         <details id="textile-unchanged">
           <summary>Assignments at their original times</summary>
           <ul id="textile-schedule" class="detail-content"></ul>
@@ -94,6 +95,55 @@
         <a id="proof-download" href="/api/proof" download="relay-audit.json">Download audit proof</a>
         <code id="proof-head"></code>
       </div>
+    </section>
+    <section id="business-impact" class="result evidence-result" aria-labelledby="impact-title" data-views="evidence" hidden>
+      <h2 id="impact-title" tabindex="-1">Business impact simulation</h2>
+      <p class="summary">Compare an assisted planner and Relay on the same incidents. The work estimates use editable active minutes.</p>
+      <form id="impact-form">
+        <div class="input-fields impact-selectors">
+          <div class="input-field"><label for="impact-case">Incident</label><select id="impact-case" disabled></select></div>
+          <div class="input-field"><label for="impact-preset">Assumption profile</label><select id="impact-preset" disabled></select></div>
+        </div>
+        <p id="impact-status" role="status">Loading the saved simulation</p>
+        <div id="impact-results" hidden>
+          <p id="impact-basis" class="evidence-note"></p>
+          <dl class="impact-metrics">
+            <div><dt>Ordinary procedure</dt><dd id="impact-ordinary"></dd></div>
+            <div><dt>With Relay</dt><dd id="impact-relay"></dd></div>
+            <div><dt>Net active work</dt><dd id="impact-net"></dd></div>
+          </dl>
+          <p id="impact-range" class="evidence-note"></p>
+          <p id="impact-operational" class="summary"></p>
+          <p id="impact-source" class="evidence-note" hidden></p>
+          <details>
+            <summary>Work by role, assumptions and proof</summary>
+            <div class="detail-content">
+              <div class="comparison-pair" id="impact-paths"></div>
+              <p id="impact-break-even"></p>
+              <p id="impact-extra-clock"></p>
+              <details>
+                <summary>Edit active minutes per activity</summary>
+                <div class="detail-content"><div class="input-fields" id="impact-minutes"></div></div>
+              </details>
+              <div id="impact-proofs" class="comparison-links"></div>
+              <button id="impact-export" class="secondary" type="button">Download inputs for offline replay</button>
+            </div>
+          </details>
+          <details>
+            <summary>Model an incident mix for one month</summary>
+            <div class="detail-content">
+              <p id="impact-period"></p>
+              <p id="impact-period-range"></p>
+              <ul id="impact-period-operations"></ul>
+              <details>
+                <summary>Edit incident counts</summary>
+                <div class="detail-content"><div class="input-fields" id="impact-counts"></div></div>
+              </details>
+            </div>
+          </details>
+          <button class="secondary" type="submit">Recalculate estimates</button>
+        </div>
+      </form>
     </section>
     <section id="version-comparison" class="result evidence-result" aria-labelledby="comparison-title" data-views="evidence" hidden>
       <h2 id="comparison-title">Ten moves, one review avoided</h2>

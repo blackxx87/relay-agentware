@@ -1,0 +1,95 @@
+{
+  "dataset": "https://zenodo.org/records/7022735",
+  "license": "CC BY 4.0",
+  "authors": "Mohammed Alhamed and Tim Storer",
+  "rule": "Take the first two issue keys in ASCII order across the supplied raw exports for each tracker. Require a resolution timestamp and native Jira Original Estimate and Time Spent that each represent one to 40 whole hours. Match issue key and spent seconds to a single referenced row in the curated JOSSE database. Selection does not use the direction or result of the replay.",
+  "source_sha256": {
+    "JOSSE_18092020.sqlite3": "38f9ed6021889d99a322a62f878d202eed8dad278144807a4cd74ff58943a30f",
+    "10_ASF JIRA 2019-05-10T02_21_25+0000.csv": "63ca292ba7395ab8bc56dbf8af2f9bf060ae84e3ca9ed1b0e0adf4837738b99f",
+    "11_ASF JIRA 2019-05-10T02_22_31+0000.csv": "643bb47829d6531199be90c7a84233189c35e9827f9f487e0f081db9cb7268f1",
+    "12_ASF JIRA 2019-05-10T02_23_19+0000.csv": "e894d3541af7c1a4017d59da3e9319ad1ce607dd9db2ec1f9ad594deca9f744e",
+    "13_ASF JIRA 2019-05-10T02_24_49+0000.csv": "708082ffaafa3424c9522c33f6ca648fa06a8d82d3b95fdedf997aca8441e6b6",
+    "14_ASF JIRA 2019-05-10T02_26_41+0000.csv": "c105d7c2eccc96d33bc66d049466405aa3e1e9a86cb5cb5f440d576974156c68",
+    "15_ASF JIRA 2019-05-10T02_28_27+0000.csv": "d12be399671912b7ebec3b8eea0fba4d29d567958e9eeb7234bdd4c4adb94a7e",
+    "16_ASF JIRA 2019-05-10T02_29_39+0000.csv": "5e5ad4428aad64b03201498043a155df6a0cfa58d20c990f987233458601222b",
+    "17_ASF JIRA 2019-05-10T02_31_02+0000.csv": "dfe75338e5133efabb6ce31d0583075b514701d0a0e7b826516d053999a6d42c",
+    "18_ASF JIRA 2019-05-10T02_31_52+0000.csv": "ced1c83be291e999ddab0cf2147e238f316854c75246947fc1f8cfff76e282fd",
+    "19_ASF JIRA 2020-09-17T16_07_01+0000.csv": "a14ddec60197bc5d27301992b575ed4b2b4eb5786f0c8168329fe0b893676c7f",
+    "1_ASF JIRA 2019-05-10T02_08_53+0000.csv": "b90eb01b6e8e0f603a23f7de8f61968916dab0d5ab2b6f5c1ff17d9734483ec9",
+    "20_ASF JIRA 2020-09-18T09 11 50+0000.csv": "b4c5818a06279d48af4407e310d54c856c75ebcbd5d8f5411acde8dc9e62ba7d",
+    "2_ASF JIRA 2019-05-10T02_10_52+0000.csv": "66486c2e5900f77509a1f73d8bdffa7caf5ca0a062a7c3797fb51b690991b15f",
+    "3_ASF JIRA 2019-05-10T02_12_55+0000.csv": "6e78a248ac3fbab5089357e30a684adfc9ce7b6a75dfc5ce19bea75fac488428",
+    "4_ASF JIRA 2019-05-10T02_14_18+0000.csv": "f169bbfb9d783a29b61ef5c6d8d8e21ea8d29babd100f60737ffda121bb61b5a",
+    "5_ASF JIRA 2019-05-10T02_15_39+0000.csv": "4b3ee374bd287adb42bdf7b27b9fd61abd36c06f3c312f5f6249da36c947c638",
+    "6_ASF JIRA 2019-05-10T02_16_27+0000.csv": "43d9bd635cea622c0a29f418727d1df406866aad9a0fb95f2f09cae687b6b9fc",
+    "7_ASF JIRA 2019-05-10T02_18_19+0000.csv": "235622fbbe5b765878d82031abc7550092a7e3815a6c87c22558621dfb61d532",
+    "8_ASF JIRA 2019-05-10T02_19_30+0000.csv": "5aa8c38e591133431dcb26157bb57f726b63678c09f234e9b0df51061e639252",
+    "1_JBoss Issue Tracker 2019-05-09T21_01_59-0400.csv": "60533e24220726f61423f694bf4547a7c6cf7339eb5d64a6776448ff04d129d2",
+    "2_JBoss Issue Tracker 2019-05-09T21_47_57-0400.csv": "80570d70c0fc31383c4968b398339290da586d9b1e79439ed74664f75e12985e",
+    "3_JBoss Issue Tracker 2019-05-09T21_51_46-0400.csv": "65460e14777d81f816103c11db282cdcbeea44b5138bce2ff24e48336e4b736a",
+    "1_Spring JIRA 2019-05-10T02_36_03+0000.csv": "c34e67bfc034b7942bb608f551de8cdd9d2bc21df706a12caee490264f302cf0",
+    "2_Spring JIRA 2019-05-10T02_36_56+0000.csv": "56b85457647575be93eb7561b5a29e121d608c7cee6743d73a5092b5a2b96d25"
+  },
+  "issues": [
+    {
+      "tracker": "Apache",
+      "issue": "ACCUMULO-4634",
+      "reference": "https://issues.apache.org/jira/browse/ACCUMULO-4634",
+      "csv": "14_ASF JIRA 2019-05-10T02_26_41+0000.csv",
+      "data_row": 987,
+      "resolved_source_timestamp": "15/May/17 21:29",
+      "original_estimate_seconds": 3600,
+      "time_spent_seconds": 7200
+    },
+    {
+      "tracker": "Apache",
+      "issue": "ACCUMULO-708",
+      "reference": "https://issues.apache.org/jira/browse/ACCUMULO-708",
+      "csv": "17_ASF JIRA 2019-05-10T02_31_02+0000.csv",
+      "data_row": 991,
+      "resolved_source_timestamp": "27/Mar/13 22:54",
+      "original_estimate_seconds": 86400,
+      "time_spent_seconds": 118800
+    },
+    {
+      "tracker": "JBoss",
+      "issue": "AJSF-140",
+      "reference": "https://issues.redhat.com/browse/AJSF-140",
+      "csv": "2_JBoss Issue Tracker 2019-05-09T21_47_57-0400.csv",
+      "data_row": 1976,
+      "resolved_source_timestamp": "27/Jul/09 9:49 AM",
+      "original_estimate_seconds": 28800,
+      "time_spent_seconds": 115200
+    },
+    {
+      "tracker": "JBoss",
+      "issue": "AS7-1018",
+      "reference": "https://issues.redhat.com/browse/AS7-1018",
+      "csv": "1_JBoss Issue Tracker 2019-05-09T21_01_59-0400.csv",
+      "data_row": 1657,
+      "resolved_source_timestamp": "03/Nov/11 5:45 PM",
+      "original_estimate_seconds": 14400,
+      "time_spent_seconds": 7200
+    },
+    {
+      "tracker": "Spring",
+      "issue": "AMQP-83",
+      "reference": "https://jira.spring.io/browse/AMQP-83",
+      "csv": "1_Spring JIRA 2019-05-10T02_36_03+0000.csv",
+      "data_row": 932,
+      "resolved_source_timestamp": "19/Jun/12 1:24 PM",
+      "original_estimate_seconds": 28800,
+      "time_spent_seconds": 3600
+    },
+    {
+      "tracker": "Spring",
+      "issue": "BATCH-1004",
+      "reference": "https://jira.spring.io/browse/BATCH-1004",
+      "csv": "2_Spring JIRA 2019-05-10T02_36_56+0000.csv",
+      "data_row": 631,
+      "resolved_source_timestamp": "26/Jan/09 12:38 PM",
+      "original_estimate_seconds": 14400,
+      "time_spent_seconds": 14400
+    }
+  ]
+}
