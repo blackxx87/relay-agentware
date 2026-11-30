@@ -37,7 +37,7 @@ python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, thirty-seven technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
+Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, a stalled-worker drill for each scenario, thirty-seven technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
 
 The additional scenarios cover a two-move repair, a chain of dependent steps, a re-opened approval review and a choice among three feasible moves. All twelve cases use [the same fixture schema](examples/scenarios.json) and decision path.
 
@@ -71,7 +71,7 @@ The inbox runs unattended after the event arrives. Give the console a moment to 
 
 ## Use real operational inputs
 
-Initialize a local board with the team capacities, tasks, commitments and allowed moves from your operation. Map incoming estimate, availability, dependency or approval changes to the [event contract](examples/migration-update.json). An adapter publishes each event through the documented CLI ingress with its configured source. Keep source identifiers and versions stable so retries and older messages can be recognized.
+Use the scenario catalog as the schema for a private board configuration. Initialize it with the team capacities, tasks, commitments and allowed moves from your operation using `relay init DATABASE CASE --catalog FILE --no-event`. Map incoming estimate, availability, dependency or approval changes to the [event contract](examples/migration-update.json). An adapter publishes each event through the documented CLI ingress with its configured source. Keep source identifiers and versions stable so retries and older messages can be recognized.
 
 Run the adapter against an authorized test system first. The repository provides local ingress and a SQLite board. Connecting a live ERP or project board requires a provider-specific adapter and verified source identity, access controls and data handling for that deployment.
 

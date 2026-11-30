@@ -817,7 +817,7 @@
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 60.95,
+      "stop_to_worker_exit_ms": 66.63,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -829,18 +829,18 @@
     },
     "stalled_adapter": {
       "cancelled": 2,
-      "elapsed_ms": 255.4,
+      "elapsed_ms": 263.83,
       "epoch": 1,
       "returncode": -15,
       "revision": 0,
-      "stop_to_worker_exit_ms": 326.02,
+      "stop_to_worker_exit_ms": 349.07,
       "worker_exit": "terminated"
     },
     "write_pending": {
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 61.07,
+      "stop_to_worker_exit_ms": 66.0,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -854,7 +854,7 @@
       "cancelled": 2,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 63.14,
+      "stop_to_worker_exit_ms": 66.65,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h",
@@ -1089,6 +1089,104 @@
       ],
       "outcome": "recover",
       "readback": "current"
+    }
+  ],
+  "stop_drills": [
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "shared-migration",
+      "elapsed_ms": 360.46,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "qa-absence",
+      "elapsed_ms": 366.69,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "supplier-delay",
+      "elapsed_ms": 360.59,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "urgent-maintenance",
+      "elapsed_ms": 352.87,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "scope-request",
+      "elapsed_ms": 338.87,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "machine-capacity",
+      "elapsed_ms": 369.26,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "approval-cleared",
+      "elapsed_ms": 362.82,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "routine-update",
+      "elapsed_ms": 363.91,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "two-small-moves",
+      "elapsed_ms": 365.83,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "dependency-chain",
+      "elapsed_ms": 351.05,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "approval-withdrawn",
+      "elapsed_ms": 347.4,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
+    },
+    {
+      "board_revision": 0,
+      "cancelled_jobs": 2,
+      "case": "least-disruption",
+      "elapsed_ms": 354.47,
+      "plan_unchanged": true,
+      "worker_exit": "terminated"
     }
   ],
   "trap_pack": {

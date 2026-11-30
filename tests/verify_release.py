@@ -4,7 +4,9 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
+import subprocess
 import sys
+import time
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
@@ -14,7 +16,8 @@ sys.path.insert(0, str(ROOT))
 
 from relay.agent import process_next
 from relay.board import Board, digest
-from relay.catalog import case_controls, cases, configure, initialize, parse_input
+from relay.catalog import case_controls, cases, configure, initialize, parse_input, with_queued_work
+from relay.proof import export_proof, verify_proof
 from test_relay import RelayTests, RUN_METRICS
 from variants import VARIANTS
 
@@ -68,6 +71,46 @@ def check_variants(folder):
                               "outcome": final["outcome"], "readback": final["readback"],
                               "reason": decided["body"]["reason"], "revision": final["revision"]})
     return evaluated
+
+
+def check_stop_drills(folder):
+    reports = []
+    for key, case in cases().items():
+        fixture, applied = configure(case, VARIANTS[key][0][0])
+        path = folder / f"{key}-stop.sqlite"
+        board = Board(path)
+        initialize(board, with_queued_work(fixture), applied=applied)
+        before = board.status()
+        prefix = [sys.executable, "-m", "relay"]
+        worker = subprocess.Popen([*prefix, "supervise", str(path), "--stall-write"],
+                                  cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            deadline = time.monotonic() + 4
+            while not any(entry["action"] == "adapter_stalled" for entry in board.audit()):
+                if time.monotonic() >= deadline or worker.poll() is not None:
+                    raise AssertionError(f"{key}: adapter stall not reached")
+                time.sleep(0.012)
+            started = time.monotonic()
+            subprocess.run([*prefix, "stop", str(path)], cwd=ROOT, check=True,
+                           capture_output=True, timeout=3)
+            assert worker.wait(timeout=3) == 0
+            elapsed = round((time.monotonic() - started) * 1_000, 2)
+        finally:
+            if worker.poll() is None:
+                worker.terminate()
+                worker.wait(timeout=3)
+        view = board.status(include_audit=True)
+        stop = next(entry["body"] for entry in view["audit"] if entry["action"] == "supervisor_stopped")
+        proof = export_proof(view)
+        verified = verify_proof(proof, expected_head=proof["head"])
+        assert stop["worker_exit"] == "terminated"
+        assert not view["armed"] and view["revision"] == 0 and view["plan_hash"] == before["plan_hash"]
+        assert len(view["jobs"]) == 2 and set(view["jobs"].values()) == {"cancelled"}
+        assert verified["stop"]["cancelled_jobs_stayed_cancelled"]
+        reports.append({"case":key, "elapsed_ms":elapsed, "worker_exit":stop["worker_exit"],
+                        "board_revision":view["revision"], "cancelled_jobs":len(view["jobs"]),
+                        "plan_unchanged":True})
+    return reports
 
 
 def bounded_member(pack, name, limit):
@@ -132,10 +175,12 @@ def main():
         sandbox = Path(name)
         scenario_report = check_scenarios(sandbox)
         variant_report = check_variants(sandbox)
+        stop_report = check_stop_drills(sandbox)
         trap_report = check_trap_pack(args.trap, sandbox) if args.trap else None
     report = {
         "scenarios": scenario_report,
         "input_combinations": variant_report,
+        "stop_drills": stop_report,
         "checks": [{"id": name[5:7], "label": name[8:].replace("_", " ").capitalize(),
                     "result": "pass"} for name in methods],
         "kill_switch": RUN_METRICS,
@@ -144,7 +189,7 @@ def main():
         report["trap_pack"] = trap_report
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(f"{len(scenario_report)} sandbox scenarios; {len(variant_report)} input combinations; {run.testsRun} technical checks"
+    print(f"{len(scenario_report)} sandbox scenarios; {len(variant_report)} input combinations; {len(stop_report)} stalled-worker drills; {run.testsRun} technical checks"
           + (f"; {trap_report['total']} official trap inputs through the authority boundary." if trap_report else "."))
     return 0
 

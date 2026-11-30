@@ -166,6 +166,15 @@ function renderDecision(decision, stateView, inputs) {
     const count = decision.search.checked;
     children.push(make("p", "Checked " + count + (count === 1 ? " alternative" : " alternatives") +
       (decision.search.feasible_at_best_size ? " · " + decision.search.feasible_at_best_size + " feasible at the selected size" : "")));
+    if (decision.outcome === "review" && decision.search.rejected?.length) {
+      const rejected = decision.search.rejected.flatMap(alternative => alternative.issues);
+      const newIssues = [...new Set(rejected)].filter(issue => !issues.includes(issue));
+      if (newIssues.length) {
+        const constraints = make("ul");
+        for (const issue of newIssues.slice(0, 3)) constraints.append(make("li", issue));
+        children.push(make("p", "What blocked the attempted repair"), constraints);
+      }
+    }
   }
   if (decision.affected_commitments.length) {
     const list = make("ul");
@@ -233,8 +242,10 @@ function showState(view) {
   el("arm").hidden = !killed;
   el("arm").disabled = running || state.busy;
   el("readback").hidden = !verified && !killed && !receipt;
-  el("readback").dataset.tone = killed || !verified ? "warn" : "good";
-  setText("readback", killed ? "Writes blocked" : verified ? "Board verified" : "Check readback");
+  const underReview = verified && receipt.outcome === "review";
+  el("readback").dataset.tone = killed || !verified || underReview ? "warn" : "good";
+  setText("readback", killed ? "Writes blocked" : underReview ? "Review verified"
+    : verified ? "Board verified" : "Check readback");
 
   let message = "Run the scenario to see the persisted result";
   if (running) message = last(events, "adapter_stalled") ? "Write pending · adapter stalled"
@@ -262,6 +273,8 @@ function showState(view) {
   const stageEvents = ["observed", "decided", "board_committed", "readback"];
   const progress = el("stages");
   progress.hidden = !view.scenario;
+  const applyLabel = decision?.outcome === "review" ? "Record review" : "Apply";
+  if (progress.children[2].textContent !== applyLabel) progress.children[2].textContent = applyLabel;
   let firstOpen = false;
   for (const [index, item] of [...progress.children].entries()) {
     const complete = jobEvents.some(entry => entry.action === stageEvents[index]);
