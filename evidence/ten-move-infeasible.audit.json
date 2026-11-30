@@ -1,0 +1,328 @@
+{
+  "format": "relay.audit.sha256.v1",
+  "head": "d27a50831bed16b71d0129be78c80d280fba052ce27cb3a1e886118b9beefa23",
+  "records": [
+    {
+      "event": {
+        "action": "board_initialized",
+        "at_ns": 1796024785920113000,
+        "body": {
+          "plan_hash": "2f5a17e846b99d1464d4dcbd543c0f8afbcff1b98b3b7c017449fd427a59e5ce",
+          "revision": 0
+        },
+        "job": null,
+        "seq": 1
+      },
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "3018a8e083cb16a439757079cbeef8c727f5abeb1bdbcbd792459607f445e8bb"
+    },
+    {
+      "event": {
+        "action": "queued",
+        "at_ns": 1796024785951808000,
+        "body": {
+          "digest": "f80ea8d6511d3b1f5ea446bba08f95785d8bfa0b07e9a0850cd0984e1b0fde2a",
+          "kind": "estimate",
+          "reference": "record/ten-move-update",
+          "source": "estimator",
+          "target": "migration",
+          "version": 1
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 2
+      },
+      "previous": "3018a8e083cb16a439757079cbeef8c727f5abeb1bdbcbd792459607f445e8bb",
+      "sha256": "29050c7b6ea3f6f9e4df474440586129818b0b84c87fd454a6d0001995fdfd9e"
+    },
+    {
+      "event": {
+        "action": "claimed",
+        "at_ns": 1796024785984897000,
+        "body": {
+          "epoch": 1,
+          "expires_ns": 1796024790983919000,
+          "generation": 1
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 3
+      },
+      "previous": "29050c7b6ea3f6f9e4df474440586129818b0b84c87fd454a6d0001995fdfd9e",
+      "sha256": "36a92afbe7460ebff1b7052bab66133bee9d3bc6a11148ec83829d949deaf2dc"
+    },
+    {
+      "event": {
+        "action": "reading",
+        "at_ns": 1796024785987399000,
+        "body": {
+          "attempt": 1,
+          "topic": "estimate/migration"
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 4
+      },
+      "previous": "36a92afbe7460ebff1b7052bab66133bee9d3bc6a11148ec83829d949deaf2dc",
+      "sha256": "da65adda772c813fa2840f8eee512dbb59529f7eaa87218d6903f1991cbd75ab"
+    },
+    {
+      "event": {
+        "action": "observed",
+        "at_ns": 1796024785991217000,
+        "body": {
+          "plan_hash": "2f5a17e846b99d1464d4dcbd543c0f8afbcff1b98b3b7c017449fd427a59e5ce",
+          "reference": "record/ten-move-update",
+          "revision": 0,
+          "source": "estimator",
+          "source_version": 1,
+          "value": 16
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 5
+      },
+      "previous": "da65adda772c813fa2840f8eee512dbb59529f7eaa87218d6903f1991cbd75ab",
+      "sha256": "0fa60099013e8be1db3c2365a078e5bb4173f18b0899e3c6e9b9f846add7be87"
+    },
+    {
+      "event": {
+        "action": "decided",
+        "at_ns": 1796024785996838000,
+        "body": {
+          "affected_commitments": [
+            "Customer A",
+            "Customer B"
+          ],
+          "after": {
+            "approvals": {},
+            "commitments": {
+              "Customer A": {
+                "finish": 1,
+                "promised": 1
+              },
+              "Customer B": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [
+              "Studio/1: 28/18h team capacity"
+            ],
+            "load": {
+              "Studio/1": {
+                "limit": 18,
+                "used": 28
+              },
+              "Studio/2": {
+                "limit": 17,
+                "used": 8
+              }
+            },
+            "milestones": {}
+          },
+          "before": {
+            "approvals": {},
+            "commitments": {
+              "Customer A": {
+                "finish": 1,
+                "promised": 1
+              },
+              "Customer B": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 18,
+                "used": 18
+              },
+              "Studio/2": {
+                "limit": 17,
+                "used": 8
+              }
+            },
+            "milestones": {}
+          },
+          "impact": {
+            "approvals": {},
+            "commitments": {
+              "Customer A": {
+                "finish": 1,
+                "promised": 1
+              },
+              "Customer B": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [
+              "Studio/1: 28/18h team capacity"
+            ],
+            "load": {
+              "Studio/1": {
+                "limit": 18,
+                "used": 28
+              },
+              "Studio/2": {
+                "limit": 17,
+                "used": 8
+              }
+            },
+            "milestones": {}
+          },
+          "moves": [],
+          "outcome": "review",
+          "reason": "no safe recovery exists in the allowed assignments",
+          "review_lifecycle": "opened",
+          "review_route": {
+            "label": "general",
+            "margin": null
+          },
+          "search": {
+            "checked": 1,
+            "lower_bound": 10,
+            "move_limit": 10,
+            "rejected": [
+              {
+                "issues": [
+                  "Studio/2: 18/17h team capacity"
+                ],
+                "moves": [
+                  [
+                    "internal-01",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-02",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-03",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-04",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-05",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-06",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-07",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-08",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-09",
+                    "Studio",
+                    2
+                  ],
+                  [
+                    "internal-10",
+                    "Studio",
+                    2
+                  ]
+                ]
+              }
+            ],
+            "status": "infeasible"
+          },
+          "source_reference": "record/ten-move-update",
+          "source_version": 1
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 6
+      },
+      "previous": "0fa60099013e8be1db3c2365a078e5bb4173f18b0899e3c6e9b9f846add7be87",
+      "sha256": "f7c253ad2167d06920601a875ad5bd8938e9f1f3bf6041b8b4ab68bd1ca3cb67"
+    },
+    {
+      "event": {
+        "action": "write_pending",
+        "at_ns": 1796024786000617000,
+        "body": {
+          "attempt": 1,
+          "revision": 0
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 7
+      },
+      "previous": "f7c253ad2167d06920601a875ad5bd8938e9f1f3bf6041b8b4ab68bd1ca3cb67",
+      "sha256": "dff2ae18cf4ad03da1b47d4052b39c3dd66e233b38a55b865ab96e94978ec393"
+    },
+    {
+      "event": {
+        "action": "board_committed",
+        "at_ns": 1796024786006180000,
+        "body": {
+          "job": "estimator/ten-move-update",
+          "moves": [],
+          "outcome": "review",
+          "plan_hash": "7be86739a5d39aa4a23e94cb93702f7364a1c38f3b11688d446e8030eb501e64",
+          "review_hash": "c8f1953e43d1c525280e05caefcc400c4d2bca52426c3a0bc7b3000c65fbf1a1",
+          "revision": 1,
+          "status": "committed"
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 8
+      },
+      "previous": "dff2ae18cf4ad03da1b47d4052b39c3dd66e233b38a55b865ab96e94978ec393",
+      "sha256": "d8eae09e79a2e621788365f7bb30a0a55679db4795c1ffd104ccc27d7cca28f3"
+    },
+    {
+      "event": {
+        "action": "readback",
+        "at_ns": 1796024786009127000,
+        "body": {
+          "job": "estimator/ten-move-update",
+          "moves": [],
+          "observed_revision": 1,
+          "outcome": "review",
+          "plan_hash": "7be86739a5d39aa4a23e94cb93702f7364a1c38f3b11688d446e8030eb501e64",
+          "readback": "current",
+          "revision": 1,
+          "status": "committed"
+        },
+        "job": "estimator/ten-move-update",
+        "seq": 9
+      },
+      "previous": "d8eae09e79a2e621788365f7bb30a0a55679db4795c1ffd104ccc27d7cca28f3",
+      "sha256": "972f89a4c1ccd9e675fef33c4c13d664f6ce46fe550cdcf2c78a128ecb6c2d3e"
+    },
+    {
+      "event": {
+        "action": "board_checkpoint",
+        "body": {
+          "armed": true,
+          "epoch": 1,
+          "jobs": {
+            "estimator/ten-move-update": "done"
+          },
+          "plan_hash": "7be86739a5d39aa4a23e94cb93702f7364a1c38f3b11688d446e8030eb501e64",
+          "revision": 1
+        },
+        "seq": 10
+      },
+      "previous": "972f89a4c1ccd9e675fef33c4c13d664f6ce46fe550cdcf2c78a128ecb6c2d3e",
+      "sha256": "d27a50831bed16b71d0129be78c80d280fba052ce27cb3a1e886118b9beefa23"
+    }
+  ]
+}

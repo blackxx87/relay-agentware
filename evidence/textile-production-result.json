@@ -1,0 +1,179 @@
+{
+  "provenance": {
+    "record": "https://doi.org/10.5281/zenodo.4106746",
+    "source_files_sha256": {
+      "input": "5cecb2eb95437d6b789726f302860cefb446731af9eadba2a8379af5644ed169",
+      "output": "b2a9d8d12f705d55c75d60ead3f8dfb963114ae0282e57ba41cbd499922ef041"
+    },
+    "machine": "MAQ118",
+    "day": 2,
+    "shift": [
+      "07:00",
+      "23:00"
+    ],
+    "period_minutes": 5,
+    "shift_first_period": 193,
+    "shift_end_period_exclusive": 385,
+    "published_runs": [
+      {
+        "start": 193,
+        "periods": 12,
+        "mode": "Ironing TM4",
+        "published_mode": "Ironing TM3",
+        "task": "Ironing",
+        "product_finished": null
+      },
+      {
+        "start": 206,
+        "periods": 15,
+        "mode": "Harden[1.5] TM3",
+        "published_mode": "Harden[1.5] TM2",
+        "task": "Harden[1.5]",
+        "product_finished": null
+      },
+      {
+        "start": 224,
+        "periods": 9,
+        "mode": "Harden[1] TM5",
+        "published_mode": "Harden[1] TM3",
+        "task": "Harden[1]",
+        "product_finished": null
+      },
+      {
+        "start": 234,
+        "periods": 15,
+        "mode": "Harden[1.5] TM3",
+        "published_mode": "Harden[1.5] TM2",
+        "task": "Harden[1.5]",
+        "product_finished": null
+      },
+      {
+        "start": 249,
+        "periods": 9,
+        "mode": "Harden[1] TM5",
+        "published_mode": "Harden[1] TM3",
+        "task": "Harden[1]",
+        "product_finished": null
+      },
+      {
+        "start": 261,
+        "periods": 5,
+        "mode": "Harden[0.5] TM4",
+        "published_mode": "Harden[0.5] TM2",
+        "task": "Harden[0.5]",
+        "product_finished": null
+      },
+      {
+        "start": 266,
+        "periods": 15,
+        "mode": "Harden[1.5] TM3",
+        "published_mode": "Harden[1.5] TM2",
+        "task": "Harden[1.5]",
+        "product_finished": null
+      },
+      {
+        "start": 281,
+        "periods": 5,
+        "mode": "Harden[0.5] TM4",
+        "published_mode": "Harden[0.5] TM2",
+        "task": "Harden[0.5]",
+        "product_finished": null
+      },
+      {
+        "start": 289,
+        "periods": 12,
+        "mode": "Ironing TM4",
+        "published_mode": "Ironing TM3",
+        "task": "Ironing",
+        "product_finished": null
+      },
+      {
+        "start": 301,
+        "periods": 5,
+        "mode": "Harden[0.5] TM4",
+        "published_mode": "Harden[0.5] TM2",
+        "task": "Harden[0.5]",
+        "product_finished": "SMOOTH ELASTIC(A)"
+      },
+      {
+        "start": 306,
+        "periods": 12,
+        "mode": "Ironing TM4",
+        "published_mode": "Ironing TM3",
+        "task": "Ironing",
+        "product_finished": "ESTORE RIBBON"
+      },
+      {
+        "start": 322,
+        "periods": 12,
+        "mode": "Ironing TM4",
+        "published_mode": "Ironing TM3",
+        "task": "Ironing",
+        "product_finished": "SMOOTH STRAP(A)"
+      },
+      {
+        "start": 373,
+        "periods": 12,
+        "mode": "Ironing TM4",
+        "published_mode": "Ironing TM3",
+        "task": "Ironing",
+        "product_finished": null
+      }
+    ],
+    "board_runs": [
+      "run-193",
+      "run-289",
+      "run-306",
+      "run-322",
+      "run-373"
+    ],
+    "selected_product": "SMOOTH STRAP(A)",
+    "selected_run": "run-322",
+    "authorized_start_periods": [
+      334,
+      346
+    ],
+    "simulation": "A one-hour machine outage blocks the original window. Alternate windows and the end-of-shift bound are replay policy."
+  },
+  "verification": {
+    "move": "run-322",
+    "duration_minutes": 60,
+    "from_period": 322,
+    "to_period": 334,
+    "from_local_shift_time": "17:45",
+    "to_local_shift_time": "18:45",
+    "checked_machine_assignments": 13,
+    "unchanged_machine_assignments": 12,
+    "overlaps": 0
+  },
+  "receipt": {
+    "job": "scheduler/textile-window-outage",
+    "moves": [
+      {
+        "from": [
+          "MAQ118",
+          130
+        ],
+        "hours": 1,
+        "task": "run-322",
+        "to": [
+          "MAQ118",
+          142
+        ]
+      }
+    ],
+    "outcome": "recover",
+    "revision": 1,
+    "status": "committed",
+    "readback": "current",
+    "observed_revision": 1,
+    "plan_hash": "cb74de2251a89b4daf019d4b9a7c187f9b3335961709e2ed8c601b97153be7ce"
+  },
+  "verified_audit": {
+    "valid": true,
+    "head": "6b870a519e1bb794d6158b973180c1100ecd95ded432c9a816cb554df42ce5ca",
+    "events": 11,
+    "revision": 1,
+    "armed": true
+  }
+}

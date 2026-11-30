@@ -4,7 +4,7 @@ An updated estimate can put two customer deliveries at risk. Relay watches appro
 
 In the ten-move proof, one change pushes the first week's load from 18 to 28 hours against an 18-hour limit. Relay defers ten one-hour internal tasks together, restores both weeks to 18/18 hours and keeps both delivery dates. The [verified receipt](evidence/ten-moves.audit.json) records a single commit.
 
-Built by Vertrix Ecosystem for Agentware 2026 · Open Track. The companion demo was recorded from runtime `1870f30`.
+Built by Vertrix Ecosystem for Agentware 2026 · Open Track. The receipts below identify the plans and results that can be reproduced locally.
 
 ## Open the console
 
@@ -81,13 +81,33 @@ python3 -m relay stop .local/github-proof/board.sqlite
 
 For other operational data, initialize a local board with `python3 -m relay init-plan .local/work.sqlite /path/to/private-plan.json`. An authorized adapter can publish the [same event shape](examples/migration-update.json) to its assigned directory. Keep both paths private. The supervised worker applies verified updates to the local SQLite board. Writing back to a production planning system requires its own authorized and tested connector.
 
+## Production schedule replay
+
+The [Zenodo textile case](https://doi.org/10.5281/zenodo.4106746) by Bruno Mota, Luis Gomes, Pedro Faria, Carlos Ramos and Zita Vale publishes a machine schedule derived from real manufacturing data. The replay uses the Tuesday 07:00–23:00 shift of machine MAQ118. A source period is five minutes. The selected ironing run spans twelve periods, exactly one hour. Its recorded start is period 322 at 17:45 in the source shift calendar.
+
+The importer checks the source files against pinned SHA-256 digests. It resolves published mode labels by matching the recorded machine power profiles against eligible input modes. Five exact one-hour runs enter the Relay board. The complete 13-assignment shift remains the reference for occupied time. The input lists the selected product, SMOOTH STRAP(A), with one ironing operation. The source ordering and collision rules do not involve that operation.
+
+The simulation blocks its original one-hour window. The two later free windows are explicit replay permissions, and completing by the end of the shift is a replay constraint. Relay moves the operation to period 334 at 18:45 on the same machine. A separate read of the committed board checks all 13 intervals, with 12 assignments unchanged and zero overlaps. The write takes place in an isolated SQLite copy. The replay covers this shift and its authorized operation, with production energy optimization outside its scope.
+
+Download the input and output JSON files from the [dataset record](https://zenodo.org/records/4106746). Run the replay from the repository root with the downloaded files and a fresh output directory.
+
+```sh
+python3 -m examples.textile_replay \
+  --input Input_JSON_Schedule_Optimization.json \
+  --schedule Output_JSON_Schedule_Optimization.json \
+  --output .local/textile-replay
+python3 -m relay verify-proof evidence/textile-production.audit.json --head "$(cat evidence/textile-production.audit.head)"
+```
+
+The [result](evidence/textile-production-result.json) contains the source digests, projected operation and independent interval check. Zenodo lists the source dataset under the MIT license.
+
 ## Planning limits and recovery
 
 The planner enumerates permitted placements by minimum number of tasks moved, followed by hours, team changes and slot distance. Both the planner and the commit gate enforce a plan's explicit `recovery.max_moves` policy. It can be set up to ten. Existing plans without that field keep their two-move limit. A specific owner authorization stays bound to its review, board revision and proposed change.
 
-Relay can keep a valid plan, commit a verified repair or record a review. A review distinguishes an exhausted search budget, an exhausted move policy and a fully searched infeasible plan. The planner checks up to 5,000 alternatives per event. It applies a repair only after completing the search at the first feasible move count.
+Relay can keep a valid plan, commit a verified repair or record a review. A review distinguishes an exhausted search budget, an exhausted move policy and a fully searched infeasible plan. Before enumerating placements, Relay computes how many tasks must leave each overloaded team or machine slot even if every chosen move gives its maximum relief. It skips smaller move counts while preserving the order of all viable placements. The planner checks up to 5,000 alternatives and applies a repair only after completing the first feasible move count. In the [expanded ten-move case](evidence/ten-move-alternatives.audit.json), four tasks also have a third-week option. Relay checks sixteen allocations and still selects ten moves to week two. With seventeen hours in week two and no third-week options, the [capacity counterexample](evidence/ten-move-infeasible.audit.json) opens a review with zero moves.
 
-A worker claims a job for five seconds. After expiry, a replacement can take over once with a new generation and the old attempt cannot commit. A second expiry leaves the work for review. After a crash following commit, startup checks the existing receipt and independently reads back the saved revision. Stop cancels work at the board transaction boundary. A commit already completed before Stop is retained and audit-visible. See [Safety](SAFETY.md) for the local guarantees.
+A worker claims a job for five seconds. After expiry, a replacement can take over once with a new generation and the old attempt cannot commit. A second expiry leaves the work for review. If a watched worker crashes after commit, the continuous supervisor starts a replacement in the same epoch. Startup verifies the existing receipt, then resumes the queue. A [single injected crash](evidence/supervised-recovery.audit.json) leaves the service listening for a third event after verifying the first two. The proof also records Stop and re-arm. The supervisor permits two quick restarts and resets that allowance after 30 seconds of stable operation. Persistent failure returns a nonzero exit and records the reason. Stop cancels work at the board transaction boundary. A commit already completed before Stop is retained and audit-visible. See [Safety](SAFETY.md) for the local guarantees.
 
 ## Reproduce the checks
 
@@ -96,6 +116,6 @@ python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-The [verification report](tests/results.json) records 56 technical checks, 12 default scenarios, 24 input variants, 36 live-trigger runs, 36 stalled-worker stop drills and 19,696 planner input combinations. The 20 official Trap Pack inputs were rejected at the source authority boundary, with zero board mutations. The [comparison](evidence/ten-move-comparison.json) measures the same capacity fixtures on the base and expanded solver. These local timings describe that sample.
+The [verification report](tests/results.json) records 61 technical checks, 12 default scenarios, 24 input variants, 36 live-trigger runs, 36 stalled-worker stop drills and 19,696 planner input combinations. The 20 official Trap Pack inputs were rejected at the source authority boundary, with zero board mutations. The [search summary](evidence/ten-move-search-summary.json) records the verified default, expanded and infeasible ten-move cases. The [earlier comparison](evidence/ten-move-comparison.json) retains timings from the initial expansion of the solver.
 
 [Agent architecture](AGENT.md) · [Safety](SAFETY.md) · [MIT license](LICENSE)

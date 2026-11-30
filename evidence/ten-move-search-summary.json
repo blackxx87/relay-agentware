@@ -1,0 +1,26 @@
+{
+  "default": {
+    "outcome": "recover",
+    "moves": 10,
+    "readback": "current",
+    "search": "optimal",
+    "lower_bound": 10,
+    "checked": 1
+  },
+  "four-extra-choices": {
+    "outcome": "recover",
+    "moves": 10,
+    "readback": "current",
+    "search": "optimal",
+    "lower_bound": 10,
+    "checked": 16
+  },
+  "impossible": {
+    "outcome": "review",
+    "moves": 0,
+    "readback": "current",
+    "search": "infeasible",
+    "lower_bound": 10,
+    "checked": 1
+  }
+}

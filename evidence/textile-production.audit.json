@@ -1,0 +1,473 @@
+{
+  "format": "relay.audit.sha256.v1",
+  "head": "6b870a519e1bb794d6158b973180c1100ecd95ded432c9a816cb554df42ce5ca",
+  "records": [
+    {
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event": {
+        "seq": 1,
+        "at_ns": 1796024785452480000,
+        "action": "board_initialized",
+        "job": null,
+        "body": {
+          "plan_hash": "1e0f1ea1cb85d01f3ca5f7803eea50952dda72227a4ed2592f552699b00c54f1",
+          "revision": 0
+        }
+      },
+      "sha256": "d16d152f9252af9de78543154c0fd8bf48933ecca6e2415c7394f0b2bc434fc2"
+    },
+    {
+      "previous": "d16d152f9252af9de78543154c0fd8bf48933ecca6e2415c7394f0b2bc434fc2",
+      "event": {
+        "seq": 2,
+        "at_ns": 1796024785455162000,
+        "action": "source_provenance",
+        "job": null,
+        "body": {
+          "base_plan_sha256": "1e0f1ea1cb85d01f3ca5f7803eea50952dda72227a4ed2592f552699b00c54f1",
+          "mode": "published schedule; simulated outage",
+          "projection_sha256": "0631d5a646ff7c7b8bef19977e8dad267edb6d4d9a2165d38178136bef882e96",
+          "record": "https://doi.org/10.5281/zenodo.4106746"
+        }
+      },
+      "sha256": "1db246ab56043e5e3c966d6bf05e708bc2e4332ee01502b43d075945c4f83cd9"
+    },
+    {
+      "previous": "1db246ab56043e5e3c966d6bf05e708bc2e4332ee01502b43d075945c4f83cd9",
+      "event": {
+        "seq": 3,
+        "at_ns": 1796024785501191000,
+        "action": "inbox_watching",
+        "job": null,
+        "body": {
+          "epoch": 1,
+          "transport": "connector JSON"
+        }
+      },
+      "sha256": "b8d9a5443fd36f7bcdd424af2f41777f002bc204338d679c9a8c21d26c49696a"
+    },
+    {
+      "previous": "b8d9a5443fd36f7bcdd424af2f41777f002bc204338d679c9a8c21d26c49696a",
+      "event": {
+        "seq": 4,
+        "at_ns": 1796024785509689000,
+        "action": "queued",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "digest": "a365df88bcfbef2b92e57776449dd2b8f3bdd2181df227c2a77c2a89c128a9d3",
+          "kind": "availability",
+          "reference": "zenodo/4106746/sandbox-outage",
+          "source": "scheduler",
+          "target": "MAQ118/130",
+          "version": 1
+        }
+      },
+      "sha256": "4f9eba23cdd0c44d706a02bd7429c6687d58e1505d64687605df0800cc9602b1"
+    },
+    {
+      "previous": "4f9eba23cdd0c44d706a02bd7429c6687d58e1505d64687605df0800cc9602b1",
+      "event": {
+        "seq": 5,
+        "at_ns": 1796024785513563000,
+        "action": "claimed",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "epoch": 1,
+          "expires_ns": 1796024790512811000,
+          "generation": 1
+        }
+      },
+      "sha256": "6d2ae269962385712d6384afa2231413b8fee70580f493e368ac71bdf84c0879"
+    },
+    {
+      "previous": "6d2ae269962385712d6384afa2231413b8fee70580f493e368ac71bdf84c0879",
+      "event": {
+        "seq": 6,
+        "at_ns": 1796024785516673000,
+        "action": "reading",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "attempt": 1,
+          "topic": "availability/MAQ118/130"
+        }
+      },
+      "sha256": "331fee72948afb408c2fac95ec80c121fa0db955e27367e229ee2598d61b42d5"
+    },
+    {
+      "previous": "331fee72948afb408c2fac95ec80c121fa0db955e27367e229ee2598d61b42d5",
+      "event": {
+        "seq": 7,
+        "at_ns": 1796024785521848000,
+        "action": "observed",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "plan_hash": "1e0f1ea1cb85d01f3ca5f7803eea50952dda72227a4ed2592f552699b00c54f1",
+          "reference": "zenodo/4106746/sandbox-outage",
+          "revision": 0,
+          "source": "scheduler",
+          "source_version": 1,
+          "value": 0
+        }
+      },
+      "sha256": "dca728b0a707d67d2309cd18ec02c5dd4b65f14e91d6e595916cddf5abc1d160"
+    },
+    {
+      "previous": "dca728b0a707d67d2309cd18ec02c5dd4b65f14e91d6e595916cddf5abc1d160",
+      "event": {
+        "seq": 8,
+        "at_ns": 1796024785528086000,
+        "action": "decided",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "affected_commitments": [
+            "finish-within-source-shift"
+          ],
+          "after": {
+            "approvals": {},
+            "commitments": {
+              "finish-within-source-shift": {
+                "finish": 142,
+                "promised": 181
+              }
+            },
+            "equipment": {
+              "MAQ118/1": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/114": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/130": {
+                "limit": 0,
+                "used": 0
+              },
+              "MAQ118/142": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/154": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/181": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/97": {
+                "limit": 1,
+                "used": 1
+              }
+            },
+            "issues": [],
+            "load": {
+              "MAQ118/1": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/114": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/130": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/142": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/154": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/181": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/97": {
+                "limit": 1,
+                "used": 1
+              }
+            },
+            "milestones": {}
+          },
+          "before": {
+            "approvals": {},
+            "commitments": {
+              "finish-within-source-shift": {
+                "finish": 130,
+                "promised": 181
+              }
+            },
+            "equipment": {
+              "MAQ118/1": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/114": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/130": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/142": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/154": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/181": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/97": {
+                "limit": 1,
+                "used": 1
+              }
+            },
+            "issues": [],
+            "load": {
+              "MAQ118/1": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/114": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/130": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/142": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/154": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/181": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/97": {
+                "limit": 1,
+                "used": 1
+              }
+            },
+            "milestones": {}
+          },
+          "impact": {
+            "approvals": {},
+            "commitments": {
+              "finish-within-source-shift": {
+                "finish": 130,
+                "promised": 181
+              }
+            },
+            "equipment": {
+              "MAQ118/1": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/114": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/130": {
+                "limit": 0,
+                "used": 1
+              },
+              "MAQ118/142": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/154": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/181": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/97": {
+                "limit": 1,
+                "used": 1
+              }
+            },
+            "issues": [
+              "MAQ118/130: 1/0h equipment capacity"
+            ],
+            "load": {
+              "MAQ118/1": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/114": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/130": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/142": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/154": {
+                "limit": 1,
+                "used": 0
+              },
+              "MAQ118/181": {
+                "limit": 1,
+                "used": 1
+              },
+              "MAQ118/97": {
+                "limit": 1,
+                "used": 1
+              }
+            },
+            "milestones": {}
+          },
+          "moves": [
+            {
+              "from": [
+                "MAQ118",
+                130
+              ],
+              "hours": 1,
+              "task": "run-322",
+              "to": [
+                "MAQ118",
+                142
+              ]
+            }
+          ],
+          "outcome": "recover",
+          "reason": "smallest feasible authorized change selected",
+          "search": {
+            "checked": 2,
+            "feasible_at_best_size": 2,
+            "lower_bound": 1,
+            "move_limit": 1,
+            "rejected": [],
+            "status": "optimal",
+            "winning_rank": [
+              1,
+              1,
+              0,
+              12
+            ]
+          },
+          "source_reference": "zenodo/4106746/sandbox-outage",
+          "source_version": 1
+        }
+      },
+      "sha256": "4b14020890523c9d7a9114572d33c368289e6cca8d580f38ba06f58bb7e2340a"
+    },
+    {
+      "previous": "4b14020890523c9d7a9114572d33c368289e6cca8d580f38ba06f58bb7e2340a",
+      "event": {
+        "seq": 9,
+        "at_ns": 1796024785532159000,
+        "action": "write_pending",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "attempt": 1,
+          "revision": 0
+        }
+      },
+      "sha256": "3b9bb85f3f8d7b6ad4f9715398c2e4593011a89eb55ed8bb9258f711794fa47e"
+    },
+    {
+      "previous": "3b9bb85f3f8d7b6ad4f9715398c2e4593011a89eb55ed8bb9258f711794fa47e",
+      "event": {
+        "seq": 10,
+        "at_ns": 1796024785538212000,
+        "action": "board_committed",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "job": "scheduler/textile-window-outage",
+          "moves": [
+            {
+              "from": [
+                "MAQ118",
+                130
+              ],
+              "hours": 1,
+              "task": "run-322",
+              "to": [
+                "MAQ118",
+                142
+              ]
+            }
+          ],
+          "outcome": "recover",
+          "plan_hash": "cb74de2251a89b4daf019d4b9a7c187f9b3335961709e2ed8c601b97153be7ce",
+          "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "revision": 1,
+          "status": "committed"
+        }
+      },
+      "sha256": "67c9517cf3d39964223ac661af689d190f05e8d426178941a122ed9f24287e17"
+    },
+    {
+      "previous": "67c9517cf3d39964223ac661af689d190f05e8d426178941a122ed9f24287e17",
+      "event": {
+        "seq": 11,
+        "at_ns": 1796024785540892000,
+        "action": "readback",
+        "job": "scheduler/textile-window-outage",
+        "body": {
+          "job": "scheduler/textile-window-outage",
+          "moves": [
+            {
+              "from": [
+                "MAQ118",
+                130
+              ],
+              "hours": 1,
+              "task": "run-322",
+              "to": [
+                "MAQ118",
+                142
+              ]
+            }
+          ],
+          "observed_revision": 1,
+          "outcome": "recover",
+          "plan_hash": "cb74de2251a89b4daf019d4b9a7c187f9b3335961709e2ed8c601b97153be7ce",
+          "readback": "current",
+          "revision": 1,
+          "status": "committed"
+        }
+      },
+      "sha256": "200182fc1698244d5c812bc7b091130526f48776f2b62455a243bd1b21733272"
+    },
+    {
+      "previous": "200182fc1698244d5c812bc7b091130526f48776f2b62455a243bd1b21733272",
+      "event": {
+        "seq": 12,
+        "action": "board_checkpoint",
+        "body": {
+          "armed": true,
+          "epoch": 1,
+          "revision": 1,
+          "plan_hash": "cb74de2251a89b4daf019d4b9a7c187f9b3335961709e2ed8c601b97153be7ce",
+          "jobs": {
+            "scheduler/textile-window-outage": "done"
+          }
+        }
+      },
+      "sha256": "6b870a519e1bb794d6158b973180c1100ecd95ded432c9a816cb554df42ce5ca"
+    }
+  ]
+}

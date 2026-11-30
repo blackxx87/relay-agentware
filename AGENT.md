@@ -13,11 +13,11 @@ Relay accepts a structured event from an allow-listed connector and observes the
 
 Relay uses a local multinomial Naive Bayes classifier trained on short project-authored examples. It suggests a human review queue for free text or abstains with the general queue. No LLM endpoint is involved. Text labels have no authority to change the board or select tools.
 
-A bounded combinatorial search handles scheduling. It enumerates permitted placements by move count and ranks complete feasible assignments by hours moved, team changes, slot distance and a stable tie break. The transaction rechecks each move and all hard constraints. The move policy defaults to two and accepts an explicit limit from one through ten. Relay reports budget exhaustion rather than writing a repair whose minimum could not be verified.
+A bounded combinatorial search handles scheduling. An optimistic capacity lower bound skips move counts that cannot relieve the existing overload. Relay enumerates permitted placements by move count and ranks complete feasible assignments by hours moved, team changes, slot distance and a stable tie break. The transaction rechecks each move and all hard constraints. The move policy defaults to two and accepts an explicit limit from one through ten. Relay reports budget exhaustion rather than writing a repair whose minimum could not be verified.
 
 ## Demo and operational data
 
-The twelve adjustable scenarios and the ten-move exercise use synthetic plans and inputs. The public Flask release replay uses genuine publication metadata with a synthetic integration plan. The adapter maps the recorded UTC date to a plan slot, retains the provider identity and uses a separate local source version. The packaged board and intake are local. Any production adapter needs authentication and provider-specific permission enforcement.
+The twelve adjustable scenarios and the ten-move exercise use synthetic plans and inputs. The public Flask release replay uses genuine publication metadata with a synthetic integration plan. The adapter maps the recorded UTC date to a plan slot, retains the provider identity and uses a separate local source version. The textile replay imports a scoped slice of a published manufacturing plan and applies a simulated machine outage. The packaged board and intake are local. Any production adapter needs authentication and provider-specific permission enforcement.
 
 ## Permissions and human role
 
