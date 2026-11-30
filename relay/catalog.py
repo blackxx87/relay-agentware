@@ -34,3 +34,9 @@ def unique_object(pairs):
             raise ValueError(f"duplicate field {key!r}")
         result[key] = value
     return result
+
+
+def initialize(board, case):
+    board.init(case["plan"], case["reviews"])
+    for observation in case["observations"]:
+        board.submit(observation["source"], observation["event"])

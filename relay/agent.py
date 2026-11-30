@@ -1,6 +1,5 @@
 """Unattended observe, decide, act and verify loop."""
 
-from copy import deepcopy
 import json
 import sqlite3
 import time
