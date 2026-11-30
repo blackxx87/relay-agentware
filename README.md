@@ -4,6 +4,8 @@
 
 Built by Vertrix Ecosystem for Agentware 2026 · Open Track
 
+**Demo data is synthetic.** Relay also accepts real operational data through the same versioned event format. A connector can map updates from a project management system, ERP or other authorized source into that contract. This repository includes the local board and the event ingress for testing and integration.
+
 ## Run the judge console
 
 From the repository root, with Python 3.11 or newer
@@ -57,6 +59,12 @@ python3 -m relay stop .local/live.sqlite
 ```
 
 The inbox runs unattended after the event arrives. Give the console a moment to acknowledge a just-enqueued event before querying its receipt. The `trace DATABASE --follow` command watches the audit from another terminal. The `stop DATABASE` command works with the browser closed. For an isolated stop test, use `python3 -m unittest discover -s tests -k stop_before_commit`.
+
+## Use real operational inputs
+
+Initialize a local board with the team capacities, tasks, commitments and allowed moves from your operation. Map incoming estimate, availability, dependency or approval changes to the [event contract](examples/migration-update.json). An adapter publishes each event through the documented CLI ingress with its configured source. Keep source identifiers and versions stable so retries and older messages can be recognized.
+
+Run the adapter against an authorized test system first. The repository provides local ingress and a SQLite board. Connecting a live ERP or project board requires a provider-specific adapter and verified source identity, access controls and data handling for that deployment.
 
 ## Design notes
 

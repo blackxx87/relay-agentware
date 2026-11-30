@@ -15,6 +15,10 @@ Relay uses a local multinomial Naive Bayes classifier trained on short project-a
 
 A bounded combinatorial search handles scheduling. It evaluates authorized placement alternatives against hard constraints and chooses the lowest-disruption valid candidate within its declared search space. Scores rank feasible placements. Hard constraints still enforce capacity, authorization and commitments.
 
+## Demo and operational data
+
+The demo and checked-in traces use synthetic data. The same input contract accepts versioned operational events from a real system after an authorized adapter maps its data and binds the source. The packaged board and intake are local. A production adapter supplies authentication, provider-specific identifiers and permission enforcement.
+
 ## Permissions and human role
 
 The local operator creates synthetic board state and binds the source on enqueue. The agent can attest only the event kinds configured for that source. The agent can modify internal assignments listed in the board policy and record a review. The owner handles any new permissions or changes to contractual commitments. The operator can end the active epoch and cancel old work from a separate process.
