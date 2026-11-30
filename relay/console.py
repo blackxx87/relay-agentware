@@ -11,6 +11,7 @@ from threading import Lock
 
 from relay.board import Board
 from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
+from relay.proof import export_proof
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -75,7 +76,14 @@ class Console:
                 "jobs": status["jobs"], "reviews": status["reviews"], "observed": status["observed"],
                 "plan_hash": status["plan_hash"],
                 "audit": status["audit"],
+                "proof_head": export_proof(status)["head"] if exit_code == 0 else None,
             }
+
+    def proof(self):
+        with self.state_lock:
+            if not self.board or self.worker.poll() != 0:
+                return None
+            return export_proof(self.board.status(include_audit=True))
 
     def control(self, action):
         with self.state_lock:
@@ -132,6 +140,10 @@ def handler(console, port):
                     self.reply((ROOT / "relay" / "web" / name).read_bytes(), content_type)
                 elif self.path == "/api/state":
                     self.reply(console.state())
+                elif self.path == "/api/proof":
+                    proof = console.proof()
+                    self.reply(proof or {"error": "Finish a run before exporting evidence"},
+                               code=200 if proof else 409)
                 elif self.path == "/api/cases":
                     self.reply({key: {**{k: case[k] for k in ("label", "domain", "intro")},
                                       "controls": case_controls(case)}

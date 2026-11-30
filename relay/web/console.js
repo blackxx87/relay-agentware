@@ -271,6 +271,8 @@ function showState(view) {
   }
   setText("decision-hint", decision ? "Source " + decision.source_version + " · " + decision.outcome : "Source, options and commitments");
   setText("audit-hint", events.length ? events.length + " recorded events" : "Waiting for a run");
+  el("proof-actions").hidden = !view.proof_head;
+  if (view.proof_head) setText("proof-head", "SHA-256 " + view.proof_head);
   setText("stop-hint", killed ? "Writes blocked until re-armed" : "Try stopping a pending write");
   el("kill-receipt").hidden = !stop;
   if (stop) {

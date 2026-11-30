@@ -154,3 +154,7 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 .input-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .65rem; }
 .input-actions button { margin-top: 0; }
 @media (max-width: 620px) { .input-fields { grid-template-columns: 1fr; } }
+
+.proof-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .85rem; margin-bottom: .45rem; }
+.proof-actions a { color: var(--violet); font-weight: 690; text-underline-offset: .15rem; }
+.proof-actions code { overflow-wrap: anywhere; }

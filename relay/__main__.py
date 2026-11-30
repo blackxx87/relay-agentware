@@ -11,6 +11,7 @@ import time
 from relay.agent import process_next
 from relay.board import Board
 from relay.catalog import CATALOG, cases, initialize, read_input
+from relay.proof import export_proof, verify_proof
 
 
 def show(value):
@@ -102,7 +103,11 @@ def build_parser():
     controller.add_argument("--stall-write", action="store_true",
                             help="reproduce an unresponsive local adapter before its transaction")
 
-    for name in ("status", "stop", "arm", "trace", "verify"):
+    proof = commands.add_parser("verify-proof", help="independently verify an exported audit")
+    proof.add_argument("path", type=Path)
+    proof.add_argument("--head", help="optional SHA-256 saved independently when the proof was exported")
+
+    for name in ("status", "stop", "arm", "trace", "verify", "proof"):
         action = commands.add_parser(name)
         action.add_argument("database", type=Path)
         if name == "trace":
@@ -124,6 +129,8 @@ def main():
             show({"id": key, **{k: case[k] for k in ("label", "domain", "intro")}})
     elif command == "demo":
         demo(args)
+    elif command == "verify-proof":
+        show(verify_proof(json.loads(args.path.read_text()), expected_head=args.head))
     elif command == "ui":
         from relay.console import serve
         serve(args.port, args.output)
@@ -150,6 +157,8 @@ def main():
             tail(board, args.follow)
         elif command == "verify":
             show(board.verify(args.job))
+        elif command == "proof":
+            show(export_proof(board.status(include_audit=True)))
         else:
             show(getattr(board, command)())
 

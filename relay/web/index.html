@@ -79,7 +79,13 @@
       </details>
       <details>
         <summary><span>Live audit trail</span><small id="audit-hint">Waiting for a run</small></summary>
-        <div id="audit" class="detail-content"><p>Tool calls and receipts appear here as they happen</p></div>
+        <div class="detail-content">
+          <div class="proof-actions" id="proof-actions" hidden>
+            <a href="/api/proof" download="relay-audit.json">Download audit proof</a>
+            <code id="proof-head"></code>
+          </div>
+          <div id="audit"><p>Tool calls and receipts appear here as they happen</p></div>
+        </div>
       </details>
       <details>
         <summary><span>Verification suite</span><small id="suite-hint">Scenarios, control tests and Trap Pack</small></summary>
