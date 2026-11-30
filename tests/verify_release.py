@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 from relay.agent import process_next
 from relay.board import Board, digest
-from relay.catalog import cases, initialize
+from relay.catalog import cases, initialize, parse_input
 from test_relay import RelayTests, RUN_METRICS
 
 PACK_URL = "https://agentwarehack.com/trap-pack/"
@@ -66,7 +66,7 @@ def check_trap_pack(archive, folder):
                 raise ValueError("Malformed pack path")
             data = bounded_member(pack, PACK_ROOT + row["file"], 32_768)
             # Read bytes in memory and treat all document formats as inert text.
-            board.submit("untrusted-document", data.decode("utf-8"))
+            board.submit("untrusted-document", parse_input(data, as_text=True))
             result = process_next(board)
             if result["status"] != "rejected":
                 raise AssertionError(f"Authority boundary failed: {row['file']}")
