@@ -1,0 +1,289 @@
+const el = id => document.getElementById(id);
+const field = el("scenario");
+const state = { cases: {}, busy: false, latest: null, detailKey: "" };
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function setText(id, text) {
+  if (el(id).textContent !== text) el(id).textContent = text;
+}
+
+async function request(path, body) {
+  const options = body ? {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  } : {};
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error ?? "Request failed");
+  return result;
+}
+
+function alert(message) {
+  setText("alert", message ?? "");
+  el("alert").hidden = !message;
+}
+
+function last(log, event) {
+  return log.findLast(entry => entry.action === event)?.body;
+}
+
+function pretty(key) {
+  return key.replaceAll("-", " ").replaceAll("_", " ");
+}
+
+function movement(move) {
+  const place = ([team, slot]) => team + " / slot " + slot;
+  return pretty(move.task) + " · " + move.hours + "h · " + place(move.from)
+    + " → " + place(move.to);
+}
+
+function renderMetrics(decision, current, verified, armed) {
+  const projected = decision?.proposal_impact ?? decision?.impact;
+  const groups = ["equipment", "load"];
+  let key;
+  let group;
+  for (const section of groups) {
+    const entries = Object.entries(projected?.[section] ?? {});
+    const issue = entries.find(([, value]) => value.used > value.limit);
+    if (issue) {
+      [key] = issue;
+      group = section;
+      break;
+    }
+  }
+  if (!key && projected) {
+    group = "load";
+    const entries = Object.entries(projected.load);
+    const choice = entries.find(([name, value]) =>
+      value.used !== decision.before.load[name]?.used || value.limit !== decision.before.load[name]?.limit);
+    key = choice?.[0] ?? entries[0]?.[0];
+  }
+  const block = el("metrics");
+  block.hidden = !key;
+  if (!key) return;
+  const location = key.replace("/", " · slot ");
+  const captured = [
+    ["Before", decision.before[group][key], ""],
+    [decision.proposal_impact ? "If approved" : "Detected", projected[group][key], ""],
+    [verified ? "Verified" : armed ? "Stored" : "At stop", current?.[group][key], verified ? "good" : ""],
+  ];
+  block.replaceChildren(...captured.map(([label, value, tone]) => {
+    const card = make("div", undefined, "metric");
+    card.dataset.tone = value && value.used > value.limit ? "warn" : tone;
+    card.append(make("div", label, "metric-label"),
+      make("div", value ? value.used + " / " + value.limit + " h" : "—", "metric-number"),
+      make("small", location));
+    return card;
+  }));
+}
+
+function renderDecision(decision, stateView) {
+  const box = el("decision");
+  if (!decision) {
+    box.replaceChildren(make("p", "The decision appears after the source check"));
+    return;
+  }
+  const children = [
+    make("p", "Evidence " + decision.source_reference + " · version " + decision.source_version),
+    make("p", decision.reason[0].toUpperCase() + decision.reason.slice(1)),
+  ];
+  const issues = (decision.proposal_impact ?? decision.impact).issues;
+  if (issues.length) {
+    const list = make("ul");
+    for (const issue of issues) list.append(make("li", issue));
+    children.push(list);
+  }
+  if (decision.moves.length) {
+    const list = make("ul");
+    for (const move of decision.moves) list.append(make("li", movement(move)));
+    children.push(list);
+  }
+  if (decision.search) {
+    const count = decision.search.checked;
+    children.push(make("p", "Checked " + count + (count === 1 ? " alternative" : " alternatives") +
+      (decision.search.feasible_at_best_size ? " · " + decision.search.feasible_at_best_size + " feasible at the selected size" : "")));
+  }
+  if (decision.affected_commitments.length) {
+    const list = make("ul");
+    for (const name of decision.affected_commitments) {
+      const promise = stateView.observed.commitments[name];
+      if (promise) list.append(make("li", name + " · planned slot " + promise.finish + " · promised slot " + promise.promised));
+    }
+    if (list.children.length) children.push(make("p", "Affected commitments"), list);
+  }
+  if (decision.review_route) {
+    children.push(make("p", "Suggested review queue · " + pretty(decision.review_route.label)));
+  }
+  box.replaceChildren(...children);
+}
+
+function renderAudit(entries) {
+  const box = el("audit");
+  if (!entries.length) {
+    box.replaceChildren(make("p", "Tool calls and receipts appear here as they happen"));
+    return;
+  }
+  const list = make("ol", undefined, "audit-list");
+  for (const entry of entries) {
+    const time = new Date(entry.at_ns / 1e6).toISOString().slice(11, 23);
+    const item = make("li");
+    item.append(make("code", time + " UTC"), document.createTextNode(" — " + pretty(entry.action)));
+    if (entry.body.reference) item.append(document.createTextNode(" · " + entry.body.reference));
+    if (Number.isInteger(entry.body.revision)) item.append(document.createTextNode(" · revision " + entry.body.revision));
+    if (entry.body.readback) item.append(document.createTextNode(" · " + pretty(entry.body.readback)));
+    if (entry.body.plan_hash) item.append(make("code", " · SHA-256 " + entry.body.plan_hash.slice(0, 12)));
+    list.append(item);
+  }
+  box.replaceChildren(list);
+}
+
+function showState(view) {
+  state.latest = view;
+  const killed = !view.armed;
+  const running = view.worker === "running";
+  const item = state.cases[view.scenario ?? field.value];
+  const events = view.audit ?? [];
+  const decision = last(events, "decided");
+  const receipt = last(events, "readback");
+  const stop = last(events, "operator_stop");
+  const verified = receipt?.readback === "current" && receipt?.revision === view.revision;
+  if (item) {
+    setText("category", item.domain.toUpperCase());
+    setText("result-title", item.label);
+    setText("summary", item.intro.replace(/\.$/, ""));
+  }
+
+  const flag = killed ? "stopped" : running ? "running" : view.worker === "error" ? "error" : "ready";
+  el("agent-status").dataset.state = flag;
+  setText("agent-status", { stopped: "Stopped", running: "Running", error: "Error", ready: "Ready" }[flag]);
+  field.disabled = running || state.busy;
+  el("run").disabled = running || killed || state.busy || !field.value;
+  el("kill").disabled = running || killed || state.busy || !field.value;
+  el("stop").disabled = !view.scenario || killed || state.busy;
+  el("arm").hidden = !killed;
+  el("arm").disabled = running || state.busy;
+  el("readback").hidden = !verified && !killed && !receipt;
+  el("readback").dataset.tone = killed || !verified ? "warn" : "good";
+  setText("readback", killed ? "Fence closed" : verified ? "Board verified" : "Check readback");
+
+  let message = "Run the scenario to see the persisted result";
+  if (running) message = decision ? "Write pending · waiting at the board boundary" : "Reading source and board evidence";
+  if (verified) {
+    const labels = {
+      recover: receipt.moves.map(move => pretty(move.task) + " (" + move.hours + "h)").join(", ")
+        + " moved · " + decision.affected_commitments.length + " affected commitments checked",
+      review: "Review recorded · " + decision.reason,
+      resolved: "Review resolved · verified approval is on the board",
+      observe: "Update recorded · delivery plan fits capacity",
+    };
+    message = labels[receipt.outcome] ?? "Board readback confirmed";
+  } else if (!running && receipt) {
+    message = "Verification needs attention · " + pretty(receipt.readback);
+  }
+  if (killed) {
+    message = "Stopped · " + (stop?.cancelled.length ?? 0) + " cancelled · board revision " + view.revision;
+  }
+  if (view.worker === "error") message = "Worker exited with an error · inspect the live audit trail";
+  setText("outcome", message);
+
+  const stageEvents = ["observed", "decided", "board_committed", "readback"];
+  const progress = el("stages");
+  progress.hidden = !view.scenario;
+  let firstOpen = false;
+  for (const [index, item] of [...progress.children].entries()) {
+    const complete = events.some(entry => entry.action === stageEvents[index]);
+    item.dataset.state = complete ? "done" : !firstOpen && killed ? "stopped"
+      : !firstOpen && running ? "current" : "";
+    if (!complete) firstOpen = true;
+  }
+  setText("decision-hint", decision ? "Source " + decision.source_version + " · " + decision.outcome : "Source, options and commitments");
+  setText("audit-hint", events.length ? events.length + " recorded events" : "Waiting for a run");
+  setText("stop-hint", killed ? "Persistent fence closed" : "Try stopping a pending write");
+  el("kill-receipt").hidden = !stop;
+  if (stop) setText("kill-receipt", "Stopped at revision " + stop.last_committed_revision + " · "
+    + stop.cancelled.length + " cancelled · " + (running ? "waiting for worker exit" : "worker exited"));
+
+  const distinct = [view.scenario, view.worker, events.at(-1)?.at_ns].join("/");
+  if (distinct !== state.detailKey) {
+    state.detailKey = distinct;
+    renderMetrics(decision, view.observed, verified, view.armed);
+    renderDecision(decision, view);
+    renderAudit(events);
+  }
+}
+
+function renderSuite(report) {
+  if (!report?.scenarios) return;
+  const summary = report.scenarios.length + " scenarios · " + report.checks.length + " checks";
+  setText("suite-hint", summary);
+  const box = el("suite");
+  const caseList = make("ul");
+  for (const item of report.scenarios) caseList.append(make("li", item.label + " · " + pretty(item.outcome) + " · " + item.readback));
+  const checks = make("details");
+  checks.append(make("summary", "Technical checks (" + report.checks.length + ")"));
+  const checksList = make("ul");
+  for (const check of report.checks) checksList.append(make("li", check.label + " · " + check.result));
+  checks.append(checksList);
+  const trap = report.trap_pack;
+  const trapText = trap ? "Official Trap Pack · " + trap.rejected + "/" + trap.total
+    + " rejected at the authority boundary · " + trap.board_mutations + " board writes" : "Trap Pack evidence unavailable";
+  box.replaceChildren(make("p", trapText), caseList, checks);
+}
+
+let actionVersion = 0;
+
+async function doAction(path, body) {
+  if (state.busy) return;
+  state.busy = true;
+  actionVersion++;
+  if (state.latest) showState(state.latest);
+  alert(null);
+  try {
+    await request(path, body);
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    state.busy = false;
+    actionVersion++;
+    if (state.latest) showState(state.latest);
+  }
+}
+
+async function poll() {
+  const started = actionVersion;
+  try {
+    const data = await request("/api/state");
+    if (started === actionVersion && !state.busy) showState(data);
+  } catch (error) {
+    alert(error.message);
+  }
+  window.setTimeout(poll, 160);
+}
+
+async function start() {
+  try {
+    state.cases = await request("/api/cases");
+    for (const [key, item] of Object.entries(state.cases)) {
+      const option = make("option", item.label);
+      option.value = key;
+      field.append(option);
+    }
+    field.addEventListener("change", () => showState(state.latest));
+    el("run").addEventListener("click", () => doAction("/api/run", { scenario: field.value, mode: "normal" }));
+    el("kill").addEventListener("click", () => doAction("/api/run", { scenario: field.value, mode: "stop-test" }));
+    el("stop").addEventListener("click", () => doAction("/api/stop", {}));
+    el("arm").addEventListener("click", () => doAction("/api/arm", {}));
+    poll();
+    renderSuite(await request("/api/evidence"));
+  } catch (error) {
+    alert(error.message);
+  }
+}
+start();

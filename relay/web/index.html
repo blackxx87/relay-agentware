@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a122b">
+  <title>Relay · Vertrix Ecosystem</title>
+  <link rel="stylesheet" href="/console.css">
+  <script type="module" src="/console.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to results</a>
+  <header class="top">
+    <div class="wrap bar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Vertrix <small>Ecosystem</small></span></div>
+      <div class="controls">
+        <span id="agent-status" class="status" role="status">Connecting</span>
+        <button id="stop" class="stop" disabled><span aria-hidden="true"></span> Stop agent</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Relay</h1>
+        <p>Recover delivery plans when capacity, dependencies or approvals change</p>
+      </div>
+      <div class="selector">
+        <label for="scenario">Scenario</label>
+        <div class="run-controls">
+          <select id="scenario" disabled></select>
+          <button id="run" class="primary" disabled>Run scenario</button>
+        </div>
+      </div>
+    </section>
+    <p id="alert" class="alert" role="alert" hidden></p>
+    <section class="result" aria-labelledby="result-title">
+      <div class="result-head">
+        <div>
+          <p id="category" class="domain">SOFTWARE DELIVERY</p>
+          <h2 id="result-title">Shared migration</h2>
+          <p id="summary" class="summary">A revised estimate overloads two commitments that share the same task</p>
+        </div>
+        <span id="readback" class="chip" hidden></span>
+      </div>
+      <div id="metrics" class="metrics" hidden></div>
+      <ol id="stages" class="stages" aria-label="Execution progress" hidden>
+        <li>Observe</li><li>Decide</li><li>Apply</li><li>Verify</li>
+      </ol>
+      <div class="result-foot">
+        <p id="outcome" class="outcome" aria-live="polite">Run the scenario to see the persisted result</p>
+        <button id="arm" class="secondary" hidden>Re-arm agent</button>
+      </div>
+    </section>
+    <section class="details" aria-label="Run details and proof">
+      <details>
+        <summary><span>Decision and constraints</span><small id="decision-hint">Source, options and commitments</small></summary>
+        <div id="decision" class="detail-content"><p>Run a scenario to inspect the decision</p></div>
+      </details>
+      <details>
+        <summary><span>Kill Switch</span><small id="stop-hint">Try stopping a pending write</small></summary>
+        <div class="detail-content">
+          <p id="kill-help">Start a fresh sandbox run with a 15-second pause before writing. When the write is pending, press Stop agent and check the stored board revision.</p>
+          <button id="kill" class="secondary" disabled>Start stop drill</button>
+          <p id="kill-receipt" class="evidence-note" hidden></p>
+        </div>
+      </details>
+      <details>
+        <summary><span>Live audit trail</span><small id="audit-hint">Waiting for a run</small></summary>
+        <div id="audit" class="detail-content"><p>Tool calls and receipts appear here as they happen</p></div>
+      </details>
+      <details>
+        <summary><span>Verification suite</span><small id="suite-hint">Scenarios, control tests and Trap Pack</small></summary>
+        <div id="suite" class="detail-content"><p>Run the test suite to regenerate its evidence</p></div>
+      </details>
+    </section>
+    <footer>Local sandbox · Python and SQLite</footer>
+  </main>
+</body>
+</html>
