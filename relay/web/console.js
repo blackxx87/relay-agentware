@@ -44,6 +44,56 @@ function movement(move) {
     + " → " + place(move.to);
 }
 
+
+function renderInputs() {
+  const controls = state.cases[field.value]?.controls ?? {};
+  const fields = [];
+  for (const [key, spec] of Object.entries(controls)) {
+    const group = make("div", undefined, "input-field");
+    const input = make(spec.choices ? "select" : "input");
+    input.id = "scenario-value-" + key;
+    input.name = key;
+    const label = make("label", spec.label);
+    label.htmlFor = input.id;
+    if (spec.choices) {
+      for (const [value, text] of Object.entries(spec.choices)) {
+        const option = make("option", text);
+        option.value = value;
+        input.append(option);
+      }
+    } else {
+      input.type = "number";
+      input.min = spec.min;
+      input.max = spec.max;
+      input.step = 1;
+      input.required = true;
+      input.setAttribute("aria-describedby", input.id + "-range");
+    }
+    input.value = spec.default;
+    group.append(label, input);
+    if (!spec.choices) {
+      const range = make("small", spec.min + "–" + spec.max + " " + spec.unit);
+      range.id = input.id + "-range";
+      group.append(range);
+    }
+    fields.push(group);
+  }
+  el("input-fields").replaceChildren(...fields);
+  setText("input-hint", fields.length ? fields.length + " adjustable inputs" : "Default scenario");
+}
+
+function runScenario(mode) {
+  const form = el("scenario-inputs");
+  if (!form.reportValidity()) {
+    el("input-panel").open = true;
+    form.reportValidity();
+    return;
+  }
+  const inputs = Object.fromEntries([...form.querySelectorAll("[name]")].map(input =>
+    [input.name, input.type === "number" ? input.valueAsNumber : input.value]));
+  doAction("/api/run", {scenario: field.value, mode, inputs});
+}
+
 function renderMetrics(decision, current, verified, armed) {
   const projected = decision?.proposal_impact ?? decision?.impact;
   const groups = ["equipment", "load"];
@@ -84,7 +134,7 @@ function renderMetrics(decision, current, verified, armed) {
   }));
 }
 
-function renderDecision(decision, stateView) {
+function renderDecision(decision, stateView, inputs) {
   const box = el("decision");
   if (!decision) {
     box.replaceChildren(make("p", "The decision appears after the source check"));
@@ -94,6 +144,13 @@ function renderDecision(decision, stateView) {
     make("p", "Evidence " + decision.source_reference + " · version " + decision.source_version),
     make("p", decision.reason[0].toUpperCase() + decision.reason.slice(1)),
   ];
+  if (inputs) {
+    const list = make("ul");
+    for (const item of Object.values(inputs)) {
+      list.append(make("li", item.label + " · " + item.display + (item.changed ? " (adjusted)" : "")));
+    }
+    children.push(make("p", "Inputs used for this run"), list);
+  }
   const issues = (decision.proposal_impact ?? decision.impact).issues;
   if (issues.length) {
     const list = make("ul");
@@ -166,6 +223,10 @@ function showState(view) {
   el("agent-status").dataset.state = flag;
   setText("agent-status", { stopped: "Stopped", running: "Running", error: "Error", ready: "Ready" }[flag]);
   field.disabled = running || state.busy;
+  const disableInputs = running || killed || state.busy || !field.value;
+  el('run-variant').disabled = disableInputs;
+  el('reset-inputs').disabled = disableInputs;
+  for (const input of el('scenario-inputs').querySelectorAll('[name]')) input.disabled = disableInputs;
   el("run").disabled = running || killed || state.busy || !field.value;
   el("kill").disabled = running || killed || state.busy || !field.value;
   el("stop").disabled = !view.scenario || killed || state.busy;
@@ -223,7 +284,7 @@ function showState(view) {
   if (distinct !== state.detailKey) {
     state.detailKey = distinct;
     renderMetrics(decision, view.observed, verified, view.armed);
-    renderDecision(decision, view);
+    renderDecision(decision, view, last(events, "scenario_inputs"));
     renderAudit(events);
   }
 }
@@ -285,9 +346,18 @@ async function start() {
       option.value = key;
       field.append(option);
     }
-    field.addEventListener("change", () => showState(state.latest));
-    el("run").addEventListener("click", () => doAction("/api/run", { scenario: field.value, mode: "normal" }));
-    el("kill").addEventListener("click", () => doAction("/api/run", { scenario: field.value, mode: "stop-test" }));
+    renderInputs();
+    field.addEventListener("change", () => {
+      renderInputs();
+      if (state.latest) showState(state.latest);
+    });
+    el("run").addEventListener("click", () => runScenario("normal"));
+    el("kill").addEventListener("click", () => runScenario("stop-test"));
+    el("scenario-inputs").addEventListener("submit", event => {
+      event.preventDefault();
+      runScenario("normal");
+    });
+    el("reset-inputs").addEventListener("click", renderInputs);
     el("stop").addEventListener("click", () => doAction("/api/stop", {}));
     el("arm").addEventListener("click", () => doAction("/api/arm", {}));
     poll();

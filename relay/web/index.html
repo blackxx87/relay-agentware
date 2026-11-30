@@ -53,6 +53,18 @@
       </div>
     </section>
     <section class="details" aria-label="Run details and proof">
+      <details id="input-panel">
+        <summary><span>Change scenario inputs</span><small id="input-hint">Loading</small></summary>
+        <div class="detail-content">
+          <form id="scenario-inputs">
+            <div id="input-fields" class="input-fields"></div>
+            <div class="input-actions">
+              <button class="primary" id="run-variant" type="submit" disabled>Run with these inputs</button>
+              <button class="secondary" id="reset-inputs" type="button" disabled>Reset values</button>
+            </div>
+          </form>
+        </div>
+      </details>
       <details>
         <summary><span>Decision and constraints</span><small id="decision-hint">Source, options and commitments</small></summary>
         <div id="decision" class="detail-content"><p>Run a scenario to inspect the decision</p></div>

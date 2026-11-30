@@ -10,7 +10,7 @@ import tempfile
 from threading import Lock
 
 from relay.board import Board
-from relay.catalog import cases, initialize
+from relay.catalog import case_controls, cases, configure, initialize
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -31,7 +31,7 @@ class Console:
         self.mode = None
         self.worker = None
 
-    def run(self, scenario, mode):
+    def run(self, scenario, mode, overrides):
         with self.state_lock:
             if self.worker and self.worker.poll() is None:
                 raise ValueError("A worker is already active")
@@ -42,9 +42,10 @@ class Console:
             if mode not in ("normal", "stop-test"):
                 raise ValueError("Choose a supported run mode")
 
+            fixture, applied = configure(self.cases[scenario], overrides)
             run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=self.output))
             board = Board(run_dir / "board.sqlite")
-            initialize(board, self.cases[scenario])
+            initialize(board, fixture, applied=applied)
             delay = "15" if mode == "stop-test" else "0.7"
             try:
                 worker = subprocess.Popen(
@@ -130,7 +131,8 @@ def handler(console, port):
                 elif self.path == "/api/state":
                     self.reply(console.state())
                 elif self.path == "/api/cases":
-                    self.reply({key: {k: case[k] for k in ("label", "domain", "intro")}
+                    self.reply({key: {**{k: case[k] for k in ("label", "domain", "intro")},
+                                      "controls": case_controls(case)}
                                 for key, case in console.cases.items()})
                 elif self.path == "/api/evidence":
                     file = ROOT / "tests" / "results.json"
@@ -154,7 +156,7 @@ def handler(console, port):
                 if not isinstance(body, dict):
                     raise ValueError("Expected an object")
                 if self.path == "/api/run":
-                    self.reply(console.run(body.get("scenario"), body.get("mode")))
+                    self.reply(console.run(body.get("scenario"), body.get("mode"), body.get("inputs", {})))
                 elif self.path in ("/api/stop", "/api/arm"):
                     self.reply(console.control(self.path.split("/")[-1]))
                 else:

@@ -141,3 +141,16 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 @media (prefers-reduced-motion: no-preference) {
   button, summary { transition: background-color .15s, border-color .15s; }
 }
+
+.input-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem .85rem; }
+.input-field { display: grid; min-width: 0; grid-template-rows: auto 1fr; gap: .27rem; }
+.input-field label { font-weight: 690; font-size: .81rem; }
+.input-field input, .input-field select {
+  width: 100%; min-width: 0; min-height: 2.7rem; padding: .52rem .68rem;
+  border-radius: .6rem; border: 1px solid #556288; background: #172440; color: #f5f7ff; font: inherit;
+}
+.input-field input:focus-visible { outline: 3px solid #9bcbff; outline-offset: 3px; }
+.input-field small { min-width: 0; color: var(--muted); font-size: .68rem; }
+.input-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .65rem; }
+.input-actions button { margin-top: 0; }
+@media (max-width: 620px) { .input-fields { grid-template-columns: 1fr; } }
