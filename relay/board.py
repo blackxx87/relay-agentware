@@ -7,7 +7,7 @@ import sqlite3
 import time
 
 from relay.planner import inspect
-from relay.policy import apply_observation, envelope_error
+from relay.policy import apply_authorization, apply_observation, envelope_error
 
 
 class StaleBoard(RuntimeError):
@@ -191,10 +191,13 @@ class Board:
     def snapshot(self, topic):
         with self.reading() as db:
             state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
+            related = topic.removeprefix("authorization/")
             seen = db.execute("SELECT * FROM versions WHERE topic=?", (topic,)).fetchone()
-            review = db.execute("SELECT * FROM reviews WHERE topic=?", (topic,)).fetchone()
+            review = db.execute("SELECT * FROM reviews WHERE topic=?", (related,)).fetchone()
+            proposal = db.execute("SELECT * FROM versions WHERE topic=?", (related,)).fetchone() \
+                if related != topic else None
             return {"plan": json.loads(state["plan"]), "revision": state["revision"],
-                    "seen": dict(seen) if seen else None,
+                    "seen": dict(seen) if seen else None, "proposal": dict(proposal) if proposal else None,
                     "review": dict(review) if review else None}
 
     def finish(self, job, epoch, revision, topic, decision):
@@ -221,7 +224,15 @@ class Board:
             if envelope_error(row["source"], event) or topic != f"{event['kind']}/{event['target']}":
                 raise PermissionError("write requires connector-authorized evidence for the topic")
 
-            candidate, _, error = apply_observation(plan, event)
+            authorization = event["kind"] == "authorization"
+            review_topic = event["target"] if authorization else topic
+            if authorization:
+                open_review = db.execute("SELECT * FROM reviews WHERE topic=?", (review_topic,)).fetchone()
+                proposal = db.execute("SELECT * FROM versions WHERE topic=?", (review_topic,)).fetchone()
+                candidate, _, error = apply_authorization(plan, event, revision=revision,
+                    review=open_review, proposal=proposal, commitment=digest)
+            else:
+                candidate, _, error = apply_observation(plan, event)
             seen = db.execute("SELECT * FROM versions WHERE topic=?", (topic,)).fetchone()
             claim = digest(event.get("value"))
             fresh = not seen or event["version"] > seen["version"]
@@ -229,16 +240,24 @@ class Board:
             accepted = fresh and not error and event["kind"] != "scope"
             outcome = decision["outcome"]
             moves = decision["moves"]
-            if outcome not in {"recover", "review", "observe", "resolved", "unchanged", "stale"} \
+            if outcome not in {"recover", "review", "observe", "resolved", "unchanged", "stale",
+                               "approved", "approval_declined"} \
                     or (outcome == "recover") != bool(moves):
                 raise PermissionError("invalid decision type or move count")
             ignored = bool(seen and not fresh and not conflict)
             if ignored and outcome != ("stale" if event["version"] < seen["version"] else "unchanged"):
                 raise PermissionError("older or repeated evidence cannot change state")
-            if not ignored and not accepted and outcome != "review":
-                raise PermissionError("evidence requires human review")
-            if accepted and outcome in {"stale", "unchanged"}:
-                raise PermissionError("new corroborated evidence must be accounted for")
+            if authorization and not ignored:
+                expected = "approved" if accepted else "approval_declined"
+                if outcome != expected or moves:
+                    raise PermissionError("owner authorization must match its exact decision")
+            elif not authorization:
+                if outcome in {"approved", "approval_declined"}:
+                    raise PermissionError("this source cannot issue an owner authorization")
+                if not ignored and not accepted and outcome != "review":
+                    raise PermissionError("evidence requires human review")
+                if accepted and outcome in {"stale", "unchanged"}:
+                    raise PermissionError("new corroborated evidence must be accounted for")
             if accepted:
                 plan = candidate
             recorded = set()
@@ -253,30 +272,30 @@ class Board:
                 recorded.add(key)
                 task.update(team=team, slot=slot)
             actual = inspect(plan)
-            if outcome in {"recover", "observe", "resolved"} and actual["issues"]:
+            if outcome in {"recover", "observe", "resolved", "approved"} and actual["issues"]:
                 raise PermissionError("a successful plan must meet all board invariants")
             if actual != decision["after"]:
                 raise PermissionError("actual board state does not match the declared result")
 
-            if accepted or fresh and not error and event["kind"] == "scope":
+            if accepted or fresh and (authorization or not error and event["kind"] == "scope"):
                 db.execute("INSERT OR REPLACE INTO versions VALUES (?, ?, ?)",
                            (topic, event["version"], claim))
             if outcome == "review":
                 db.execute("INSERT OR REPLACE INTO reviews VALUES (?, 'open', ?)",
                            (topic, encode(decision)))
-            elif outcome in {"recover", "resolved"}:
+            elif outcome in {"recover", "resolved", "approved"}:
                 db.execute("UPDATE reviews SET status='resolved', evidence=? WHERE topic=?",
-                           (encode(decision), topic))
+                           (encode(decision), review_topic))
 
             revision += 1
             db.execute("UPDATE state SET revision=?, plan=? WHERE id=1", (revision, encode(plan)))
             db.execute("UPDATE inbox SET status='done' WHERE job=?", (job,))
-            review = db.execute("SELECT * FROM reviews WHERE topic=?", (topic,)).fetchone()
+            review = db.execute("SELECT * FROM reviews WHERE topic=?", (review_topic,)).fetchone()
             receipt = {"status": "committed", "job": job, "revision": revision,
                        "outcome": outcome, "moves": moves}
             plan_hash, review_hash = digest(plan), digest(dict(review) if review else None)
             db.execute("INSERT INTO receipts VALUES (?, ?, ?, ?, ?, ?)",
-                       (job, revision, encode(receipt), plan_hash, review_hash, topic))
+                       (job, revision, encode(receipt), plan_hash, review_hash, review_topic))
             self.log(db, "board_committed", job,
                      {**receipt, "plan_hash": plan_hash, "review_hash": review_hash})
             return receipt

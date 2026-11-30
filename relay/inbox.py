@@ -41,7 +41,9 @@ class FileInbox:
             if channel.is_symlink() or not channel.is_dir():
                 continue
             for path in sorted(channel.glob("*.json")):
-                if path.name.startswith(".") or not board.is_active(epoch):
+                if not board.is_active(epoch):
+                    return
+                if path.name.startswith("."):
                     continue
                 fingerprint = None
                 try:
@@ -54,7 +56,9 @@ class FileInbox:
                         if not stat.S_ISREG(os.fstat(payload.fileno()).st_mode):
                             continue
                         event = parse_input(payload.read(INPUT_LIMIT + 1))
-                except (OSError, ValueError, RecursionError) as error:
+                except OSError:
+                    continue
+                except (ValueError, RecursionError) as error:
                     board.trace("inbox_read_rejected", None,
                                 {"source":source, "file_digest":digest(path.name), "error":type(error).__name__})
                 else:

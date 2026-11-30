@@ -6,7 +6,7 @@ import time
 
 from relay.board import StaleBoard, Stopped, digest
 from relay.planner import affected_commitments, inspect, recover
-from relay.policy import apply_observation, envelope_error
+from relay.policy import apply_authorization, apply_observation, envelope_error
 from relay.triage import route
 
 ATTEMPTS = 3
@@ -14,7 +14,13 @@ ATTEMPTS = 3
 
 def decide(snapshot, event, cancelled):
     plan = snapshot["plan"]
-    after_evidence, touched, error = apply_observation(plan, event)
+    authorization = event["kind"] == "authorization"
+    if authorization:
+        after_evidence, touched, error = apply_authorization(
+            plan, event, revision=snapshot["revision"], review=snapshot["review"],
+            proposal=snapshot.get("proposal"), commitment=digest)
+    else:
+        after_evidence, touched, error = apply_observation(plan, event)
     seen = snapshot["seen"]
     outcome, reason = "observe", "the verified update fits current commitments"
     if seen and event["version"] < seen["version"]:
@@ -23,13 +29,17 @@ def decide(snapshot, event, cancelled):
         if digest(event.get("value")) == seen["claim"]:
             outcome, reason = "unchanged", "this source claim is already recorded"
         else:
-            outcome, reason = "review", "same source version with conflicting values"
+            outcome = "approval_declined" if authorization else "review"
+            reason = "same source version with conflicting values"
+    elif authorization:
+        outcome = "approval_declined" if error else "approved"
+        reason = error or "owner's scoped authorization applied and checked"
     elif error:
         outcome, reason = "review", error
     elif event["kind"] == "scope":
         outcome, reason = "review", "proposed work requires approval before it can enter the plan"
 
-    evidence = after_evidence if outcome == "observe" else plan
+    evidence = after_evidence if outcome in {"observe", "approved"} else plan
     impact = inspect(evidence)
     after, moves, search = evidence, [], None
     if outcome == "observe":
@@ -49,6 +59,8 @@ def decide(snapshot, event, cancelled):
         "impact": impact, "after": inspect(after), "moves": moves, "search": search,
         "affected_commitments": affected_commitments(evidence, touched),
     }
+    if outcome == "approved":
+        decision["authorization"] = {"review": event["target"], **event["value"]}
     if event["kind"] == "scope" and after_evidence is not None:
         decision["proposal_impact"] = inspect(after_evidence)
     if outcome == "review":

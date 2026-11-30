@@ -2,14 +2,16 @@
 
 from copy import deepcopy
 
-KINDS = {"estimate", "capacity", "availability", "dependency", "approval", "incident", "scope"}
+from relay.planner import inspect
+
+KINDS = {"estimate", "capacity", "availability", "dependency", "approval", "incident", "scope", "authorization"}
 FIELDS = {"event", "kind", "target", "version", "value", "reference", "note"}
 SOURCES = {
     "estimator": {"estimate"},
     "staffing": {"capacity"},
     "scheduler": {"availability"},
     "supplier": {"dependency"},
-    "owner": {"approval", "incident"},
+    "owner": {"approval", "incident", "authorization"},
     "requests": {"scope"},
 }
 
@@ -95,3 +97,50 @@ def apply_observation(plan, event):
         return updated, [target], None
 
     return None, [], "unsupported observation"
+
+
+def apply_authorization(plan, event, *, revision, review, proposal, commitment):
+    """Evaluate one exact owner's decision against the open review and current board."""
+    value = event.get("value")
+    if not review or review["status"] != "open":
+        return None, [], "the specified review is not open"
+    if not isinstance(value, dict) or type(value.get("revision")) is not int:
+        return None, [], "authorization requires a specific board revision"
+    if value["revision"] != revision:
+        return None, [], "authorization is stale and needs fresh confirmation"
+
+    action = value.get("action")
+    if action == "assignment":
+        if set(value) != {"action", "revision", "task", "team", "slot"}:
+            return None, [], "authorization must identify one task and one placement"
+        key, team, slot = value["task"], value["team"], value["slot"]
+        if not valid_name(key) or not valid_name(team) or not is_int(slot, 1, 365):
+            return None, [], "invalid authorized placement"
+        task = plan["tasks"].get(key)
+        if not task or not task.get("allow") or team not in plan["teams"]:
+            return None, [], "only a flexible task and a configured team can be authorized"
+        if (task["team"], task["slot"]) == (team, slot):
+            return None, [], "authorization did not specify a change"
+        candidate = deepcopy(plan)
+        candidate["tasks"][key].update(team=team, slot=slot)
+        touched = [key]
+    elif action == "scope":
+        if set(value) != {"action", "revision", "hours", "proposal_version"}:
+            return None, [], "scope authorization must confirm exact hours and proposal version"
+        topic = event["target"]
+        if not topic.startswith("scope/") or not proposal or not is_int(value.get("hours"), 1, 10_000) \
+                or not is_int(value.get("proposal_version"), 1, 1_000_000) \
+                or value["proposal_version"] != proposal["version"] \
+                or commitment(value["hours"]) != proposal["claim"]:
+            return None, [], "authorization does not match the verified scope proposal"
+        candidate, touched, error = apply_observation(
+            plan, {"kind":"scope", "target":topic.removeprefix("scope/"), "value":value["hours"]})
+        if error:
+            return None, [], error
+    else:
+        return None, [], "unknown authorization action"
+
+    problems = inspect(candidate)["issues"]
+    if problems:
+        return None, touched, "authorization would leave unresolved constraints: " + problems[0]
+    return candidate, touched, None

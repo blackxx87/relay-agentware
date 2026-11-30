@@ -201,6 +201,7 @@ function renderAudit(entries) {
     const time = new Date(entry.at_ns / 1e6).toISOString().slice(11, 23);
     const item = make("li");
     item.append(make("code", time + " UTC"), document.createTextNode(" — " + pretty(entry.action)));
+    if (entry.body.source) item.append(document.createTextNode(" · " + entry.body.source));
     if (entry.body.reference) item.append(document.createTextNode(" · " + entry.body.reference));
     if (Number.isInteger(entry.body.revision)) item.append(document.createTextNode(" · revision " + entry.body.revision));
     if (entry.body.readback) item.append(document.createTextNode(" · " + pretty(entry.body.readback)));
@@ -249,6 +250,7 @@ function showState(view) {
 
   let message = "Run the scenario to see the persisted result";
   if (running) message = last(events, "adapter_stalled") ? "Write pending · adapter stalled"
+    : !activeJob && view.mode === "normal" ? "Listening for an update from the source"
     : decision ? "Applying the decision at the board boundary" : "Reading source and board evidence";
   if (verified) {
     const labels = {
@@ -257,6 +259,8 @@ function showState(view) {
       review: "Review recorded · " + decision.reason,
       resolved: "Review resolved · verified approval is on the board",
       observe: "Update recorded · delivery plan fits capacity",
+      approved: "Owner authorization applied · board verified",
+      approval_declined: "Authorization needs review · " + decision.reason,
     };
     message = labels[receipt.outcome] ?? "Board readback confirmed";
   } else if (!running && receipt) {

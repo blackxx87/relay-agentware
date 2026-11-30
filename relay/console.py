@@ -7,10 +7,12 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-from threading import Lock
+from threading import Lock, Thread
+import time
 
 from relay.board import Board
 from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
+from relay.inbox import publish
 from relay.proof import export_proof
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +21,28 @@ ASSETS = {
     "/console.css": ("console.css", "text/css; charset=utf-8"),
     "/console.js": ("console.js", "text/javascript; charset=utf-8"),
 }
+
+
+def publish_demo(board, inbox, observations):
+    epoch = board.status()["epoch"]
+    try:
+        deadline = time.monotonic() + 5
+        while board.is_active(epoch):
+            if any(entry["action"] == "inbox_watching" for entry in board.audit()):
+                break
+            if time.monotonic() >= deadline:
+                raise TimeoutError("watcher did not start")
+            time.sleep(0.03)
+        else:
+            return
+        time.sleep(0.65)
+        for index, item in enumerate(observations, 1):
+            if not board.is_active(epoch):
+                return
+            publish(inbox / item["source"], f"{index:04d}-update.json", item["event"])
+    except (OSError, sqlite3.Error):
+        board.trace("demo_connector_failed", None, {"transport":"local JSON"})
+        board.stop()
 
 
 class Console:
@@ -47,10 +71,15 @@ class Console:
             run_dir = Path(tempfile.mkdtemp(prefix="run-", dir=self.output))
             board = Board(run_dir / "board.sqlite")
             drill = mode == "stop-test"
-            initialize(board, with_queued_work(fixture) if drill else fixture, applied=applied)
-            command = ["supervise", str(board.path), "--stall-write"] if drill else [
-                "work", str(board.path), "--prewrite", "0.7", "--preread", "0.30"
-            ]
+            if drill:
+                initialize(board, with_queued_work(fixture), applied=applied)
+                command = ["supervise", str(board.path), "--stall-write"]
+            else:
+                inbox = run_dir / "inbox"
+                inbox.mkdir()
+                initialize(board, {**fixture, "observations":[]}, applied=applied)
+                command = ["work", str(board.path), "--inbox", str(inbox), "--continuous",
+                           "--drain", str(len(fixture["observations"])), "--prewrite", "0.35"]
             try:
                 worker = subprocess.Popen(
                     [sys.executable, "-m", "relay", *command],
@@ -59,6 +88,8 @@ class Console:
             except OSError:
                 board.stop()
                 raise
+            if not drill:
+                Thread(target=publish_demo, args=(board, inbox, fixture["observations"]), daemon=True).start()
             self.board, self.worker = board, worker
             self.scenario, self.mode = scenario, mode
             return {"scenario": scenario, "mode": mode}
