@@ -1,0 +1,90 @@
+[
+  {
+    "case": "software-migration",
+    "version": "baseline",
+    "outcome": "recover",
+    "moves": 1,
+    "allocations": 1,
+    "policy_result": "optimal",
+    "plan_hash": "7894cc85571a1b2cf03bfcfb1e1d30261213274014160f1e13fadbb020a1f311",
+    "runs": 6,
+    "median_elapsed_ms": 74.39
+  },
+  {
+    "case": "software-migration",
+    "version": "candidate",
+    "outcome": "recover",
+    "moves": 1,
+    "allocations": 1,
+    "policy_result": "optimal",
+    "plan_hash": "7894cc85571a1b2cf03bfcfb1e1d30261213274014160f1e13fadbb020a1f311",
+    "runs": 6,
+    "median_elapsed_ms": 74.79
+  },
+  {
+    "case": "ten-moves",
+    "version": "baseline",
+    "outcome": "recover",
+    "moves": 10,
+    "allocations": 1023,
+    "policy_result": "optimal",
+    "plan_hash": "34f5bdf49968ffe5b5027e3a782c752781dc81c3cbfee3f9a57776e4115a5bd7",
+    "runs": 6,
+    "median_elapsed_ms": 126.46
+  },
+  {
+    "case": "ten-moves",
+    "version": "candidate",
+    "outcome": "recover",
+    "moves": 10,
+    "allocations": 1,
+    "policy_result": "optimal",
+    "plan_hash": "34f5bdf49968ffe5b5027e3a782c752781dc81c3cbfee3f9a57776e4115a5bd7",
+    "runs": 6,
+    "median_elapsed_ms": 76.2
+  },
+  {
+    "case": "four-extra-destinations",
+    "version": "baseline",
+    "outcome": "review",
+    "moves": 0,
+    "allocations": 5000,
+    "policy_result": "budget_exhausted",
+    "plan_hash": "9159c84e927b24cc8e6012d6cf1b6f5ac27172a6cb74d9f46a2ae3471ac5aff2",
+    "runs": 6,
+    "median_elapsed_ms": 337.95
+  },
+  {
+    "case": "four-extra-destinations",
+    "version": "candidate",
+    "outcome": "recover",
+    "moves": 10,
+    "allocations": 16,
+    "policy_result": "optimal",
+    "plan_hash": "1791bb320e0d3e2a1fb2bde73c0d50ceefe5a02eb36797c291dad38c28e06367",
+    "runs": 6,
+    "median_elapsed_ms": 79.07
+  },
+  {
+    "case": "insufficient-capacity",
+    "version": "baseline",
+    "outcome": "review",
+    "moves": 0,
+    "allocations": 1023,
+    "policy_result": "infeasible",
+    "plan_hash": "7be86739a5d39aa4a23e94cb93702f7364a1c38f3b11688d446e8030eb501e64",
+    "runs": 6,
+    "median_elapsed_ms": 132.44
+  },
+  {
+    "case": "insufficient-capacity",
+    "version": "candidate",
+    "outcome": "review",
+    "moves": 0,
+    "allocations": 1,
+    "policy_result": "infeasible",
+    "plan_hash": "7be86739a5d39aa4a23e94cb93702f7364a1c38f3b11688d446e8030eb501e64",
+    "runs": 6,
+    "median_elapsed_ms": 81.64
+  }
+]

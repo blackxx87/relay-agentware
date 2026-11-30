@@ -24,6 +24,14 @@ ASSETS = {
     "/console.css": ("console.css", "text/css; charset=utf-8"),
     "/console.js": ("console.js", "text/javascript; charset=utf-8"),
 }
+COMPARISON_DIR = ROOT / "evidence" / "version-comparison"
+COMPARISON_PROOFS = COMPARISON_DIR / "results" / "four-extra-destinations"
+COMPARISON_DOWNLOADS = {
+    "/evidence/comparison/baseline.json": COMPARISON_PROOFS / "baseline-1" / "proof.json",
+    "/evidence/comparison/candidate.json": COMPARISON_PROOFS / "candidate-1" / "proof.json",
+    "/evidence/comparison/method.md": COMPARISON_DIR / "README.md",
+    "/evidence/comparison/runs.json": COMPARISON_DIR / "results" / "runs.json",
+}
 
 
 def publish_demo(board, inbox, observations):
@@ -193,6 +201,10 @@ def handler(console, port):
                 if path in ASSETS:
                     name, content_type = ASSETS[path]
                     self.reply((ROOT / "relay" / "web" / name).read_bytes(), content_type)
+                elif path in COMPARISON_DOWNLOADS:
+                    file = COMPARISON_DOWNLOADS[path]
+                    content_type = "application/json; charset=utf-8" if file.suffix == ".json" else "text/plain; charset=utf-8"
+                    self.reply(file.read_bytes(), content_type, download=path.rsplit("/", 1)[-1])
                 elif path == "/api/state":
                     self.reply(console.state())
                 elif path == "/api/proof":

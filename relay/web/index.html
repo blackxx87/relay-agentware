@@ -95,6 +95,39 @@
         <code id="proof-head"></code>
       </div>
     </section>
+    <section id="version-comparison" class="result evidence-result" aria-labelledby="comparison-title" data-views="evidence" hidden>
+      <h2 id="comparison-title">Ten moves, one review avoided</h2>
+      <p class="summary">Same synthetic plan, event and permissions, with four extra allowed destinations. The outcome repeated in all six runs per version.</p>
+
+      <div class="comparison-pair">
+        <article class="comparison-card baseline" aria-labelledby="comparison-baseline">
+          <h3 id="comparison-baseline">Baseline <code>c2b2db1</code></h3>
+          <p class="comparison-outcome">Review opened</p>
+          <p class="evidence-note">5,000 configurations explored · 0 moves</p>
+          <a href="/evidence/comparison/baseline.json" download>Baseline receipt</a>
+        </article>
+        <article class="comparison-card candidate" aria-labelledby="comparison-candidate">
+          <h3 id="comparison-candidate">Candidate <code>679035d</code></h3>
+          <p class="comparison-outcome">Plan saved and verified</p>
+          <p class="evidence-note">16 configurations explored · 10 authorized moves</p>
+          <a href="/evidence/comparison/candidate.json" download>Candidate receipt</a>
+        </article>
+      </div>
+
+      <details id="comparison-details">
+        <summary>Other cases and reproduction</summary>
+        <div class="detail-content">
+          <p><strong>Base ten-move case.</strong> Both versions saved the same final plan. Median local processing through readback fell from 126.46 to 76.20 ms, a 39.7% reduction for this case.</p>
+          <p><strong>Shared migration.</strong> Both versions made one move and verified the same plan. Median times were 74.39 and 74.79 ms.</p>
+          <p><strong>Insufficient capacity.</strong> Both versions opened a review and recorded zero moves.</p>
+          <p>Six paired runs for each of four synthetic cases. Each run used a fresh board. The two receipts above are from the first pair. All 48 receipts and the reproduction script are included in the project under <code>evidence/version-comparison</code>.</p>
+          <div class="comparison-links">
+            <a href="/evidence/comparison/method.md" download>Offline reproduction guide</a>
+            <a href="/evidence/comparison/runs.json" download>Run results and SHA-256 digests</a>
+          </div>
+        </div>
+      </details>
+    </section>
     <section class="details" aria-label="Run details and proof">
       <details id="input-panel" data-views="scenarios" open hidden>
         <summary><span>Change scenario inputs</span><small id="input-hint">Loading</small></summary>

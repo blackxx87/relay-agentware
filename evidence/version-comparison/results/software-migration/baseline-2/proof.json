@@ -1,0 +1,308 @@
+{
+  "format": "relay.audit.sha256.v1",
+  "head": "dac7434bc2c7042e499a18cb3d28fed01b8da837987f88305e4f4c40dca45edf",
+  "records": [
+    {
+      "event": {
+        "action": "board_initialized",
+        "at_ns": 1796033019408314000,
+        "body": {
+          "plan_hash": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
+          "revision": 0
+        },
+        "job": null,
+        "seq": 1
+      },
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "f2265ee04043e7af49d847d38d7b21aa00a2e947493cefb8fb6ce20116940c8a"
+    },
+    {
+      "event": {
+        "action": "queued",
+        "at_ns": 1796033019444503000,
+        "body": {
+          "digest": "812091725a7168871db45eb28e2b18fc1bebfac8773dccecffba5553a53e9257",
+          "kind": "estimate",
+          "reference": "record/migration-19h",
+          "source": "estimator",
+          "target": "migration",
+          "version": 1
+        },
+        "job": "estimator/migration-19h",
+        "seq": 2
+      },
+      "previous": "f2265ee04043e7af49d847d38d7b21aa00a2e947493cefb8fb6ce20116940c8a",
+      "sha256": "ec465dd7b48e0db5ea62b25400adfb02427be91b9a2491af29326004d5eeab0f"
+    },
+    {
+      "event": {
+        "action": "claimed",
+        "at_ns": 1796033019479627000,
+        "body": {
+          "epoch": 1,
+          "expires_ns": 1796033024479465000,
+          "generation": 1
+        },
+        "job": "estimator/migration-19h",
+        "seq": 3
+      },
+      "previous": "ec465dd7b48e0db5ea62b25400adfb02427be91b9a2491af29326004d5eeab0f",
+      "sha256": "f65e1aaa5420b601a0933c09d6d41e6b4aeded64737764f69183313b4af8edf1"
+    },
+    {
+      "event": {
+        "action": "reading",
+        "at_ns": 1796033019479979000,
+        "body": {
+          "attempt": 1,
+          "topic": "estimate/migration"
+        },
+        "job": "estimator/migration-19h",
+        "seq": 4
+      },
+      "previous": "f65e1aaa5420b601a0933c09d6d41e6b4aeded64737764f69183313b4af8edf1",
+      "sha256": "a3178e0d56e70cccf6cadfdba1dc9fe05f6dcf54828891353bd22b1b9369d39a"
+    },
+    {
+      "event": {
+        "action": "observed",
+        "at_ns": 1796033019480649000,
+        "body": {
+          "plan_hash": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
+          "reference": "record/migration-19h",
+          "revision": 0,
+          "source": "estimator",
+          "source_version": 1,
+          "value": 19
+        },
+        "job": "estimator/migration-19h",
+        "seq": 5
+      },
+      "previous": "a3178e0d56e70cccf6cadfdba1dc9fe05f6dcf54828891353bd22b1b9369d39a",
+      "sha256": "801dfde8bc12aa186f9bf1ad6e72d438ca2374d29f5b062c032a235b5f8f23c1"
+    },
+    {
+      "event": {
+        "action": "decided",
+        "at_ns": 1796033019481232000,
+        "body": {
+          "affected_commitments": [
+            "Customer A",
+            "Customer B"
+          ],
+          "after": {
+            "approvals": {},
+            "commitments": {
+              "Customer A": {
+                "finish": 1,
+                "promised": 1
+              },
+              "Customer B": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 38
+              },
+              "Studio/2": {
+                "limit": 20,
+                "used": 18
+              }
+            },
+            "milestones": {}
+          },
+          "before": {
+            "approvals": {},
+            "commitments": {
+              "Customer A": {
+                "finish": 1,
+                "promised": 1
+              },
+              "Customer B": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 38
+              },
+              "Studio/2": {
+                "limit": 20,
+                "used": 13
+              }
+            },
+            "milestones": {}
+          },
+          "impact": {
+            "approvals": {},
+            "commitments": {
+              "Customer A": {
+                "finish": 1,
+                "promised": 1
+              },
+              "Customer B": {
+                "finish": 1,
+                "promised": 1
+              }
+            },
+            "equipment": {},
+            "issues": [
+              "Studio/1: 43/40h team capacity"
+            ],
+            "load": {
+              "Studio/1": {
+                "limit": 40,
+                "used": 43
+              },
+              "Studio/2": {
+                "limit": 20,
+                "used": 13
+              }
+            },
+            "milestones": {}
+          },
+          "moves": [
+            {
+              "from": [
+                "Studio",
+                1
+              ],
+              "hours": 5,
+              "task": "internal-guide",
+              "to": [
+                "Studio",
+                2
+              ]
+            }
+          ],
+          "outcome": "recover",
+          "reason": "smallest feasible authorized change selected",
+          "search": {
+            "checked": 1,
+            "feasible_at_best_size": 1,
+            "move_limit": 2,
+            "rejected": [],
+            "status": "optimal",
+            "winning_rank": [
+              1,
+              5,
+              0,
+              1
+            ]
+          },
+          "source_reference": "record/migration-19h",
+          "source_version": 1
+        },
+        "job": "estimator/migration-19h",
+        "seq": 6
+      },
+      "previous": "801dfde8bc12aa186f9bf1ad6e72d438ca2374d29f5b062c032a235b5f8f23c1",
+      "sha256": "fb3662ee6e5886d1baf6b966b6294a220c39a8acc8184eb359d78c383975ce6f"
+    },
+    {
+      "event": {
+        "action": "write_pending",
+        "at_ns": 1796033019481609000,
+        "body": {
+          "attempt": 1,
+          "revision": 0
+        },
+        "job": "estimator/migration-19h",
+        "seq": 7
+      },
+      "previous": "fb3662ee6e5886d1baf6b966b6294a220c39a8acc8184eb359d78c383975ce6f",
+      "sha256": "25e1ad110b09a98496c4b28e43d6fc20e09c993adc0e49124922a664c54b81e8"
+    },
+    {
+      "event": {
+        "action": "board_committed",
+        "at_ns": 1796033019482397000,
+        "body": {
+          "job": "estimator/migration-19h",
+          "moves": [
+            {
+              "from": [
+                "Studio",
+                1
+              ],
+              "hours": 5,
+              "task": "internal-guide",
+              "to": [
+                "Studio",
+                2
+              ]
+            }
+          ],
+          "outcome": "recover",
+          "plan_hash": "7894cc85571a1b2cf03bfcfb1e1d30261213274014160f1e13fadbb020a1f311",
+          "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "revision": 1,
+          "status": "committed"
+        },
+        "job": "estimator/migration-19h",
+        "seq": 8
+      },
+      "previous": "25e1ad110b09a98496c4b28e43d6fc20e09c993adc0e49124922a664c54b81e8",
+      "sha256": "589956239eb5ff8ac00f6088eef3f9309258e505d1bd4bc1d5c7ddff275e818b"
+    },
+    {
+      "event": {
+        "action": "readback",
+        "at_ns": 1796033019482756000,
+        "body": {
+          "job": "estimator/migration-19h",
+          "moves": [
+            {
+              "from": [
+                "Studio",
+                1
+              ],
+              "hours": 5,
+              "task": "internal-guide",
+              "to": [
+                "Studio",
+                2
+              ]
+            }
+          ],
+          "observed_revision": 1,
+          "outcome": "recover",
+          "plan_hash": "7894cc85571a1b2cf03bfcfb1e1d30261213274014160f1e13fadbb020a1f311",
+          "readback": "current",
+          "revision": 1,
+          "status": "committed"
+        },
+        "job": "estimator/migration-19h",
+        "seq": 9
+      },
+      "previous": "589956239eb5ff8ac00f6088eef3f9309258e505d1bd4bc1d5c7ddff275e818b",
+      "sha256": "734ec8bce14226f1177a8ca717b54bdd2bf14cfe97b8fbfc488f79d72ff455f0"
+    },
+    {
+      "event": {
+        "action": "board_checkpoint",
+        "body": {
+          "armed": true,
+          "epoch": 1,
+          "jobs": {
+            "estimator/migration-19h": "done"
+          },
+          "plan_hash": "7894cc85571a1b2cf03bfcfb1e1d30261213274014160f1e13fadbb020a1f311",
+          "revision": 1
+        },
+        "seq": 10
+      },
+      "previous": "734ec8bce14226f1177a8ca717b54bdd2bf14cfe97b8fbfc488f79d72ff455f0",
+      "sha256": "dac7434bc2c7042e499a18cb3d28fed01b8da837987f88305e4f4c40dca45edf"
+    }
+  ]
+}

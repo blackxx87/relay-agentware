@@ -16,6 +16,12 @@ python3 -m relay ui
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765/). **Run** opens with Shared migration selected. **Scenarios** exposes inputs for the selected case. **Evidence** brings the result, revision and downloadable receipt to the top. Changing views keeps the selected inputs and the current run. **Run textile shift** is available on that first screen. Use `--port 8766` if the default port is in use.
 
+### See a review avoided
+
+Open **Evidence** and find **Ten moves, one review avoided**. In the same synthetic case with four extra allowed destinations, Relay `c2b2db1` reaches its search limit after 5,000 configurations and opens a review. Relay `679035d` checks 16, completes ten authorized moves and verifies the saved schedule. Each result repeated in six of six runs with the same starting plan, event and permissions. Download the matched [baseline receipt](evidence/version-comparison/results/four-extra-destinations/baseline-1/proof.json) and [candidate receipt](evidence/version-comparison/results/four-extra-destinations/candidate-1/proof.json).
+
+In the **base ten-move case**, both versions saved the same final plan. The median local time from work initiation through readback fell from **126.46 to 76.20 ms (39.7%)** for that case. The [offline comparison guide](evidence/version-comparison/README.md) includes the other cases, replay commands, pinned revisions and verification for all 48 receipts.
+
 ### Change one input and watch the decision
 
 Choose **Shared migration** in **Scenarios**. Set the estimate to 21 hours and next week's capacity to 17 hours. Run with those inputs and read the review in **Evidence**. Increase capacity to 18 hours and rerun. The five-hour move now fits without moving either delivery date.

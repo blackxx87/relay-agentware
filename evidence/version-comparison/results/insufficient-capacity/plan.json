@@ -1,0 +1,179 @@
+{
+  "teams": {
+    "Studio": {
+      "capacity": {
+        "1": 18,
+        "2": 17
+      },
+      "skills": []
+    }
+  },
+  "resources": {},
+  "gates": {},
+  "intake": {},
+  "tasks": {
+    "migration": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 6,
+      "deadline": 1
+    },
+    "customer-a": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 1
+    },
+    "customer-b": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 1
+    },
+    "next-week-locked": {
+      "team": "Studio",
+      "slot": 2,
+      "hours": 8,
+      "deadline": 2
+    },
+    "internal-01": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-02": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-03": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-04": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-05": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-06": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-07": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-08": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-09": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "internal-10": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 1,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    }
+  },
+  "commitments": {
+    "Customer A": {
+      "deadline": 1,
+      "tasks": [
+        "migration",
+        "customer-a"
+      ]
+    },
+    "Customer B": {
+      "deadline": 1,
+      "tasks": [
+        "migration",
+        "customer-b"
+      ]
+    }
+  },
+  "recovery": {
+    "max_moves": 10
+  }
+}

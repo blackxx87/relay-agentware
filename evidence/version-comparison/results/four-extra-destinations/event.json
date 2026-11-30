@@ -1,0 +1,8 @@
+{
+  "event": "ten-move-update",
+  "kind": "estimate",
+  "target": "migration",
+  "value": 16,
+  "version": 1,
+  "reference": "record/ten-move-update"
+}
