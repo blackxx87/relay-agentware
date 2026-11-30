@@ -1,0 +1,68 @@
+{
+  "teams": {
+    "Studio": {
+      "capacity": {
+        "1": 40,
+        "2": 20
+      },
+      "skills": []
+    }
+  },
+  "tasks": {
+    "migration": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 14,
+      "deadline": 1
+    },
+    "alpha": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 7,
+      "deadline": 1
+    },
+    "beta": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 12,
+      "deadline": 1
+    },
+    "internal-guide": {
+      "team": "Studio",
+      "slot": 1,
+      "hours": 5,
+      "deadline": 2,
+      "allow": [
+        [
+          "Studio",
+          2
+        ]
+      ]
+    },
+    "next-week": {
+      "team": "Studio",
+      "slot": 2,
+      "hours": 13,
+      "deadline": 2
+    }
+  },
+  "commitments": {
+    "Customer A": {
+      "deadline": 1,
+      "tasks": [
+        "alpha",
+        "migration"
+      ]
+    },
+    "Customer B": {
+      "deadline": 1,
+      "tasks": [
+        "beta",
+        "migration"
+      ]
+    }
+  },
+  "gates": {},
+  "resources": {},
+  "intake": {}
+}

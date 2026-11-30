@@ -4,7 +4,7 @@ When a disruption makes a plan infeasible, Relay finds an authorized change, sav
 
 Built by Vertrix Ecosystem for Agentware 2026 · Open Track.
 
-## Run the judge demo
+## Start here — Try Relay
 
 Python 3.11 or newer is the only prerequisite. The console works offline and uses no accounts, API keys or package installation.
 
@@ -13,6 +13,19 @@ python3 -m relay ui
 ```
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765/). Use `--port 8766` if the default port is in use.
+
+Run the commands from the root of a clone or extracted ZIP. Relay creates fresh local boards and writes to SQLite.
+
+| Choose a path | Start it | What Relay does and how to check it |
+| --- | --- | --- |
+| **Watch one autonomous run** | Click **Run textile shift** in the console | The connector delivers the outage event, Relay repairs the schedule and reads it back. **Evidence** shows a new receipt and SHA-256 digest. |
+| **Test all scenarios** | `python3 -m relay test-all --output .local/judge` | Runs all 15 defaults and checks the engineering tests, official Trap Pack and saved matrix. Allow two to three minutes. The new `report.json` lists outcomes and receipt paths. |
+| **Run your own plan** | `python3 -m relay run-plan --output .local/judge` | Imports the sample, starts a supervisor, publishes one authorized event and exits after verified readback. It prints the receipt, digest and board path. |
+
+![Relay Evidence showing the verified MAQ118 shift, planning work estimate and receipt](evidence/judge-console.png)
+
+[Receipt from the example shown](evidence/judge-preview.audit.json) · [Follow the complete test and custom-plan instructions](evidence/JUDGE-CHECKS.md). In the console, **Run now** starts a new run. **Inspect saved evidence** opens previously verified configurations.
+
 
 ### 1. Follow one textile incident from trigger to receipt
 
@@ -46,17 +59,19 @@ python3 -m relay verify-proof /path/to/relay-audit.json --head SAVED_SHA256
 
 ### 4. Apply the same checks to software deliveries
 
-In **Ten-move recovery**, a migration estimate rises from **6 to 16 hours**. The team's capacity is **18 hours per week**. The first week's load rises from **18 to 28** and the second week starts at **8**. Relay moves ten authorized one-hour tasks to the second week. Both weeks finish at **18 of 18 hours** and both customer dates hold. The ten hours were reassigned to a different week. [Verified software receipt](evidence/ten-moves.audit.json)
+| Synthetic digital case | Change | Verified plan |
+| --- | --- | --- |
+| **Ten-move recovery** | Migration **6 → 16 hours**, week one **28 / 18 hours**, week two **8 / 18** | **10 hours reassigned** to week two, both weeks at **18 / 18**, both customer dates protected. [Verified software receipt](evidence/ten-moves.audit.json) |
 
 ### See a review avoided
 
-Open **Evidence** and find **Ten moves, one review avoided**. In the same synthetic case with four extra allowed destinations, Relay `c2b2db1` reaches its search limit after 5,000 configurations and opens a review. Relay `679035d` checks 16, completes ten authorized moves and verifies the saved schedule. Each result repeated in six of six runs with the same starting plan, event and permissions. Download the matched [baseline receipt](evidence/version-comparison/results/four-extra-destinations/baseline-1/proof.json) and [candidate receipt](evidence/version-comparison/results/four-extra-destinations/candidate-1/proof.json).
+Open **Reports → Version comparison** and find **Ten moves, one review avoided**. In the same synthetic case with four extra allowed destinations, Relay `c2b2db1` reaches its search limit after 5,000 configurations and opens a review. Relay `679035d` checks 16, completes ten authorized moves and verifies the saved schedule. Each result repeated in six of six runs with the same starting plan, event and permissions. Download the matched [baseline receipt](evidence/version-comparison/results/four-extra-destinations/baseline-1/proof.json) and [candidate receipt](evidence/version-comparison/results/four-extra-destinations/candidate-1/proof.json).
 
 In the **base ten-move case**, both versions saved the same final plan. The median local time from work initiation through readback fell from **126.46 to 76.20 ms (39.7%)** for that case. The [offline comparison guide](evidence/version-comparison/README.md) includes the other cases, replay commands, pinned revisions and verification for all 48 receipts.
 
 ### Explore all 19,704 verified settings
 
-Open **Evidence → Every console configuration tested**. Choose any scenario and any allowed values to compare the two saved outcomes, processing times and downloadable receipts. All 15 scenarios and every selection exposed by this console ran against both engines on fresh SQLite boards. This includes the six Ten-move recovery capacities, the recorded Flask release and the published Textile shift with its simulated outage.
+Open **Reports → All scenario configurations**. Choose any scenario and any allowed values to compare the two saved outcomes, processing times and downloadable receipts. All 15 scenarios and every selection exposed by this console ran against both engines on fresh SQLite boards. This includes the six Ten-move recovery capacities, the recorded Flask release and the published Textile shift with its simulated outage.
 
 The [full results archive](evidence/catalog-comparison.zip) includes each exact configuration, per-event outcomes, inputs and timing samples, plus real-process Stop and re-arm receipts for the default setting of every scenario. The [method and replay guide](evidence/CATALOG-COMPARISON.md) explains the separate timing window, independent ranking check and open-ended import limits.
 
@@ -146,13 +161,8 @@ Relay can keep a valid plan, commit a verified repair or record a review. A revi
 
 A worker claims a job for five seconds. After expiry, a replacement can take over once with a new generation and the old attempt cannot commit. A second expiry leaves the work for review. If a watched worker crashes after commit, the continuous supervisor starts a replacement in the same epoch. Startup verifies the existing receipt, then resumes the queue. A [single injected crash](evidence/supervised-recovery.audit.json) leaves the service listening for a third event after verifying the first two. The proof also records Stop and re-arm. The supervisor permits two quick restarts and resets that allowance after 30 seconds of stable operation. Persistent failure returns a nonzero exit and records the reason. Stop cancels work at the board transaction boundary. A commit already completed before Stop is retained and audit-visible. See [Safety](SAFETY.md) for the local guarantees.
 
-## Reproduce the checks
+## Technical evidence
 
-```sh
-python3 -m relay demo all --output .local/all-cases
-python3 -m unittest discover -s tests
-```
-
-The [verification report](tests/results.json) records 62 technical checks, 12 default scenarios, 24 input variants, 36 live-trigger runs, 36 stalled-worker stop drills and 19,696 planner input combinations. The 20 official Trap Pack inputs were rejected at the source authority boundary, with zero board mutations. The [search summary](evidence/ten-move-search-summary.json) records the verified default, expanded and infeasible ten-move cases. The [earlier comparison](evidence/ten-move-comparison.json) retains timings from the initial expansion of the solver.
+The [saved engineering report](tests/results.json) records 62 core checks, 12 default cases, 24 input variants, 36 live connector runs, 36 real-process Stop drills and 19,696 planner combinations. The 20 official trap inputs were rejected at the source authority boundary with zero board changes. Use **Test all scenarios** above for a fresh report, including the impact checks and all 15 native runs. [Search proof](evidence/ten-move-search-summary.json) · [Early solver benchmark](evidence/ten-move-comparison.json)
 
 [Agent architecture](AGENT.md) · [Safety](SAFETY.md) · [MIT license](LICENSE)

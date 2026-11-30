@@ -43,7 +43,7 @@ The sample takes the first two eligible keys in ASCII order per Apache, JBoss an
 
 ## Reproduce offline
 
-Run these commands from the repository root. **Evidence → Business impact simulation** displays the same calculator. The detail panel lets you select an incident, choose a profile, edit minutes or monthly counts, and download both receipts or your exact calculator inputs.
+Run these commands from the repository root. **Reports → Planning work per incident** displays the same calculator. Open **Monthly incident mix** in Reports to edit incident frequencies. The detail panel lets you select an incident, choose a profile, edit minutes or monthly counts, and download both receipts or your exact calculator inputs.
 
 ```sh
 python3 -m examples.business_impact

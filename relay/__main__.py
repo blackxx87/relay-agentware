@@ -142,6 +142,15 @@ def build_parser():
         if name == "verify":
             action.add_argument("job")
 
+    all_runs = commands.add_parser("test-all", help="run all native scenarios and the offline judge checks")
+    all_runs.add_argument("--output", type=Path, required=True)
+    all_runs.add_argument("--trap", type=Path, help="override the bundled official Trap Pack")
+    own = commands.add_parser("run-plan", help="replay one authorized event through an isolated local supervisor")
+    own.add_argument("--output", type=Path, required=True)
+    own.add_argument("--plan", type=Path, help="input plan JSON")
+    own.add_argument("--event", type=Path, help="authorized event JSON")
+    own.add_argument("--source", default="estimator", help="source channel for the event")
+
     app = commands.add_parser("ui", help="serve the local judge console")
     app.add_argument("--port", type=int, default=8765)
     app.add_argument("--output", type=Path, default=Path(".local/console"))
@@ -155,7 +164,17 @@ def main():
         for key, case in cases().items():
             show({"id": key, **{k: case[k] for k in ("label", "domain", "intro")}})
     elif command == "demo":
-        demo(args)
+        if args.scenario == "all" and args.catalog == CATALOG:
+            from relay.judge import native_scenarios, run_directory
+            native_scenarios(run_directory(args.output, "demo-all-") / "native")
+        else:
+            demo(args)
+    elif command == "test-all":
+        from relay.judge import test_all
+        sys.exit(test_all(args.output, args.trap))
+    elif command == "run-plan":
+        from relay.judge import SAMPLE_EVENT, SAMPLE_PLAN, run_plan
+        sys.exit(run_plan(args.output, args.plan or SAMPLE_PLAN, args.event or SAMPLE_EVENT, args.source))
     elif command == "release-event":
         from relay.inbox import publish
         from relay.releases import archived_release, fetch_release, map_release

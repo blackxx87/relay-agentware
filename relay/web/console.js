@@ -22,12 +22,30 @@ function showView(name) {
     if (button.dataset.show === name) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
   }
-  for (const panel of viewPanels) panel.hidden = !panel.dataset.views.split(" ").includes(name);
+  const report = el("report-view").value;
+  for (const panel of viewPanels) {
+    panel.hidden = !panel.dataset.views.split(" ").includes(name) ||
+      (name === "reports" && panel.dataset.reports && !panel.dataset.reports.split(" ").includes(report));
+  }
+  for (const panel of document.querySelectorAll("[data-impact-view]")) {
+    panel.hidden = panel.dataset.impactView !== report;
+  }
 }
 
 for (const button of viewButtons) {
   button.addEventListener("click", () => showView(button.dataset.show));
 }
+el("report-view").addEventListener("change", () => showView("reports"));
+el("inspect-saved").addEventListener("click", () => {
+  const saved = el("catalog-case");
+  if ([...saved.options].some(item => item.value === field.value)) {
+    saved.value = field.value;
+    saved.dispatchEvent(new Event("change"));
+  }
+  el("report-view").value = "catalog";
+  showView("reports");
+  el("report-view").focus();
+});
 
 async function request(path, body) {
   const options = body ? {
@@ -282,8 +300,10 @@ function timeAfter(clock, minutes) {
 function renderTextile(result) {
   const panel = el("textile-verification");
   panel.hidden = !result;
+  const schedule = el("textile-unchanged");
+  schedule.hidden = !result;
   if (!result) {
-    el("textile-unchanged").open = false;
+    schedule.open = false;
     return;
   }
   setText("textile-machine", result.machine);
@@ -291,13 +311,12 @@ function renderTextile(result) {
   setText("textile-original", result.from_local_shift_time);
   setText("textile-verified", result.to_local_shift_time);
   setText("textile-finish", timeAfter(result.to_local_shift_time, result.duration_minutes));
+  setText("textile-outage-end", timeAfter(result.from_local_shift_time, result.duration_minutes));
   setText("textile-intervals", result.unchanged_machine_assignments + " assignments unchanged · "
     + result.overlaps + " overlaps across " + result.checked_machine_assignments + " intervals");
   el("textile-source").href = result.source;
   setText("textile-source", result.source_credit);
-  setText("textile-simulation", "Simulated one-hour outage " + result.from_local_shift_time + "–" +
-    timeAfter(result.from_local_shift_time, result.duration_minutes) +
-    " · Authorized recovery starts " + result.authorized_starts.join(" and "));
+  setText("textile-simulation", "Permitted recovery starts " + result.authorized_starts.join(" and "));
   el("textile-schedule").replaceChildren(...result.unchanged_schedule.map(row =>
     make("li", row.start + "–" + row.end + " · " + row.task + (row.product ? " · " + row.product : ""))));
 }
@@ -395,21 +414,24 @@ function showState(view) {
   el("protected-dates").hidden = !protectedDates.length;
   if (protectedDates.length) setText("protected-dates", "Dates kept: " + protectedDates.join(" · "));
 
-  const stageEvents = ["observed", "decided", "board_committed", "readback"];
-  const progress = el("stages");
-  progress.hidden = !view.scenario;
-  const applyLabel = decision?.outcome === "review" ? "Record review" : "Apply";
-  if (progress.children[2].textContent !== applyLabel) progress.children[2].textContent = applyLabel;
-  let firstOpen = false;
-  for (const [index, item] of [...progress.children].entries()) {
-    const complete = jobEvents.some(entry => entry.action === stageEvents[index]);
-    const checkFailed = index === 3 && receipt && !verified;
-    const step = checkFailed ? "check" : complete ? "done" : !firstOpen && killed ? "stopped"
-      : !firstOpen && running ? "current" : "";
-    item.dataset.state = step;
-    if (step === "current") item.setAttribute("aria-current", "step");
-    else item.removeAttribute("aria-current");
-    if (!complete) firstOpen = true;
+  const stageStatus = [
+    events.some(entry => entry.action === "queued"), Boolean(decision),
+    jobEvents.some(entry => entry.action === "board_committed"), Boolean(verified),
+  ];
+  for (const id of ["stages", "evidence-stages"]) {
+    const progress = el(id);
+    progress.hidden = !view.scenario;
+    const applyLabel = decision?.outcome === "review" ? "Record review" : id === "stages" ? "Apply" : "Save";
+    if (progress.children[2].textContent !== applyLabel) progress.children[2].textContent = applyLabel;
+    const current = stageStatus.indexOf(false);
+    for (const [index, item] of [...progress.children].entries()) {
+      const state = index === 3 && receipt && !verified && !running ? "check"
+        : stageStatus[index] ? "done" : index === current && killed ? "stopped"
+        : index === current && running ? "current" : "";
+      item.dataset.state = state;
+      if (state === "current") item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    }
   }
   setText("decision-hint", decision ? "Source " + decision.source_version + " · " + decision.outcome : "Source, options and commitments");
   setText("audit-hint", events.length ? events.length + " recorded events" : "Waiting for a run");
@@ -806,6 +828,8 @@ function installImpact(model) {
   });
   el("textile-impact-link").addEventListener("click", event => {
     event.preventDefault();
+    el("report-view").value = "impact";
+    showView("reports");
     el("business-impact").scrollIntoView({block:"start"});
     el("impact-title").focus({preventScroll:true});
     if (selected.value === textileCase) {
@@ -824,6 +848,10 @@ function installImpact(model) {
     recalculate();
   });
   renderImpact(model.initial);
+  const central = model.initial.labor;
+  setText("textile-work-total", central.ordinary + " → " + central.relay + " person-minutes · " +
+    central.difference + " saved");
+  el("textile-work").hidden = false;
   setText("impact-status", "");
 }
 
@@ -898,6 +926,7 @@ async function start() {
     option.value = key;
     groups.get(groupLabel).append(option);
   }
+  field.value = textileCase;
   renderInputs();
   field.addEventListener("change", () => {
     renderInputs();

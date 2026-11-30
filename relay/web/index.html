@@ -12,7 +12,7 @@
   <a class="skip" href="#main">Skip to results</a>
   <header class="top">
     <div class="wrap bar">
-      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Vertrix <small>Ecosystem</small></span></div>
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Relay <small>by Vertrix Ecosystem</small></span></div>
       <div class="controls">
         <span id="agent-status" class="status" role="status">Connecting</span>
         <button id="stop" class="stop" disabled><span aria-hidden="true"></span> Stop agent</button>
@@ -22,30 +22,48 @@
   <main id="main" class="wrap" tabindex="-1">
     <nav class="views" aria-label="Console views">
       <button type="button" data-show="run" aria-current="true">Run</button>
-      <button type="button" data-show="scenarios">Scenarios</button>
       <button type="button" data-show="evidence">Evidence</button>
+      <button type="button" data-show="scenarios">Scenarios</button>
+      <button type="button" data-show="reports">Reports</button>
     </nav>
-    <section class="intro" aria-labelledby="title" data-views="run scenarios">
+    <section class="textile-feature judge-start" aria-labelledby="title" data-views="run">
       <div>
-        <h1 id="title">Relay</h1>
-        <p>Recover delivery plans when capacity, dependencies or approvals change</p>
+        <p class="domain">WATCH ONE AUTONOMOUS RUN · MAQ118</p>
+        <h1 id="title">Can this shift finish after a machine outage?</h1>
+        <p>Start with a published schedule and a simulated one-hour outage. Relay checks the available slots and verifies its saved repair.</p>
       </div>
+      <button id="run-textile" type="button" class="primary" disabled>Run textile shift</button>
+    </section>
+    <section class="case-tools" aria-label="Scenario and stop controls" data-views="run scenarios">
       <div class="selector">
         <label for="scenario">Scenario</label>
         <div class="run-controls">
           <select id="scenario" disabled></select>
-          <button id="run" class="primary" disabled data-views="run">Run scenario</button>
+          <button id="run" class="secondary" disabled data-views="run">Run now</button>
+          <button id="kill" class="secondary" disabled data-views="run">Start stop drill</button>
+          <button id="inspect-saved" type="button" class="secondary">Inspect saved evidence</button>
         </div>
         <p class="dataset" id="dataset">Synthetic sandbox data</p>
-        <button id="kill" class="secondary drill" disabled data-views="run">Start stop drill</button>
       </div>
     </section>
-    <section class="textile-feature" aria-labelledby="textile-feature-title" data-views="run">
-      <div>
-        <h2 id="textile-feature-title">Textile shift</h2>
-        <p>Published MAQ118 schedule from Zenodo · Simulated machine outage</p>
+    <details class="case-tools judge-command" data-views="run">
+      <summary>Test all scenarios or run your own plan</summary>
+      <div class="detail-content">
+        <p><strong>Test all scenarios</strong> · <code>python3 -m relay test-all --output .local/judge</code></p>
+        <p><strong>Run your own plan</strong> · <code>python3 -m relay run-plan --output .local/judge</code></p>
       </div>
-      <button id="run-textile" type="button" class="primary" disabled>Run textile shift</button>
+    </details>
+    <section class="case-tools" data-views="reports" hidden>
+      <div class="selector">
+        <label for="report-view">Report</label>
+        <select id="report-view">
+          <option value="impact">Planning work per incident</option>
+          <option value="monthly">Monthly incident mix</option>
+          <option value="versions">Version comparison</option>
+          <option value="catalog">All scenario configurations</option>
+          <option value="verification">Verification suite</option>
+        </select>
+      </div>
     </section>
     <p id="alert" class="alert" role="alert" hidden></p>
     <section class="result" aria-labelledby="result-title" data-views="run">
@@ -72,41 +90,48 @@
     <section class="result evidence-result" aria-labelledby="evidence-title" data-views="evidence" hidden>
       <h2 id="evidence-title" tabindex="-1">Run evidence</h2>
       <p id="evidence-outcome" class="summary" aria-live="polite">Run a scenario to generate a receipt</p>
+      <ol id="evidence-stages" class="stages" aria-label="Execution progress" hidden>
+        <li>Event</li><li>Decide</li><li>Save</li><li>Verify</li>
+      </ol>
       <p id="evidence-revision" class="evidence-note" hidden></p>
       <p id="evidence-stop" class="evidence-note" hidden></p>
       <section id="textile-verification" class="textile-verification" aria-labelledby="textile-verification-title" hidden>
-        <h3 id="textile-verification-title">Verified shift result</h3>
-        <dl>
-          <div><dt>Machine</dt><dd id="textile-machine"></dd></div>
-          <div><dt>Operation</dt><dd id="textile-operation"></dd></div>
-          <div><dt>Original start</dt><dd id="textile-original"></dd></div>
-          <div><dt>Verified start</dt><dd id="textile-verified"></dd></div>
-          <div><dt>Scheduled finish</dt><dd id="textile-finish"></dd></div>
-        </dl>
+        <h3 id="textile-verification-title"><span id="textile-machine"></span> shift timeline</h3>
+        <p id="textile-operation" class="evidence-note"></p>
+        <div class="shift-timeline">
+          <div class="outage-window"><strong>Original slot · simulated outage</strong>
+            <p><span id="textile-original"></span>–<span id="textile-outage-end"></span></p></div>
+          <div class="moved-window"><strong>Verified assignment</strong>
+            <p><span id="textile-verified"></span>–<span id="textile-finish"></span></p></div>
+        </div>
         <p id="textile-intervals"></p>
         <p class="evidence-note">Published schedule · <a id="textile-source"></a></p>
         <p class="evidence-note" id="textile-simulation"></p>
-        <p class="evidence-note"><a id="textile-impact-link" href="#business-impact">Compare planning work for this shift</a></p>
-        <details id="textile-unchanged">
-          <summary>Assignments at their original times</summary>
-          <ul id="textile-schedule" class="detail-content"></ul>
-        </details>
+        <div class="shift-work" id="textile-work" hidden>
+          <div><span>Estimated planning work per incident</span><strong id="textile-work-total"></strong></div>
+          <a id="textile-impact-link" href="#business-impact">Compare planning work for this shift</a>
+        </div>
       </section>
       <div class="proof-actions" id="proof-actions" hidden>
         <a id="proof-download" href="/api/proof" download="relay-audit.json">Download audit proof</a>
         <code id="proof-head"></code>
       </div>
+      <details id="textile-unchanged" hidden>
+          <summary>Assignments at their original times</summary>
+          <ul id="textile-schedule" class="detail-content"></ul>
+      </details>
     </section>
-    <section id="business-impact" class="result evidence-result" aria-labelledby="impact-title" data-views="evidence" hidden>
+    <section id="business-impact" class="result evidence-result" aria-labelledby="impact-title" data-views="reports" data-reports="impact monthly" hidden>
       <h2 id="impact-title" tabindex="-1">Business impact simulation</h2>
       <p class="summary">Compare an assisted planner and Relay on the same incidents. The work estimates use editable active minutes.</p>
       <form id="impact-form">
         <div class="input-fields impact-selectors">
-          <div class="input-field"><label for="impact-case">Incident</label><select id="impact-case" disabled></select></div>
+          <div class="input-field" data-impact-view="impact"><label for="impact-case">Incident</label><select id="impact-case" disabled></select></div>
           <div class="input-field"><label for="impact-preset">Assumption profile</label><select id="impact-preset" disabled></select></div>
         </div>
         <p id="impact-status" role="status">Loading the saved simulation</p>
         <div id="impact-results" hidden>
+          <div class="impact-incident" data-impact-view="impact">
           <p id="impact-basis" class="evidence-note"></p>
           <dl class="impact-metrics">
             <div><dt>Ordinary procedure</dt><dd id="impact-ordinary"></dd></div>
@@ -135,9 +160,9 @@
               <button id="impact-export" class="secondary" type="button">Download inputs for offline replay</button>
             </div>
           </details>
-          <details>
-            <summary>Model an incident mix for one month</summary>
-            <div class="detail-content">
+          </div>
+          <section class="impact-month" data-impact-view="monthly" hidden aria-labelledby="impact-month-title">
+              <h3 id="impact-month-title">Model an incident mix for one month</h3>
               <p id="impact-period"></p>
               <p id="impact-period-range"></p>
               <ul id="impact-period-operations"></ul>
@@ -145,13 +170,12 @@
                 <summary>Edit incident counts</summary>
                 <div class="detail-content"><div class="input-fields" id="impact-counts"></div></div>
               </details>
-            </div>
-          </details>
+          </section>
           <button class="secondary" type="submit">Recalculate estimates</button>
         </div>
       </form>
     </section>
-    <section id="version-comparison" class="result evidence-result" aria-labelledby="comparison-title" data-views="evidence" hidden>
+    <section id="version-comparison" class="result evidence-result" aria-labelledby="comparison-title" data-views="reports" data-reports="versions" hidden>
       <h2 id="comparison-title">Ten moves, one review avoided</h2>
       <p class="summary">An additional case with four extra permitted destinations. Both versions received the same plan, event and permissions. Each outcome repeated in all six runs.</p>
 
@@ -184,7 +208,7 @@
         </div>
       </details>
     </section>
-    <section id="catalog-evidence" class="result evidence-result" aria-labelledby="catalog-evidence-title" data-views="evidence" hidden>
+    <section id="catalog-evidence" class="result evidence-result" aria-labelledby="catalog-evidence-title" data-views="reports" data-reports="catalog" hidden>
       <h2 id="catalog-evidence-title">Every console configuration tested</h2>
       <p id="catalog-coverage" class="summary" aria-live="polite">Loading comparison</p>
       <details id="catalog-explorer">
@@ -247,7 +271,7 @@
           <div id="audit"><p>Tool calls and receipts appear here as they happen</p></div>
         </div>
       </details>
-      <details data-views="evidence" hidden>
+      <details data-views="reports" data-reports="verification" open hidden>
         <summary><span>Verification suite</span><small id="suite-hint">Scenarios, control tests and Trap Pack</small></summary>
         <div id="suite" class="detail-content"><p>Run the test suite to regenerate its evidence</p></div>
       </details>

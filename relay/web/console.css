@@ -312,3 +312,37 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 
 #impact-run-proof { margin: .65rem 0; }
 #impact-run-head { overflow-wrap: anywhere; }
+
+.judge-start { margin-top: 1.25rem; padding: clamp(1.1rem, 3vw, 2rem); gap: 1rem; }
+.judge-start > div { flex: 1 1 29rem; }
+.judge-start h1 { max-width: 45rem; font-size: clamp(1.8rem, 4vw, 3.6rem); line-height: 1.06; margin: .35rem 0; }
+.judge-start p:not(.domain) { max-width: 40rem; }
+.judge-start .primary { flex: 0 0 auto; }
+.case-tools { margin: .9rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .75rem; }
+.case-tools .run-controls { flex-wrap: wrap; }
+.case-tools label, .case-tools select { max-width: 100%; }
+.shift-timeline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .85rem 0; }
+.shift-timeline > div { border: 1px solid var(--line); border-radius: .7rem; padding: .7rem .85rem; background: #141e38; }
+.shift-timeline strong { font-size: .83rem; color: var(--muted); }
+.shift-timeline p { margin-top: .23rem; font-weight: 780; font-variant-numeric: tabular-nums; font-size: clamp(1.2rem, 4vw, 1.85rem); }
+.shift-timeline .outage-window { border-inline-start: 3px solid var(--warn); }
+.shift-timeline .moved-window { border-inline-start: 3px solid var(--good); }
+.shift-work { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.2rem; padding: .75rem .9rem; margin: .75rem 0; border: 1px solid #405c71; background: #151e38; border-radius: .7rem; }
+.shift-work span, .shift-work strong { display: block; }
+.shift-work span { font-size: .78rem; color: var(--muted); }
+.shift-work strong { padding-top: .2rem; font-size: 1rem; }
+.impact-incident > details, .impact-month { margin-top: .8rem; }
+.impact-month > details { margin-top: .7rem; }
+.views { flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .judge-start .primary { width: 100%; }
+  .shift-timeline { grid-template-columns: minmax(0, 1fr); }
+  .views > button { flex: 1 0 42%; max-width: none; }
+}
+
+.judge-command { padding: 0; }
+
+#textile-unchanged { margin-top: .8rem; }
+@media (min-width: 370px) and (max-width: 520px) {
+  .views > button { flex: 1 0 22%; padding-inline: .35rem; font-size: .78rem; }
+}
