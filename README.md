@@ -6,6 +6,8 @@ Built by Vertrix Ecosystem for Agentware 2026 · Open Track.
 
 ## Start here — Try Relay
 
+[Watch the 2:52 demo on YouTube](https://youtu.be/W5g95i0xLZk)
+
 Python 3.11 or newer is the only prerequisite. The console works offline and uses no accounts, API keys or package installation.
 
 ```sh
