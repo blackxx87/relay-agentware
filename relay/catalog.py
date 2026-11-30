@@ -1,0 +1,36 @@
+"""Read reproducible sandbox configurations and start a separate case board."""
+
+import json
+from pathlib import Path
+
+CATALOG = Path(__file__).resolve().parents[1] / "examples" / "scenarios.json"
+INPUT_LIMIT = 32_768
+
+
+def cases(path=CATALOG):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def read_input(path, as_text=False):
+    with Path(path).open("rb") as stream:
+        raw = stream.read(INPUT_LIMIT + 1)
+    if len(raw) > INPUT_LIMIT:
+        raise ValueError("observation is larger than 32 KiB")
+    text = raw.decode("utf-8")
+    if as_text:
+        return text
+    return json.loads(text, parse_constant=lambda value: invalid_constant(value),
+                      object_pairs_hook=unique_object)
+
+
+def invalid_constant(value):
+    raise ValueError(f"{value} is not a JSON value")
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate field {key!r}")
+        result[key] = value
+    return result
