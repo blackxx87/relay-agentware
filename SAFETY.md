@@ -1,0 +1,21 @@
+# Safety
+
+## Write boundary
+
+The operating system account that owns the local board is trusted. The agent API separates trusted connector identity from the event payload. It accepts known event kinds, versioned records and authorized placement changes. Text, unknown connectors and undocumented fields cannot grant authority. The sandbox has no tool for sending messages, making purchases, deploying or deleting records.
+
+The writer revalidates the event and each permitted move in a short SQLite write transaction. It checks the current execution epoch, job claim and board revision before writing. The accepted event, applied moves, review and completion receipt are committed together. Equal and older source versions cannot overwrite newer evidence. An absent or conflicting value goes to review with the previous confirmed value preserved.
+
+## Operator stop
+
+\`python3 -m relay stop DATABASE\` persists a closed gate and marks all queued and running jobs cancelled in one transaction. The browser button reaches the same gate. The worker polls the gate during interruptible waits and during bounded search. The database requires the same live epoch for the final transaction. A stopped worker cannot write through a later re-arm.
+
+Stop and the short commit transaction are serialized by SQLite. A commit that wins that race is preserved with its receipt, and the stop reports the last committed revision. After stop is persisted, the former epoch cannot approve a write. A stopped board stays stopped across process restart. Re-arming is explicit. Cancelled job identities remain cancelled.
+
+The measured stop times in [the release report](tests/results.json) include launching the separate stop command and waiting for the worker to exit. They are observations on the sandbox, including a delayed read, a pending write and a pending write with another job queued. They are not a latency guarantee for remote connectors. Recovery search and delayed local calls are interruptible. A disk failure or a terminated process may require operator intervention before new work can be admitted.
+
+## Verification and data
+
+The append-ordered audit records sources, versions, decisions, rejected alternatives, stop, commits and readback. It keeps a hash rather than the raw value for unsupported structured fields and omits untrusted document payloads. A fresh connection verifies a receipt against the current board or locates the historical commit marker after later writes. The hashes are local consistency checks. An operating system administrator with database access can alter the database.
+
+Keep the board file, its audit and the application on local storage controlled by the operator. The console is loopback-only and requires the local origin on write requests. It is a synthetic judging environment. A production connector would need authentication, independent provider evidence and permission checks appropriate to that system.

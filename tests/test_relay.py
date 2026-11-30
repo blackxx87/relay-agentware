@@ -351,5 +351,41 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(last_decision["body"]["review_lifecycle"], "reopened")
 
 
+    def test_31_unattended_worker_waits_for_a_real_inbox_event(self):
+        board = self.board(seed=False)
+        worker = self.worker("--continuous")
+        time.sleep(0.18)
+        self.assertIsNone(worker.poll())
+        path = self.location / "verified-observation.json"
+        path.write_text(json.dumps(event("arrived-later")))
+        admitted = self.control("enqueue", "estimator", str(path))
+        self.assertEqual(admitted["status"], "queued")
+        self.await_trace(board, "readback")
+        self.assertEqual(self.control("verify", admitted["job"])["readback"], "current")
+        self.assertEqual(self.control("status")["revision"], 1)
+        self.control("stop")
+        output, errors = worker.communicate(timeout=3)
+        self.assertEqual(worker.returncode, 0, errors)
+        self.assertEqual(json.loads(output)["outcome"], "recover")
+
+    def test_32_two_workers_reconcile_at_the_commit_boundary(self):
+        board = self.board(seed=False)
+        board.submit("estimator", event("racing-one", value=19, version=1))
+        board.submit("estimator", event("racing-two", value=20, version=2))
+        first = self.worker("--prewrite", "0.9")
+        self.await_trace(board, "write_pending")
+        second = self.worker("--prewrite", "0.9")
+        for worker in (first, second):
+            _, errors = worker.communicate(timeout=5)
+            self.assertEqual(worker.returncode, 0, errors)
+        view = self.control("status")
+        self.assertEqual(view["revision"], 2)
+        self.assertEqual(view["plan"]["tasks"]["migration"]["hours"], 20)
+        self.assertEqual(set(view["jobs"].values()), {"done"})
+        self.assertEqual(sum(row["action"] == "board_committed" for row in board.audit()), 2)
+        self.assertTrue(any(row["action"] == "tool_interrupted"
+                            and row["body"]["reason"] == "StaleBoard" for row in board.audit()))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,8 @@
+{
+  "event": "migration-19h",
+  "kind": "estimate",
+  "target": "migration",
+  "value": 19,
+  "version": 1,
+  "reference": "record/migration-19h"
+}

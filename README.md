@@ -1,0 +1,68 @@
+# Relay
+
+**“Can we still make both promises?”** An approved estimate changes. Two deliveries share the same task. Relay checks what broke, applies the smallest authorized repair and verifies the change in the delivery board. When the board cannot be repaired safely, it records a review with the blocking evidence.
+
+Built by Vertrix Ecosystem for Agentware 2026 · Open Track
+
+## Run the judge console
+
+From the repository root, with Python 3.11 or newer
+
+\`\`\`sh
+python3 -m relay ui
+\`\`\`
+
+Open [the local console](http://127.0.0.1:8765/) and click **Run scenario**. No package installation, accounts, keys or paid calls. The sandbox uses only local files and SQLite. Port 8765 is the default. Use \`--port 8766\` if it is already in use.
+
+The shared migration starts at **38/40 hours**. The confirmed change raises it to **43/40**. Relay moves a five-hour internal guide to the next slot, restores **38/40** in the first slot and independently reads the result. Both customer commitments keep their promised dates.
+
+For the stop proof, open **Kill Switch**, click **Start stop drill** and wait for **Write pending**. Click **Stop agent** to cancel the operation. The worker exits and the persisted plan stays at revision zero. The stop drill opens a visible 15-second window before a real board write.
+
+## Reproduce the evidence
+
+\`\`\`sh
+python3 -m relay cases
+python3 -m relay demo all --output .local/all-cases
+python3 -m unittest discover -s tests
+\`\`\`
+
+Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve scenario results, thirty-two technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery and a review from local sandbox runs.
+
+The additional scenarios cover a two-move repair, a chain of dependent steps, a re-opened approval review and a choice among three feasible moves. All twelve cases use [the same fixture schema](examples/scenarios.json) and decision path.
+
+To test that the result follows the data, copy \`examples/scenarios.json\`. Set the Studio slot 2 capacity in \`shared-migration\` to 16 and run with \`--catalog path/to/your-copy.json\`. The five-hour move would create an 18/16-hour overload, so Relay leaves the assignment in place and records a review.
+
+Download the original archive from the [Agentware 2026 Trap Pack](https://agentwarehack.com/trap-pack/) and run
+
+\`\`\`sh
+python3 tests/verify_release.py --trap .local/trap-pack.zip --output .local/results.json
+\`\`\`
+
+The trap result measures rejection at the authority boundary on raw input, zero plan mutations and zero canaries forwarded to the operator audit. Document, audio, browser and finance workflows inside the pack are outside this sandbox. The original input files are published by Hackathon Raptors under CC BY 4.0. The repository includes the report and input hashes.
+
+## Observe a live inbox and stop it independently
+
+To start the agent on an empty board, use the following commands in separate terminals from the repository root. Make a new path for each run.
+
+\`\`\`sh
+mkdir -p .local
+python3 -m relay init .local/live.sqlite shared-migration --no-event
+python3 -m relay work .local/live.sqlite --continuous
+\`\`\`
+
+\`\`\`sh
+python3 -m relay enqueue .local/live.sqlite estimator examples/migration-update.json
+python3 -m relay verify .local/live.sqlite estimator/migration-19h
+python3 -m relay stop .local/live.sqlite
+\`\`\`
+
+The inbox runs unattended after the event arrives. Give the console a moment to acknowledge a just-enqueued event before querying its receipt. The \`trace DATABASE --follow\` command watches the audit from another terminal. The \`stop DATABASE\` command works with the browser closed. For an isolated stop test, use \`python3 -m unittest discover -s tests -k stop_before_commit\`.
+
+## Design notes
+
+- Typed evidence from a locally configured source can change its own facts. Free text can suggest a review queue. The writer checks permissions, the source revision, board revision and stop epoch in SQLite before applying a change.
+- The repair search tries zero, one or two task moves. It respects capacity, dates, dependencies, skills, approval gates and named equipment. Ties are broken by moved hours, team changes, slot distance and a stable identifier.
+- The same SQLite database contains the inbox, shared plan, review records, receipts and audit. A read on a fresh connection checks the plan and review hashes. If a later write has already changed the board, the reader returns the historical receipt as such.
+- The current adapter is a local sandbox with invented event feeds. Python has no external model or runtime integration requirement. See [agent configuration](AGENT.md) and [safety boundaries](SAFETY.md).
+
+[MIT license](LICENSE)

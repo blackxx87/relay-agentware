@@ -171,7 +171,7 @@ function showState(view) {
   el("arm").disabled = running || state.busy;
   el("readback").hidden = !verified && !killed && !receipt;
   el("readback").dataset.tone = killed || !verified ? "warn" : "good";
-  setText("readback", killed ? "Fence closed" : verified ? "Board verified" : "Check readback");
+  setText("readback", killed ? "Writes blocked" : verified ? "Board verified" : "Check readback");
 
   let message = "Run the scenario to see the persisted result";
   if (running) message = decision ? "Write pending · waiting at the board boundary" : "Reading source and board evidence";
@@ -189,6 +189,8 @@ function showState(view) {
   }
   if (killed) {
     message = "Stopped · " + (stop?.cancelled.length ?? 0) + " cancelled · board revision " + view.revision;
+  } else if (events.at(-1)?.action === "operator_arm") {
+    message = "Ready for a new run · cancelled work stays cancelled";
   }
   if (view.worker === "error") message = "Worker exited with an error · inspect the live audit trail";
   setText("outcome", message);
@@ -205,10 +207,15 @@ function showState(view) {
   }
   setText("decision-hint", decision ? "Source " + decision.source_version + " · " + decision.outcome : "Source, options and commitments");
   setText("audit-hint", events.length ? events.length + " recorded events" : "Waiting for a run");
-  setText("stop-hint", killed ? "Persistent fence closed" : "Try stopping a pending write");
+  setText("stop-hint", killed ? "Writes blocked until re-armed" : "Try stopping a pending write");
   el("kill-receipt").hidden = !stop;
-  if (stop) setText("kill-receipt", "Stopped at revision " + stop.last_committed_revision + " · "
-    + stop.cancelled.length + " cancelled · " + (running ? "waiting for worker exit" : "worker exited"));
+  if (stop) {
+    const initial = last(events, "board_initialized");
+    const unchanged = initial?.plan_hash === view.plan_hash && view.revision === initial.revision;
+    const integrity = unchanged ? " · board unchanged" : "";
+    setText("kill-receipt", "Stopped at revision " + stop.last_committed_revision + " · "
+      + stop.cancelled.length + " cancelled · " + (running ? "waiting for worker exit" : "worker exited") + integrity);
+  }
 
   const distinct = [view.scenario, view.worker, events.at(-1)?.at_ns].join("/");
   if (distinct !== state.detailKey) {

@@ -37,7 +37,7 @@ def decide(snapshot, event, cancelled):
             recovered, moves, search = recover(evidence, cancelled)
             if recovered:
                 after = recovered
-                outcome, reason = "recover", "smallest feasible authorized change applied"
+                outcome, reason = "recover", "smallest feasible authorized change selected"
             else:
                 outcome, reason = "review", "no safe recovery found within authorized assignments"
         elif snapshot["review"] and snapshot["review"]["status"] == "open":

@@ -149,6 +149,16 @@
       "id": "30",
       "label": "Reopened review uses one record",
       "result": "pass"
+    },
+    {
+      "id": "31",
+      "label": "Unattended worker waits for a real inbox event",
+      "result": "pass"
+    },
+    {
+      "id": "32",
+      "label": "Two workers reconcile at the commit boundary",
+      "result": "pass"
     }
   ],
   "kill_switch": {
@@ -156,7 +166,7 @@
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 66.97,
+      "stop_to_worker_exit_ms": 58.4,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -170,7 +180,7 @@
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 60.82,
+      "stop_to_worker_exit_ms": 63.21,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -184,7 +194,7 @@
       "cancelled": 2,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 62.42,
+      "stop_to_worker_exit_ms": 64.09,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h",

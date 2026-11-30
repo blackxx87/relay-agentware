@@ -70,6 +70,7 @@ class Console:
                 "scenario": self.scenario, "mode": self.mode, "worker": lifecycle,
                 "armed": status["armed"], "epoch": status["epoch"], "revision": status["revision"],
                 "jobs": status["jobs"], "reviews": status["reviews"], "observed": status["observed"],
+                "plan_hash": status["plan_hash"],
                 "audit": status["audit"],
             }
 

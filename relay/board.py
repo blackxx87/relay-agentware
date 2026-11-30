@@ -311,6 +311,7 @@ class Board:
             plan = json.loads(state["plan"])
             view = {"revision": state["revision"], "epoch": state["epoch"],
                     "armed": bool(state["armed"]), "plan": plan, "observed": inspect(plan),
+                    "plan_hash": digest(plan),
                     "reviews": {row["topic"]: row["status"] for row in
                                 db.execute("SELECT topic,status FROM reviews ORDER BY topic")},
                     "jobs": {r["job"]: r["status"] for r in db.execute("SELECT job,status FROM inbox")}}

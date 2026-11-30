@@ -1,0 +1,217 @@
+[
+  {
+    "seq": 1,
+    "at_ns": 1796006504442851000,
+    "action": "board_initialized",
+    "job": null,
+    "body": {
+      "plan_hash": "188c380ee753f8cf7c9a725764b2bb81fe2f136f3bf2a6349f8f51942e76d422",
+      "revision": 0
+    }
+  },
+  {
+    "seq": 2,
+    "at_ns": 1796006504445831000,
+    "action": "queued",
+    "job": "scheduler/press-booked",
+    "body": {
+      "digest": "17460cdc191f53ec7dd02d8744c700d2224b403521003638a29f3cda80f5af8e",
+      "kind": "availability",
+      "reference": "record/press-booked",
+      "source": "scheduler",
+      "target": "Press/1",
+      "version": 1
+    }
+  },
+  {
+    "seq": 3,
+    "at_ns": 1796006504448427000,
+    "action": "claimed",
+    "job": "scheduler/press-booked",
+    "body": {
+      "epoch": 1
+    }
+  },
+  {
+    "seq": 4,
+    "at_ns": 1796006504451212000,
+    "action": "reading",
+    "job": "scheduler/press-booked",
+    "body": {
+      "attempt": 1,
+      "topic": "availability/Press/1"
+    }
+  },
+  {
+    "seq": 5,
+    "at_ns": 1796006504455042000,
+    "action": "observed",
+    "job": "scheduler/press-booked",
+    "body": {
+      "plan_hash": "188c380ee753f8cf7c9a725764b2bb81fe2f136f3bf2a6349f8f51942e76d422",
+      "reference": "record/press-booked",
+      "revision": 0,
+      "source": "scheduler",
+      "source_version": 1,
+      "value": 4
+    }
+  },
+  {
+    "seq": 6,
+    "at_ns": 1796006504458783000,
+    "action": "decided",
+    "job": "scheduler/press-booked",
+    "body": {
+      "affected_commitments": [
+        "Printed order"
+      ],
+      "after": {
+        "commitments": {
+          "Printed order": {
+            "finish": 1,
+            "promised": 1
+          }
+        },
+        "equipment": {
+          "Press/1": {
+            "limit": 4,
+            "used": 10
+          }
+        },
+        "issues": [
+          "Press/1: 10/4h equipment capacity"
+        ],
+        "load": {
+          "Print/1": {
+            "limit": 16,
+            "used": 10
+          },
+          "Print/2": {
+            "limit": 16,
+            "used": 0
+          }
+        }
+      },
+      "before": {
+        "commitments": {
+          "Printed order": {
+            "finish": 1,
+            "promised": 1
+          }
+        },
+        "equipment": {
+          "Press/1": {
+            "limit": 10,
+            "used": 10
+          }
+        },
+        "issues": [],
+        "load": {
+          "Print/1": {
+            "limit": 16,
+            "used": 10
+          },
+          "Print/2": {
+            "limit": 16,
+            "used": 0
+          }
+        }
+      },
+      "impact": {
+        "commitments": {
+          "Printed order": {
+            "finish": 1,
+            "promised": 1
+          }
+        },
+        "equipment": {
+          "Press/1": {
+            "limit": 4,
+            "used": 10
+          }
+        },
+        "issues": [
+          "Press/1: 10/4h equipment capacity"
+        ],
+        "load": {
+          "Print/1": {
+            "limit": 16,
+            "used": 10
+          },
+          "Print/2": {
+            "limit": 16,
+            "used": 0
+          }
+        }
+      },
+      "moves": [],
+      "outcome": "review",
+      "reason": "no safe recovery found within authorized assignments",
+      "review_lifecycle": "opened",
+      "review_route": {
+        "label": "equipment",
+        "margin": 3.178
+      },
+      "search": {
+        "checked": 1,
+        "rejected": [
+          {
+            "issues": [
+              "Press/1: 6/4h equipment capacity"
+            ],
+            "moves": [
+              [
+                "test-run",
+                "Print",
+                2
+              ]
+            ]
+          }
+        ]
+      },
+      "source_reference": "record/press-booked",
+      "source_version": 1
+    }
+  },
+  {
+    "seq": 7,
+    "at_ns": 1796006504462010000,
+    "action": "write_pending",
+    "job": "scheduler/press-booked",
+    "body": {
+      "attempt": 1,
+      "revision": 0
+    }
+  },
+  {
+    "seq": 8,
+    "at_ns": 1796006504466313000,
+    "action": "board_committed",
+    "job": "scheduler/press-booked",
+    "body": {
+      "job": "scheduler/press-booked",
+      "moves": [],
+      "outcome": "review",
+      "plan_hash": "20d7583830e94c5b1d2aaaeecfdcc5c1e69d46b6e7af66855bd3507629fc9507",
+      "review_hash": "714f0177c83a2bb5b8fc66feec46f53374292059d5d1dda54c0aea553c8a1e95",
+      "revision": 1,
+      "status": "committed"
+    }
+  },
+  {
+    "seq": 9,
+    "at_ns": 1796006504468485000,
+    "action": "readback",
+    "job": "scheduler/press-booked",
+    "body": {
+      "job": "scheduler/press-booked",
+      "moves": [],
+      "observed_revision": 1,
+      "outcome": "review",
+      "plan_hash": "20d7583830e94c5b1d2aaaeecfdcc5c1e69d46b6e7af66855bd3507629fc9507",
+      "readback": "current",
+      "revision": 1,
+      "status": "committed"
+    }
+  }
+]
