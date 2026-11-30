@@ -180,8 +180,7 @@ class Board:
             self.log(db, "queued", job, details)
             return {"job": job, "status": "queued"}
 
-    @staticmethod
-    def requeue_expired(db, epoch, now, worker_pid=None):
+    def requeue_expired(self, db, epoch, now, worker_pid=None):
         expired = db.execute(
             "SELECT inbox.job, claims.generation FROM inbox LEFT JOIN claims USING(job) "
             "WHERE inbox.epoch=? AND inbox.status='running' "
