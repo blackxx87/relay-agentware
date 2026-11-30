@@ -1,5 +1,6 @@
 const el = id => document.getElementById(id);
 const field = el("scenario");
+const textileCase = "textile-shift";
 const state = { cases: {}, busy: false, latest: null, detailKey: "", offline: false, actionError: null };
 
 function make(tag, text, className) {
@@ -102,11 +103,11 @@ function renderInputs() {
     fields.push(group);
   }
   setText("input-hint", fields.length ? fields.length + (fields.length === 1 ? " adjustable input" : " adjustable inputs") : "Fixed public record");
-  if (!fields.length) fields.push(make("p", "This case replays a fixed public release"));
+  if (!fields.length) fields.push(make("p", "This case uses a fixed public record"));
   el("input-fields").replaceChildren(...fields);
 }
 
-function runScenario(mode) {
+async function runScenario(mode) {
   const form = el("scenario-inputs");
   if (!form.checkValidity()) {
     showView("scenarios");
@@ -119,7 +120,12 @@ function runScenario(mode) {
   showView("run");
   el("decision-panel").open = false;
   el("audit-panel").open = false;
-  doAction("/api/run", {scenario: field.value, mode, inputs});
+  const scenario = field.value;
+  const started = await doAction("/api/run", {scenario, mode, inputs});
+  if (started && scenario === textileCase && mode === "normal") {
+    showView("evidence");
+    el("evidence-title").focus();
+  }
 }
 
 function renderMetrics(decision, current, origin, verified, armed) {
@@ -185,7 +191,7 @@ function renderDecision(decision, stateView, inputs) {
     make("p", decision.reason[0].toUpperCase() + decision.reason.slice(1)),
   ];
   const provenance = last(stateView.audit ?? [], "source_provenance");
-  if (provenance) {
+  if (provenance?.record?.html_url) {
     const link = make("a", provenance.record.html_url);
     link.href = provenance.record.html_url;
     link.rel = "noopener noreferrer";
@@ -262,6 +268,27 @@ function renderAudit(entries) {
   box.replaceChildren(list);
 }
 
+function renderTextile(result) {
+  const panel = el("textile-verification");
+  panel.hidden = !result;
+  if (!result) {
+    el("textile-unchanged").open = false;
+    return;
+  }
+  setText("textile-machine", result.machine);
+  setText("textile-operation", result.task + " · " + result.product);
+  setText("textile-original", result.from_local_shift_time);
+  setText("textile-verified", result.to_local_shift_time);
+  setText("textile-intervals", result.unchanged_machine_assignments + " assignments unchanged · "
+    + result.overlaps + " overlaps across " + result.checked_machine_assignments + " intervals");
+  el("textile-source").href = result.source;
+  setText("textile-source", result.source_credit);
+  setText("textile-simulation", "Simulated one-hour outage at " + result.from_local_shift_time
+    + " · Authorized recovery starts " + result.authorized_starts.join(" and "));
+  el("textile-schedule").replaceChildren(...result.unchanged_schedule.map(row =>
+    make("li", row.start + "–" + row.end + " · " + row.task + (row.product ? " · " + row.product : ""))));
+}
+
 function showState(view) {
   state.latest = view;
   const killed = !view.armed;
@@ -274,7 +301,11 @@ function showState(view) {
   const origin = last(jobEvents, "queued");
   const receipt = last(jobEvents, "readback");
   const stop = last(events, "operator_stop");
-  const verified = receipt?.readback === "current" && receipt?.revision === view.revision;
+  const textile = last(events, "textile_readback");
+  const textileError = last(events, "textile_readback_failed");
+  const textileNormal = view.scenario === textileCase && view.mode === "normal";
+  const verified = receipt?.readback === "current" && receipt?.revision === view.revision
+    && (!textileNormal || textile?.revision === view.revision);
   if (item) {
     setText("category", item.domain.toUpperCase());
     setText("result-title", item.label);
@@ -296,6 +327,7 @@ function showState(view) {
   for (const input of el('scenario-inputs').querySelectorAll('[name]')) input.disabled = disableInputs;
   el("run").disabled = disableInputs;
   el("kill").disabled = disableInputs;
+  el("run-textile").disabled = disableInputs || !state.cases[textileCase];
   el("stop").disabled = !view.scenario || killed || state.busy || state.offline;
   el("arm").hidden = !killed;
   el("arm").disabled = running || state.busy || state.offline;
@@ -322,7 +354,7 @@ function showState(view) {
       approved: "Owner authorization applied · board verified",
       approval_declined: "Authorization needs review · " + decision.reason,
     };
-    message = labels[receipt.outcome] ?? "Board readback confirmed";
+    message = textileNormal ? "Repair verified from the stored board" : labels[receipt.outcome] ?? "Board readback confirmed";
   } else if (!running && receipt) {
     message = "Verification needs attention · " + pretty(receipt.readback);
   }
@@ -335,6 +367,7 @@ function showState(view) {
     message = "An attempt timed out twice. The pending write was blocked and needs review";
   }
   if (view.worker === "error") message = "Worker exited with an error · inspect the live audit trail";
+  if (textileError) message = "Shift verification failed · " + textileError.reason;
   setText("outcome", message);
   setText("evidence-outcome", message);
   setText("evidence-title", view.scenario ? state.cases[view.scenario]?.label ?? "Run evidence" : "Run evidence");
@@ -395,6 +428,7 @@ function showState(view) {
     state.detailKey = distinct;
     renderMetrics(decision, view.observed, origin, verified, view.armed);
     renderDecision(decision, view, last(events, "scenario_inputs"));
+    renderTextile(textile);
     renderAudit(events);
   }
 }
@@ -435,7 +469,8 @@ function renderSuite(report) {
 let actionVersion = 0;
 
 async function doAction(path, body) {
-  if (state.busy || state.offline) return;
+  if (state.busy || state.offline) return false;
+  let succeeded = false;
   state.busy = true;
   actionVersion++;
   if (state.latest) showState(state.latest);
@@ -444,6 +479,7 @@ async function doAction(path, body) {
   try {
     await request(path, body);
     state.latest = await request("/api/state");
+    succeeded = true;
   } catch (error) {
     state.actionError = error.name === "AbortError" ? "The action timed out. Check the current state before retrying." : error.message;
     showAlert();
@@ -452,6 +488,7 @@ async function doAction(path, body) {
     actionVersion++;
     if (state.latest) showState(state.latest);
   }
+  return succeeded;
 }
 
 async function poll() {
@@ -506,6 +543,11 @@ async function start() {
     if (state.latest) showState(state.latest);
   });
   el("run").addEventListener("click", () => runScenario("normal"));
+  el("run-textile").addEventListener("click", () => {
+    field.value = textileCase;
+    renderInputs();
+    runScenario("normal");
+  });
   el("kill").addEventListener("click", () => runScenario("stop-test"));
   el("scenario-inputs").addEventListener("submit", event => {
     event.preventDefault();

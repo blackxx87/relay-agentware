@@ -40,6 +40,13 @@
         <button id="kill" class="secondary drill" disabled data-views="run">Start stop drill</button>
       </div>
     </section>
+    <section class="textile-feature" aria-labelledby="textile-feature-title" data-views="run">
+      <div>
+        <h2 id="textile-feature-title">Textile shift</h2>
+        <p>Published MAQ118 schedule from Zenodo · Simulated machine outage</p>
+      </div>
+      <button id="run-textile" type="button" class="primary" disabled>Run textile shift</button>
+    </section>
     <p id="alert" class="alert" role="alert" hidden></p>
     <section class="result" aria-labelledby="result-title" data-views="run">
       <div class="result-head">
@@ -63,10 +70,26 @@
       <p id="stop-summary" class="evidence-note" hidden></p>
     </section>
     <section class="result evidence-result" aria-labelledby="evidence-title" data-views="evidence" hidden>
-      <h2 id="evidence-title">Run evidence</h2>
-      <p id="evidence-outcome" class="summary">Run a scenario to generate a receipt</p>
+      <h2 id="evidence-title" tabindex="-1">Run evidence</h2>
+      <p id="evidence-outcome" class="summary" aria-live="polite">Run a scenario to generate a receipt</p>
       <p id="evidence-revision" class="evidence-note" hidden></p>
       <p id="evidence-stop" class="evidence-note" hidden></p>
+      <section id="textile-verification" class="textile-verification" aria-labelledby="textile-verification-title" hidden>
+        <h3 id="textile-verification-title">Verified shift result</h3>
+        <dl>
+          <div><dt>Machine</dt><dd id="textile-machine"></dd></div>
+          <div><dt>Operation</dt><dd id="textile-operation"></dd></div>
+          <div><dt>Original start</dt><dd id="textile-original"></dd></div>
+          <div><dt>Verified start</dt><dd id="textile-verified"></dd></div>
+        </dl>
+        <p id="textile-intervals"></p>
+        <p class="evidence-note">Published schedule · <a id="textile-source"></a></p>
+        <p class="evidence-note" id="textile-simulation"></p>
+        <details id="textile-unchanged">
+          <summary>Assignments at their original times</summary>
+          <ul id="textile-schedule" class="detail-content"></ul>
+        </details>
+      </section>
       <div class="proof-actions" id="proof-actions" hidden>
         <a id="proof-download" href="/api/proof" download="relay-audit.json">Download audit proof</a>
         <code id="proof-head"></code>

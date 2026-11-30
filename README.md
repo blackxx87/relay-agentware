@@ -14,7 +14,7 @@ Python 3.11 or newer is the only prerequisite. The demo runs locally at no cost 
 python3 -m relay ui
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765/). **Run** opens with Shared migration selected. **Scenarios** exposes inputs for the selected case. **Evidence** brings the result, revision and downloadable receipt to the top. Changing views keeps the selected inputs and the current run. Use `--port 8766` if the default port is in use.
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). **Run** opens with Shared migration selected. **Scenarios** exposes inputs for the selected case. **Evidence** brings the result, revision and downloadable receipt to the top. Changing views keeps the selected inputs and the current run. **Run textile shift** is available on that first screen. Use `--port 8766` if the default port is in use.
 
 ### Change one input and watch the decision
 
@@ -83,23 +83,31 @@ For other operational data, initialize a local board with `python3 -m relay init
 
 ## Production schedule replay
 
+On the first **Run** screen, click **Run textile shift**. Relay starts a fresh local SQLite board with the bundled source data and opens **Evidence**. The result shows the verified start on machine MAQ118, any overlaps, and the original times of the twelve unchanged assignments. Expand **Assignments at their original times** to inspect the list. Download the receipt and save its displayed SHA-256 digest to verify that specific run. This path works offline.
+
 The [Zenodo textile case](https://doi.org/10.5281/zenodo.4106746) by Bruno Mota, Luis Gomes, Pedro Faria, Carlos Ramos and Zita Vale publishes a machine schedule derived from real manufacturing data. The replay uses the Tuesday 07:00–23:00 shift of machine MAQ118. A source period is five minutes. The selected ironing run spans twelve periods, exactly one hour. Its recorded start is period 322 at 17:45 in the source shift calendar.
 
 The importer checks the source files against pinned SHA-256 digests. It resolves published mode labels by matching the recorded machine power profiles against eligible input modes. Five exact one-hour runs enter the Relay board. The complete 13-assignment shift remains the reference for occupied time. The input lists the selected product, SMOOTH STRAP(A), with one ironing operation. The source ordering and collision rules do not involve that operation.
 
 The simulation blocks its original one-hour window. The two later free windows are explicit replay permissions, and completing by the end of the shift is a replay constraint. Relay moves the operation to period 334 at 18:45 on the same machine. A separate read of the committed board checks all 13 intervals, with 12 assignments unchanged and zero overlaps. The write takes place in an isolated SQLite copy. The replay covers this shift and its authorized operation, with production energy optimization outside its scope.
 
-Download the input and output JSON files from the [dataset record](https://zenodo.org/records/4106746). Run the replay from the repository root with the downloaded files and a fresh output directory.
+For an offline replay from a terminal, run the same case from the repository root with a fresh output directory.
+
+```sh
+python3 -m examples.textile_replay --output .local/textile-replay
+python3 -m relay verify-proof .local/textile-replay/proof.json --head "$(cat .local/textile-replay/proof.head)"
+```
+
+The replay can also use the original input and output files downloaded from [Zenodo](https://zenodo.org/records/4106746).
 
 ```sh
 python3 -m examples.textile_replay \
   --input Input_JSON_Schedule_Optimization.json \
   --schedule Output_JSON_Schedule_Optimization.json \
-  --output .local/textile-replay
-python3 -m relay verify-proof evidence/textile-production.audit.json --head "$(cat evidence/textile-production.audit.head)"
+  --output .local/textile-source-replay
 ```
 
-The [result](evidence/textile-production-result.json) contains the source digests, projected operation and independent interval check. Zenodo lists the source dataset under the MIT license.
+The [reference result](evidence/textile-production-result.json) contains the source digests, projected operation and independent interval check. The [bundled source notice](examples/TEXTILE-DATA.md) credits the authors and records the MIT license.
 
 ## Planning limits and recovery
 
@@ -116,6 +124,6 @@ python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-The [verification report](tests/results.json) records 61 technical checks, 12 default scenarios, 24 input variants, 36 live-trigger runs, 36 stalled-worker stop drills and 19,696 planner input combinations. The 20 official Trap Pack inputs were rejected at the source authority boundary, with zero board mutations. The [search summary](evidence/ten-move-search-summary.json) records the verified default, expanded and infeasible ten-move cases. The [earlier comparison](evidence/ten-move-comparison.json) retains timings from the initial expansion of the solver.
+The [verification report](tests/results.json) records 62 technical checks, 12 default scenarios, 24 input variants, 36 live-trigger runs, 36 stalled-worker stop drills and 19,696 planner input combinations. The 20 official Trap Pack inputs were rejected at the source authority boundary, with zero board mutations. The [search summary](evidence/ten-move-search-summary.json) records the verified default, expanded and infeasible ten-move cases. The [earlier comparison](evidence/ten-move-comparison.json) retains timings from the initial expansion of the solver.
 
 [Agent architecture](AGENT.md) · [Safety](SAFETY.md) · [MIT license](LICENSE)

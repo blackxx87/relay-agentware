@@ -999,5 +999,32 @@ agent.process_next = crash
         self.assertEqual(board.status()["plan"]["tasks"]["internal-01"]["slot"], 1)
 
 
+
+    def test_62_textile_console_generates_a_fresh_verified_offline_receipt(self):
+        from relay.console import Console
+
+        console = Console(self.location / "textile-runs")
+        self.addCleanup(console.close)
+        heads = []
+        for _ in range(2):
+            console.run("textile-shift", "normal", {})
+            self.assertEqual(console.worker.wait(timeout=5), 0)
+            proof = console.proof()
+            state = console.state()
+            result = [row["body"] for row in state["audit"] if row["action"] == "textile_readback"]
+            self.assertEqual(len(result), 1)
+            shift = result[0]
+            self.assertEqual((shift["machine"], shift["from_local_shift_time"], shift["to_local_shift_time"]),
+                             ("MAQ118", "17:45", "18:45"))
+            self.assertEqual((shift["unchanged_machine_assignments"], shift["overlaps"]), (12, 0))
+            self.assertEqual(len(shift["unchanged_schedule"]), 12)
+            self.assertEqual(state["proof_head"], proof["head"])
+            self.assertEqual(verify_proof(proof, expected_head=state["proof_head"])["revision"], 1)
+            heads.append(proof["head"])
+
+        self.assertNotEqual(*heads)
+        self.assertEqual(len(list(console.output.glob("run-*/board.sqlite"))), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

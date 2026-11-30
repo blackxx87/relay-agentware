@@ -16,6 +16,7 @@ from relay.catalog import case_controls, configure, initialize, judge_cases, wit
 from relay.inbox import publish_batch
 from relay.proof import export_proof
 from relay.releases import archived_release
+from relay.textile import CASE_ID as TEXTILE_CASE, textile_case, trace_source, verify_shift
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -49,7 +50,7 @@ class Console:
     def __init__(self, output):
         self.output = output.resolve()
         self.output.mkdir(parents=True, exist_ok=True)
-        self.cases = judge_cases()
+        self.cases = {**judge_cases(), TEXTILE_CASE: textile_case()}
         self.state_lock = Lock()
         self.board = None
         self.scenario = None
@@ -79,6 +80,8 @@ class Console:
             initialize(board, {**fixture, "observations":[]}, applied=applied)
             if scenario == "flask-release":
                 board.trace("source_provenance", None, {**provenance, "mode":"recorded public release"})
+            elif scenario == TEXTILE_CASE:
+                trace_source(board, fixture)
             if drill:
                 command = ["supervise", str(board.path), "--stall-write", "--inbox", str(inbox)]
             else:
@@ -98,12 +101,25 @@ class Console:
             self.scenario, self.mode = scenario, mode
             return {"scenario": scenario, "mode": mode}
 
+    def completed_status(self, exit_code):
+        status = self.board.status(include_audit=True)
+        if (self.scenario == TEXTILE_CASE and self.mode == "normal" and exit_code == 0
+                and "done" in status["jobs"].values()
+                and not any(entry["action"] in {"textile_readback", "textile_readback_failed"}
+                            for entry in status["audit"])):
+            try:
+                verify_shift(self.board, self.cases[TEXTILE_CASE])
+            except ValueError as exc:
+                self.board.trace("textile_readback_failed", None, {"reason": str(exc)})
+            status = self.board.status(include_audit=True)
+        return status
+
     def state(self):
         with self.state_lock:
             if not self.board:
                 return {"armed": True, "worker": "idle", "audit": []}
             exit_code = self.worker.poll()
-            status = self.board.status(include_audit=True)
+            status = self.completed_status(exit_code)
             lifecycle = "running" if exit_code is None else "finished" if exit_code == 0 else "error"
             return {
                 "scenario": self.scenario, "mode": self.mode, "worker": lifecycle,
@@ -118,7 +134,7 @@ class Console:
         with self.state_lock:
             if not self.board or self.worker.poll() != 0:
                 return None
-            return export_proof(self.board.status(include_audit=True))
+            return export_proof(self.completed_status(0))
 
     def control(self, action):
         with self.state_lock:
@@ -192,8 +208,8 @@ def handler(console, port):
                 elif path == "/api/cases":
                     self.reply({key: {**{k: case[k] for k in ("label", "domain", "intro")},
                                       "group": case.get("group", "Scenario catalog"),
-                                      "data": ("Recorded public GitHub release · Sandbox plan"
-                                               if key == "flask-release" else "Synthetic sandbox data"),
+                                      "data": case.get("data", "Recorded public GitHub release · Sandbox plan"
+                                                       if key == "flask-release" else "Synthetic sandbox data"),
                                       "controls": case_controls(case)}
                                 for key, case in console.cases.items()})
                 elif path == "/api/evidence":

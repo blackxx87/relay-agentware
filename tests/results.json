@@ -304,6 +304,11 @@
       "id": "61",
       "label": "Budget exhaustion never applies an unproven candidate",
       "result": "pass"
+    },
+    {
+      "id": "62",
+      "label": "Textile console generates a fresh verified offline receipt",
+      "result": "pass"
     }
   ],
   "input_combinations": [
@@ -937,7 +942,7 @@
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 48.62,
+      "stop_to_worker_exit_ms": 64.51,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -949,18 +954,18 @@
     },
     "stalled_adapter": {
       "cancelled": 2,
-      "elapsed_ms": 262.75,
+      "elapsed_ms": 256.08,
       "epoch": 1,
       "returncode": -15,
       "revision": 0,
-      "stop_to_worker_exit_ms": 320.47,
+      "stop_to_worker_exit_ms": 309.73,
       "worker_exit": "terminated"
     },
     "write_pending": {
       "cancelled": 1,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 48.07,
+      "stop_to_worker_exit_ms": 61.78,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h"
@@ -974,7 +979,7 @@
       "cancelled": 2,
       "plan_sha256": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
       "revision": 0,
-      "stop_to_worker_exit_ms": 62.24,
+      "stop_to_worker_exit_ms": 64.82,
       "stopped": {
         "cancelled": [
           "estimator/migration-19h",
@@ -1685,7 +1690,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "shared-migration",
-      "elapsed_ms": 349.73,
+      "elapsed_ms": 339.41,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1695,7 +1700,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "shared-migration",
-      "elapsed_ms": 366.56,
+      "elapsed_ms": 335.34,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1705,7 +1710,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "shared-migration",
-      "elapsed_ms": 369.2,
+      "elapsed_ms": 337.96,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1715,7 +1720,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "qa-absence",
-      "elapsed_ms": 366.16,
+      "elapsed_ms": 337.47,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1725,7 +1730,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "qa-absence",
-      "elapsed_ms": 359.98,
+      "elapsed_ms": 338.01,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1735,7 +1740,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "qa-absence",
-      "elapsed_ms": 370.0,
+      "elapsed_ms": 393.11,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1745,7 +1750,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "supplier-delay",
-      "elapsed_ms": 352.47,
+      "elapsed_ms": 338.27,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1755,7 +1760,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "supplier-delay",
-      "elapsed_ms": 372.75,
+      "elapsed_ms": 392.94,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1765,7 +1770,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "supplier-delay",
-      "elapsed_ms": 354.0,
+      "elapsed_ms": 338.8,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1775,7 +1780,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "urgent-maintenance",
-      "elapsed_ms": 365.71,
+      "elapsed_ms": 343.16,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1785,7 +1790,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "urgent-maintenance",
-      "elapsed_ms": 370.79,
+      "elapsed_ms": 327.22,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1795,7 +1800,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "urgent-maintenance",
-      "elapsed_ms": 353.47,
+      "elapsed_ms": 340.96,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1805,7 +1810,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "scope-request",
-      "elapsed_ms": 363.3,
+      "elapsed_ms": 398.38,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1815,7 +1820,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "scope-request",
-      "elapsed_ms": 359.91,
+      "elapsed_ms": 396.68,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1825,7 +1830,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "scope-request",
-      "elapsed_ms": 352.78,
+      "elapsed_ms": 395.61,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1835,7 +1840,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "machine-capacity",
-      "elapsed_ms": 366.89,
+      "elapsed_ms": 334.07,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1845,7 +1850,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "machine-capacity",
-      "elapsed_ms": 360.18,
+      "elapsed_ms": 334.72,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1855,7 +1860,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "machine-capacity",
-      "elapsed_ms": 361.29,
+      "elapsed_ms": 388.58,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1865,7 +1870,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-cleared",
-      "elapsed_ms": 364.66,
+      "elapsed_ms": 341.04,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1875,7 +1880,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-cleared",
-      "elapsed_ms": 358.82,
+      "elapsed_ms": 335.27,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1885,7 +1890,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-cleared",
-      "elapsed_ms": 377.94,
+      "elapsed_ms": 333.11,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1895,7 +1900,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "routine-update",
-      "elapsed_ms": 355.26,
+      "elapsed_ms": 341.72,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1905,7 +1910,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "routine-update",
-      "elapsed_ms": 372.86,
+      "elapsed_ms": 390.32,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1915,7 +1920,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "routine-update",
-      "elapsed_ms": 361.17,
+      "elapsed_ms": 342.15,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1925,7 +1930,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "two-small-moves",
-      "elapsed_ms": 368.34,
+      "elapsed_ms": 344.2,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1935,7 +1940,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "two-small-moves",
-      "elapsed_ms": 366.21,
+      "elapsed_ms": 337.71,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1945,7 +1950,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "two-small-moves",
-      "elapsed_ms": 357.96,
+      "elapsed_ms": 331.8,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1955,7 +1960,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "dependency-chain",
-      "elapsed_ms": 366.78,
+      "elapsed_ms": 340.6,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1965,7 +1970,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "dependency-chain",
-      "elapsed_ms": 406.13,
+      "elapsed_ms": 343.47,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -1975,7 +1980,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "dependency-chain",
-      "elapsed_ms": 361.74,
+      "elapsed_ms": 339.62,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -1985,7 +1990,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-withdrawn",
-      "elapsed_ms": 360.39,
+      "elapsed_ms": 390.08,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -1995,7 +2000,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-withdrawn",
-      "elapsed_ms": 367.21,
+      "elapsed_ms": 338.55,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -2005,7 +2010,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "approval-withdrawn",
-      "elapsed_ms": 362.95,
+      "elapsed_ms": 331.6,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
@@ -2015,7 +2020,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "least-disruption",
-      "elapsed_ms": 405.36,
+      "elapsed_ms": 388.64,
       "plan_unchanged": true,
       "variant": 0,
       "worker_exit": "terminated"
@@ -2025,7 +2030,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "least-disruption",
-      "elapsed_ms": 353.06,
+      "elapsed_ms": 340.84,
       "plan_unchanged": true,
       "variant": 1,
       "worker_exit": "terminated"
@@ -2035,7 +2040,7 @@
       "board_revision": 0,
       "cancelled_jobs": 2,
       "case": "least-disruption",
-      "elapsed_ms": 347.31,
+      "elapsed_ms": 387.16,
       "plan_unchanged": true,
       "variant": 2,
       "worker_exit": "terminated"
