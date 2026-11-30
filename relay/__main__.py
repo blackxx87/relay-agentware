@@ -12,6 +12,7 @@ from relay.agent import process_next
 from relay.board import Board
 from relay.catalog import CATALOG, cases, initialize, read_input
 from relay.proof import export_proof, verify_proof
+from relay.inbox import FileInbox
 
 
 def show(value):
@@ -20,17 +21,29 @@ def show(value):
 
 def observed_loop(board, args):
     epoch = args.epoch if args.epoch is not None else board.status()["epoch"]
+    inbox = FileInbox(args.inbox) if args.inbox else None
+    if inbox and not args.continuous:
+        raise ValueError("--inbox requires --continuous")
+    remaining = args.drain
 
     def stall_write():
         board.trace("adapter_stalled", None, {"stage": "before board transaction"})
         Event().wait()
 
     faults = {"write": stall_write} if args.stall_write else None
+    if inbox:
+        board.trace("inbox_watching", None, {"transport":"connector JSON", "epoch":epoch})
     while board.is_active(epoch):
+        if inbox:
+            inbox.scan(board, epoch)
         result = process_next(board, prewrite=args.prewrite, preread=args.preread,
                               faults=faults, expected_epoch=epoch)
         if result:
             show(result)
+            if remaining:
+                remaining -= 1
+                if not remaining:
+                    return
         if result is None:
             if not args.continuous:
                 return
@@ -94,6 +107,8 @@ def build_parser():
     worker = commands.add_parser("work", help="process queued observations")
     worker.add_argument("database", type=Path)
     worker.add_argument("--continuous", action="store_true")
+    worker.add_argument("--inbox", type=Path, help="watch connector-owned subdirectories for JSON events")
+    worker.add_argument("--drain", type=int, default=0, help=argparse.SUPPRESS)
     worker.add_argument("--prewrite", type=float, choices=None, default=0)
     worker.add_argument("--preread", type=float, choices=None, default=0)
     worker.add_argument("--epoch", type=int, help=argparse.SUPPRESS)

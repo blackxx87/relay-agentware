@@ -137,12 +137,14 @@ class Board:
             self.log(db, "operator_arm", None, result)
             return result
 
-    def submit(self, source, body):
+    def submit(self, source, body, *, expected_epoch=None):
         event_id = body.get("event") if isinstance(body, dict) else None
         job = f"{source}/{event_id}" if not envelope_error(source, body) \
             else f"invalid/{digest([source, body])[:24]}"
         with self.writing() as db:
             state = self.control(db)
+            if expected_epoch is not None and state["epoch"] != expected_epoch:
+                return {"job":job, "status":"stopped"}
             prior = db.execute("SELECT body, status FROM inbox WHERE job=?", (job,)).fetchone()
             if prior:
                 repeated = prior["body"] == encode(body)
