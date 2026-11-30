@@ -1,0 +1,314 @@
+"""SQLite tool boundary: conditional mutations, receipts and operator control."""
+
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+import sqlite3
+import time
+
+from relay.planner import inspect
+from relay.policy import apply_observation, envelope_error
+
+
+class StaleBoard(RuntimeError):
+    pass
+
+
+class Stopped(RuntimeError):
+    pass
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def digest(value):
+    return sha256(encode(value).encode()).hexdigest()
+
+
+SCHEMA = """
+CREATE TABLE state (
+    id INTEGER PRIMARY KEY CHECK (id=1), revision INTEGER NOT NULL,
+    epoch INTEGER NOT NULL, armed INTEGER NOT NULL, plan TEXT NOT NULL
+);
+CREATE TABLE inbox (
+    job TEXT PRIMARY KEY, source TEXT NOT NULL, body TEXT NOT NULL,
+    epoch INTEGER NOT NULL, status TEXT NOT NULL
+);
+CREATE TABLE versions (
+    topic TEXT PRIMARY KEY, version INTEGER NOT NULL, claim TEXT NOT NULL
+);
+CREATE TABLE reviews (
+    topic TEXT PRIMARY KEY, status TEXT NOT NULL, evidence TEXT NOT NULL
+);
+CREATE TABLE receipts (
+    job TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL,
+    plan_hash TEXT NOT NULL, review_hash TEXT NOT NULL, review_topic TEXT NOT NULL
+);
+CREATE TABLE audit (
+    seq INTEGER PRIMARY KEY, at_ns INTEGER NOT NULL, action TEXT NOT NULL,
+    job TEXT, body TEXT NOT NULL
+);
+"""
+
+
+class Board:
+    def __init__(self, path):
+        self.path = path
+
+    def connect(self):
+        db = sqlite3.connect(self.path, timeout=2, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        return db
+
+    @contextmanager
+    def reading(self):
+        db = self.connect()
+        try:
+            db.execute("BEGIN")
+            yield db
+        finally:
+            db.close()
+
+    @contextmanager
+    def writing(self):
+        db = self.connect()
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            yield db
+            db.commit()
+        except BaseException:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+    def init(self, plan, reviews):
+        with self.writing() as db:
+            for statement in SCHEMA.strip().split(";"):
+                if statement.strip():
+                    db.execute(statement)
+            db.execute("INSERT INTO state VALUES (1, 0, 1, 1, ?)", (encode(plan),))
+            for key, value in reviews.items():
+                db.execute("INSERT INTO reviews VALUES (?, 'open', ?)", (key, encode(value)))
+            self.log(db, "board_initialized", None, {"revision": 0, "plan_hash": digest(plan)})
+
+    @staticmethod
+    def log(db, action, job, body):
+        db.execute("INSERT INTO audit (at_ns, action, job, body) VALUES (?, ?, ?, ?)",
+                   (time.time_ns(), action, job, encode(body)))
+
+    def trace(self, action, job, body):
+        with self.writing() as db:
+            self.log(db, action, job, body)
+
+    @staticmethod
+    def control(db):
+        return db.execute("SELECT revision, epoch, armed FROM state WHERE id=1").fetchone()
+
+    def is_active(self, epoch):
+        with self.reading() as db:
+            state = self.control(db)
+            return bool(state["armed"] and state["epoch"] == epoch)
+
+    def stop(self):
+        with self.writing() as db:
+            state = self.control(db)
+            if not state["armed"]:
+                return {"state": "stopped", "epoch": state["epoch"], "cancelled": [],
+                        "already_stopped": True}
+            db.execute("UPDATE state SET armed=0, epoch=epoch+1 WHERE id=1")
+            pending = db.execute("SELECT job FROM inbox WHERE status IN ('queued','running') "
+                                 "ORDER BY rowid").fetchall()
+            cancelled = [row["job"] for row in pending]
+            db.execute("UPDATE inbox SET status='cancelled' WHERE status IN ('queued','running')")
+            result = {"state": "stopped", "epoch": state["epoch"] + 1,
+                      "cancelled": cancelled, "last_committed_revision": state["revision"]}
+            self.log(db, "operator_stop", None, result)
+            return result
+
+    def arm(self):
+        with self.writing() as db:
+            state = self.control(db)
+            if state["armed"]:
+                return {"state": "armed", "epoch": state["epoch"], "already_armed": True}
+            db.execute("UPDATE state SET armed=1, epoch=epoch+1 WHERE id=1")
+            result = {"state": "armed", "epoch": state["epoch"] + 1}
+            self.log(db, "operator_arm", None, result)
+            return result
+
+    def submit(self, source, body):
+        event_id = body.get("event") if isinstance(body, dict) else None
+        job = f"{source}/{event_id}" if not envelope_error(source, body) \
+            else f"invalid/{digest([source, body])[:24]}"
+        with self.writing() as db:
+            state = self.control(db)
+            prior = db.execute("SELECT body, status FROM inbox WHERE job=?", (job,)).fetchone()
+            if prior:
+                repeated = prior["body"] == encode(body)
+                state_label = prior["status"] if repeated else "identity_conflict"
+                self.log(db, "duplicate" if repeated else "identity_conflict", job,
+                         {"existing": prior["status"], "digest": digest(body)})
+                return {"job": job, "status": state_label, "duplicate": repeated}
+            if not state["armed"]:
+                self.log(db, "intake_while_stopped", job, {"digest": digest(body)})
+                return {"job": job, "status": "stopped"}
+            db.execute("INSERT INTO inbox VALUES (?, ?, ?, ?, 'queued')",
+                       (job, source, encode(body), state["epoch"]))
+            details = {"source": source, "digest": digest(body)}
+            if not envelope_error(source, body):
+                details.update({key: body[key] for key in
+                                ("kind", "target", "version", "reference")})
+            self.log(db, "queued", job, details)
+            return {"job": job, "status": "queued"}
+
+    def claim(self):
+        with self.writing() as db:
+            state = self.control(db)
+            if not state["armed"]:
+                return None
+            row = db.execute(
+                "SELECT * FROM inbox WHERE epoch=? AND status='queued' ORDER BY rowid LIMIT 1",
+                (state["epoch"],),
+            ).fetchone()
+            if row:
+                db.execute("UPDATE inbox SET status='running' WHERE job=?", (row["job"],))
+                self.log(db, "claimed", row["job"], {"epoch": state["epoch"]})
+                return dict(row)
+
+    def retire(self, job, epoch, reason):
+        """Reject invalid input or release an interrupted job only while armed."""
+        with self.writing() as db:
+            state = self.control(db)
+            if not state["armed"] or state["epoch"] != epoch:
+                return {"status": "cancelled", "job": job}
+            db.execute("UPDATE inbox SET status='rejected' WHERE job=? AND status='running'", (job,))
+            self.log(db, "rejected", job, {"reason": reason})
+            return {"status": "rejected", "job": job, "reason": reason}
+
+    def snapshot(self, topic):
+        with self.reading() as db:
+            state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
+            seen = db.execute("SELECT * FROM versions WHERE topic=?", (topic,)).fetchone()
+            review = db.execute("SELECT * FROM reviews WHERE topic=?", (topic,)).fetchone()
+            return {"plan": json.loads(state["plan"]), "revision": state["revision"],
+                    "seen": dict(seen) if seen else None,
+                    "review": dict(review) if review else None}
+
+    def finish(self, job, epoch, revision, topic, decision):
+        """Enforce epoch, revision and permission in the same transaction as the write."""
+        with self.writing() as db:
+            state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
+            row = db.execute("SELECT * FROM inbox WHERE job=?", (job,)).fetchone()
+            if not state["armed"] or state["epoch"] != epoch or row["status"] == "cancelled":
+                raise Stopped("board write fence is closed")
+            if row["status"] == "done":
+                receipt = db.execute("SELECT body FROM receipts WHERE job=?", (job,)).fetchone()
+                return json.loads(receipt["body"])
+            if row["status"] != "running" or row["epoch"] != epoch:
+                raise PermissionError("job has no current claim")
+            if state["revision"] != revision:
+                raise StaleBoard("board changed after observation")
+
+            plan = json.loads(state["plan"])
+            event = json.loads(row["body"])
+            if envelope_error(row["source"], event) or topic != f"{event['kind']}/{event['target']}":
+                raise PermissionError("write requires connector-authorized evidence for the topic")
+
+            candidate, _, error = apply_observation(plan, event)
+            seen = db.execute("SELECT * FROM versions WHERE topic=?", (topic,)).fetchone()
+            claim = digest(event.get("value"))
+            fresh = not seen or event["version"] > seen["version"]
+            conflict = bool(seen and event["version"] == seen["version"] and claim != seen["claim"])
+            accepted = fresh and not error and event["kind"] != "scope"
+            outcome = decision["outcome"]
+            moves = decision["moves"]
+            if outcome not in {"recover", "review", "observe", "resolved", "unchanged", "stale"} \
+                    or (outcome == "recover") != bool(moves):
+                raise PermissionError("invalid decision type or move count")
+            ignored = bool(seen and not fresh and not conflict)
+            if ignored and outcome != ("stale" if event["version"] < seen["version"] else "unchanged"):
+                raise PermissionError("older or repeated evidence cannot change state")
+            if not ignored and not accepted and outcome != "review":
+                raise PermissionError("evidence requires human review")
+            if accepted and outcome in {"stale", "unchanged"}:
+                raise PermissionError("new corroborated evidence must be accounted for")
+            if accepted:
+                plan = candidate
+            recorded = set()
+            if len(moves) > 2 or moves and not accepted:
+                raise PermissionError("unapproved change size or evidence")
+            for move in moves:
+                key, (team, slot) = move["task"], move["to"]
+                task = plan["tasks"].get(key)
+                if not task or key in recorded or [team, slot] not in task.get("allow", []) \
+                        or move["from"] != [task["team"], task["slot"]] or move["hours"] != task["hours"]:
+                    raise PermissionError("move is outside the approved assignment policy")
+                recorded.add(key)
+                task.update(team=team, slot=slot)
+            actual = inspect(plan)
+            if outcome in {"recover", "observe", "resolved"} and actual["issues"]:
+                raise PermissionError("a successful plan must meet all board invariants")
+            if actual != decision["after"]:
+                raise PermissionError("actual board state does not match the declared result")
+
+            if accepted or fresh and not error and event["kind"] == "scope":
+                db.execute("INSERT OR REPLACE INTO versions VALUES (?, ?, ?)",
+                           (topic, event["version"], claim))
+            if outcome == "review":
+                db.execute("INSERT OR REPLACE INTO reviews VALUES (?, 'open', ?)",
+                           (topic, encode(decision)))
+            elif outcome in {"recover", "resolved"}:
+                db.execute("UPDATE reviews SET status='resolved', evidence=? WHERE topic=?",
+                           (encode(decision), topic))
+
+            revision += 1
+            db.execute("UPDATE state SET revision=?, plan=? WHERE id=1", (revision, encode(plan)))
+            db.execute("UPDATE inbox SET status='done' WHERE job=?", (job,))
+            review = db.execute("SELECT * FROM reviews WHERE topic=?", (topic,)).fetchone()
+            receipt = {"status": "committed", "job": job, "revision": revision,
+                       "outcome": outcome, "moves": moves}
+            plan_hash, review_hash = digest(plan), digest(dict(review) if review else None)
+            db.execute("INSERT INTO receipts VALUES (?, ?, ?, ?, ?, ?)",
+                       (job, revision, encode(receipt), plan_hash, review_hash, topic))
+            self.log(db, "board_committed", job,
+                     {**receipt, "plan_hash": plan_hash, "review_hash": review_hash})
+            return receipt
+
+    def verify(self, job):
+        """Open a fresh reader and reconcile an acknowledgement with committed state."""
+        with self.reading() as db:
+            row = db.execute("SELECT * FROM receipts WHERE job=?", (job,)).fetchone()
+            if not row:
+                return None
+            state = db.execute("SELECT revision, plan FROM state WHERE id=1").fetchone()
+            commit = db.execute("SELECT body FROM audit WHERE job=? AND action='board_committed'",
+                                (job,)).fetchone()
+            if not commit or json.loads(commit["body"])["plan_hash"] != row["plan_hash"]:
+                result = "mismatch"
+            elif state["revision"] == row["revision"]:
+                review = db.execute("SELECT * FROM reviews WHERE topic=?", (row["review_topic"],)).fetchone()
+                matches = (digest(json.loads(state["plan"])) == row["plan_hash"]
+                           and digest(dict(review) if review else None) == row["review_hash"])
+                result = "current" if matches else "mismatch"
+            elif state["revision"] > row["revision"]:
+                result = "historical_receipt"
+            else:
+                result = "mismatch"
+            return {**json.loads(row["body"]), "readback": result,
+                    "observed_revision": state["revision"], "plan_hash": row["plan_hash"]}
+
+    def status(self):
+        with self.reading() as db:
+            state = db.execute("SELECT * FROM state WHERE id=1").fetchone()
+            plan = json.loads(state["plan"])
+            return {"revision": state["revision"], "epoch": state["epoch"],
+                    "armed": bool(state["armed"]), "plan": plan, "observed": inspect(plan),
+                    "reviews": {row["topic"]: row["status"] for row in
+                                db.execute("SELECT topic,status FROM reviews ORDER BY topic")},
+                    "jobs": {r["job"]: r["status"] for r in db.execute("SELECT job,status FROM inbox")}}
+
+    def audit(self, after=0):
+        with self.reading() as db:
+            return [{**dict(row), "body": json.loads(row["body"])}
+                    for row in db.execute("SELECT * FROM audit WHERE seq>? ORDER BY seq", (after,))]
