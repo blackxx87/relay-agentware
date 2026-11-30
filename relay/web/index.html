@@ -19,7 +19,7 @@
       </div>
     </div>
   </header>
-  <main id="main" class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
     <section class="intro" aria-labelledby="title">
       <div>
         <h1 id="title">Relay</h1>
@@ -41,6 +41,7 @@
           <p id="category" class="domain">SOFTWARE DELIVERY</p>
           <h2 id="result-title">Shared migration</h2>
           <p id="summary" class="summary">A revised estimate overloads two commitments that share the same task</p>
+          <p id="last-run" class="last-run" hidden></p>
         </div>
         <span id="readback" class="chip" hidden></span>
       </div>
@@ -82,7 +83,7 @@
         <summary><span>Live audit trail</span><small id="audit-hint">Waiting for a run</small></summary>
         <div class="detail-content">
           <div class="proof-actions" id="proof-actions" hidden>
-            <a href="/api/proof" download="relay-audit.json">Download audit proof</a>
+            <a id="proof-download" href="/api/proof" download="relay-audit.json">Download audit proof</a>
             <code id="proof-head"></code>
           </div>
           <div id="audit"><p>Tool calls and receipts appear here as they happen</p></div>

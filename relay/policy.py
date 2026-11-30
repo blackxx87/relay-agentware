@@ -1,6 +1,7 @@
 """Turn connector-owned observations into constrained decision inputs."""
 
 from copy import deepcopy
+import json
 
 from relay.planner import inspect
 
@@ -133,6 +134,13 @@ def apply_authorization(plan, event, *, revision, review, proposal, commitment):
                 or value["proposal_version"] != proposal["version"] \
                 or commitment(value["hours"]) != proposal["claim"]:
             return None, [], "authorization does not match the verified scope proposal"
+        evidence = json.loads(review["evidence"])
+        expected_scope = {key: proposal[key] for key in ("version", "claim")}
+        legacy_match = ("scope_proposal" not in evidence
+                        and evidence.get("reason") == "proposed work requires approval before it can enter the plan"
+                        and evidence.get("source_version") == proposal["version"])
+        if evidence.get("scope_proposal") != expected_scope and not legacy_match:
+            return None, [], "the open review requires a fresh, unambiguous scope proposal"
         candidate, touched, error = apply_observation(
             plan, {"kind":"scope", "target":topic.removeprefix("scope/"), "value":value["hours"]})
         if error:

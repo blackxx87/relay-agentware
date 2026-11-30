@@ -37,7 +37,7 @@ python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, live triggers and stalled-worker stops on all thirty-six runs, a planner sweep of all 19,696 permitted selector combinations, forty-four technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
+Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, live triggers and stalled-worker stops on all thirty-six runs, a planner sweep of all 19,696 permitted selector combinations, forty-six technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
 
 The additional scenarios cover a two-move repair, a chain of dependent steps, a re-opened approval review and a choice among three feasible moves. All twelve cases use [the same fixture schema](examples/scenarios.json) and decision path.
 

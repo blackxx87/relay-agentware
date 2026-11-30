@@ -2,7 +2,7 @@
   "shared-migration": {
     "label": "Shared migration",
     "domain": "Software delivery",
-    "intro": "A revised estimate overloads two commitments that share the same task.",
+    "intro": "Two customer commitments share one migration and compete for the same team capacity.",
     "plan": {
       "teams": {
         "Studio": {
@@ -37,7 +37,7 @@
   "qa-absence": {
     "label": "QA coverage",
     "domain": "Team operations",
-    "intro": "An absence cuts capacity below the scheduled QA workload.",
+    "intro": "A staffing change affects the QA workload. Any replacement team needs the right qualification.",
     "plan": {
       "teams": {
         "QA": {
@@ -80,7 +80,7 @@
   "supplier-delay": {
     "label": "Late supplier access",
     "domain": "E-commerce",
-    "intro": "The API milestone moves and two tasks need to trade their slots.",
+    "intro": "The supplier's API access day determines when integration can start.",
     "plan": {
       "teams": {
         "Web": {
@@ -112,7 +112,7 @@
   "urgent-maintenance": {
     "label": "Urgent maintenance",
     "domain": "Service operations",
-    "intro": "A confirmed incident consumes six hours before a fixed service deadline.",
+    "intro": "Confirmed incident work competes with a flexible internal training block.",
     "plan": {
       "teams": {
         "Ops": {
@@ -145,7 +145,7 @@
   "scope-request": {
     "label": "Unapproved scope request",
     "domain": "Client website",
-    "intro": "A twelve-hour request would exceed capacity and needs the owner's approval.",
+    "intro": "A customer requests additional work against the approved delivery scope.",
     "plan": {
       "teams": {
         "Studio": {
@@ -176,7 +176,7 @@
   "machine-capacity": {
     "label": "Unavailable press",
     "domain": "Small manufacturing",
-    "intro": "The team is available, but the contracted run requires an already booked press.",
+    "intro": "The contracted run depends on press availability as well as team capacity.",
     "plan": {
       "teams": {
         "Print": {
@@ -207,9 +207,9 @@
     }
   },
   "approval-cleared": {
-    "label": "Campaign approved",
+    "label": "Campaign sign-off",
     "domain": "Marketing",
-    "intro": "Sign-off arrives and clears the open review for publication.",
+    "intro": "Brand sign-off determines whether a scheduled campaign can proceed.",
     "plan": {
       "teams": {
         "Content": {
@@ -247,7 +247,7 @@
   "routine-update": {
     "label": "Routine re-estimate",
     "domain": "Service delivery",
-    "intro": "A confirmed adjustment remains within capacity and commitments.",
+    "intro": "A service estimate arrives. Relay checks the updated hours against delivery commitments.",
     "plan": {
       "teams": {
         "Studio": {
@@ -276,7 +276,7 @@
   "two-small-moves": {
     "label": "Two small deferrals",
     "domain": "Fulfilment",
-    "intro": "No single move closes the seven-hour gap. Two moves fit exactly in the next slot.",
+    "intro": "Two flexible tasks can free capacity when the next shift has room.",
     "plan": {
       "teams": {
         "Ops": {
@@ -309,7 +309,7 @@
   "dependency-chain": {
     "label": "Cascading dependencies",
     "domain": "Product launch",
-    "intro": "A late source file moves two successive steps while the launch date stays fixed.",
+    "intro": "A source-file delivery change can push proofing and release staging.",
     "plan": {
       "teams": {
         "Packaging": {
@@ -339,9 +339,9 @@
     }
   },
   "approval-withdrawn": {
-    "label": "Approval withdrawn again",
+    "label": "Supplier approval changes",
     "domain": "Supplier governance",
-    "intro": "A confirmed clearance closes a review. Its withdrawal must reopen the same review.",
+    "intro": "Successive decisions can resolve or reopen the same cleared-for-release review.",
     "plan": {
       "teams": {
         "Ops": {
@@ -387,7 +387,7 @@
   "least-disruption": {
     "label": "Choose the lighter move",
     "domain": "Studio scheduling",
-    "intro": "Three moves work. Keep the team and move the smallest amount of work.",
+    "intro": "Changes in workload and available teams determine which placement is the lightest feasible move.",
     "plan": {
       "teams": {
         "Studio": {

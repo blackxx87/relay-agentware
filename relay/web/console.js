@@ -1,6 +1,6 @@
 const el = id => document.getElementById(id);
 const field = el("scenario");
-const state = { cases: {}, busy: false, latest: null, detailKey: "" };
+const state = { cases: {}, busy: false, latest: null, detailKey: "", offline: false, actionError: null };
 
 function make(tag, text, className) {
   const node = document.createElement(tag);
@@ -19,13 +19,20 @@ async function request(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   } : {};
-  const response = await fetch(path, options);
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? "Request failed");
-  return result;
+  const controller = new AbortController();
+  const deadline = window.setTimeout(() => controller.abort(), 4500);
+  try {
+    const response = await fetch(path, {...options, signal:controller.signal});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Request failed");
+    return result;
+  } finally {
+    window.clearTimeout(deadline);
+  }
 }
 
-function alert(message) {
+function showAlert() {
+  const message = state.offline ? "Connection lost. The local console will retry automatically." : state.actionError;
   setText("alert", message ?? "");
   el("alert").hidden = !message;
 }
@@ -84,7 +91,7 @@ function renderInputs() {
 
 function runScenario(mode) {
   const form = el("scenario-inputs");
-  if (!form.reportValidity()) {
+  if (!form.checkValidity()) {
     el("input-panel").open = true;
     form.reportValidity();
     return;
@@ -94,42 +101,54 @@ function runScenario(mode) {
   doAction("/api/run", {scenario: field.value, mode, inputs});
 }
 
-function renderMetrics(decision, current, verified, armed) {
-  const projected = decision?.proposal_impact ?? decision?.impact;
-  const groups = ["equipment", "load"];
-  let key;
-  let group;
-  for (const section of groups) {
-    const entries = Object.entries(projected?.[section] ?? {});
-    const issue = entries.find(([, value]) => value.used > value.limit);
-    if (issue) {
-      [key] = issue;
-      group = section;
-      break;
-    }
-  }
-  if (!key && projected) {
-    group = "load";
-    const entries = Object.entries(projected.load);
-    const choice = entries.find(([name, value]) =>
-      value.used !== decision.before.load[name]?.used || value.limit !== decision.before.load[name]?.limit);
-    key = choice?.[0] ?? entries[0]?.[0];
-  }
+function renderMetrics(decision, current, origin, verified, armed) {
   const block = el("metrics");
-  block.hidden = !key;
-  if (!key) return;
-  const location = key.replace("/", " · slot ");
-  const captured = [
-    ["Before", decision.before[group][key], ""],
-    [decision.proposal_impact ? "If approved" : "Detected", projected[group][key], ""],
-    [verified ? "Verified" : armed ? "Stored" : "At stop", current?.[group][key], verified ? "good" : ""],
-  ];
-  block.replaceChildren(...captured.map(([label, value, tone]) => {
+  const projected = decision?.proposal_impact ?? decision?.impact;
+  const finalLabel = verified ? "Verified" : armed ? "Stored" : "At stop";
+  block.hidden = !projected;
+  if (!projected) return;
+
+  const series = [decision.before, projected, current];
+  const kind = origin?.kind;
+  const target = origin?.target;
+  const context = kind === "dependency" ? "milestones" : kind === "approval" ? "approvals" : null;
+  let values, location;
+  let projectLabel = decision.proposal_impact ? "If approved" : "Detected";
+  if (context && target in (projected[context] ?? {})) {
+    location = pretty(target) + (context === "milestones" ? " milestone" : " approval");
+    values = series.map(row => {
+      const value = row?.[context]?.[target];
+      return {
+        text: value === undefined ? "—" : context === "milestones" ? "Slot " + value : value ? "Approved" : "On hold",
+        warning: context === "approvals" && value === false,
+      };
+    });
+    projectLabel = "Source update";
+  } else {
+    const equipment = kind === "availability" && target in projected.equipment;
+    const overload = ["equipment", "load"].map(group =>
+      [group, Object.entries(projected[group]).find(([, value]) => value.used > value.limit)?.[0]]);
+    const [group, exceeded] = equipment ? ["equipment", target] : overload.find(([, key]) => key) ?? ["load", null];
+    const entries = Object.entries(projected[group]);
+    const changed = entries.find(([key, value]) =>
+      value.used !== decision.before[group][key]?.used || value.limit !== decision.before[group][key]?.limit);
+    const key = exceeded ?? changed?.[0] ?? entries[0]?.[0];
+    if (!key) {
+      block.hidden = true;
+      return;
+    }
+    location = key.replace("/", " · slot ");
+    values = series.map(row => {
+      const value = row?.[group]?.[key];
+      return {text:value ? value.used + " / " + value.limit + " h" : "—",
+              warning:value && value.used > value.limit};
+    });
+  }
+  const labels = ["Before", projectLabel, finalLabel];
+  block.replaceChildren(...values.map(({text, warning}, index) => {
     const card = make("div", undefined, "metric");
-    card.dataset.tone = value && value.used > value.limit ? "warn" : tone;
-    card.append(make("div", label, "metric-label"),
-      make("div", value ? value.used + " / " + value.limit + " h" : "—", "metric-number"),
-      make("small", location));
+    card.dataset.tone = warning ? "warn" : index === 2 && verified ? "good" : "";
+    card.append(make("div", labels[index], "metric-label"), make("div", text, "metric-number"), make("small", location));
     return card;
   }));
 }
@@ -220,6 +239,7 @@ function showState(view) {
   const activeJob = events.findLast(entry => entry.action === "claimed")?.job;
   const jobEvents = activeJob ? events.filter(entry => entry.job === activeJob) : [];
   const decision = last(jobEvents, "decided");
+  const origin = last(jobEvents, "queued");
   const receipt = last(jobEvents, "readback");
   const stop = last(events, "operator_stop");
   const verified = receipt?.readback === "current" && receipt?.revision === view.revision;
@@ -229,19 +249,24 @@ function showState(view) {
     setText("summary", item.intro.replace(/\.$/, ""));
   }
 
-  const flag = killed ? "stopped" : running ? "running" : view.worker === "error" ? "error" : "ready";
+  const different = Boolean(view.scenario && field.value !== view.scenario);
+  el("last-run").hidden = !different;
+  if (different) setText("last-run", "Last run · Next selected scenario is " + state.cases[field.value].label);
+
+  const flag = state.offline ? "offline" : killed ? "stopped"
+    : running ? "running" : view.worker === "error" ? "error" : "ready";
   el("agent-status").dataset.state = flag;
-  setText("agent-status", { stopped: "Stopped", running: "Running", error: "Error", ready: "Ready" }[flag]);
-  field.disabled = running || state.busy;
-  const disableInputs = running || killed || state.busy || !field.value;
+  setText("agent-status", {offline:"Offline", stopped:"Stopped", running:"Running", error:"Error", ready:"Ready"}[flag]);
+  field.disabled = running || state.busy || state.offline;
+  const disableInputs = running || killed || state.busy || state.offline || !field.value;
   el('run-variant').disabled = disableInputs;
   el('reset-inputs').disabled = disableInputs;
   for (const input of el('scenario-inputs').querySelectorAll('[name]')) input.disabled = disableInputs;
-  el("run").disabled = running || killed || state.busy || !field.value;
-  el("kill").disabled = running || killed || state.busy || !field.value;
-  el("stop").disabled = !view.scenario || killed || state.busy;
+  el("run").disabled = disableInputs;
+  el("kill").disabled = disableInputs;
+  el("stop").disabled = !view.scenario || killed || state.busy || state.offline;
   el("arm").hidden = !killed;
-  el("arm").disabled = running || state.busy;
+  el("arm").disabled = running || state.busy || state.offline;
   el("readback").hidden = !verified && !killed && !receipt;
   const underReview = verified && receipt.outcome === "review";
   el("readback").dataset.tone = killed || !verified || underReview ? "warn" : "good";
@@ -253,12 +278,14 @@ function showState(view) {
     : !activeJob && view.mode === "normal" ? "Listening for an update from the source"
     : decision ? "Applying the decision at the board boundary" : "Reading source and board evidence";
   if (verified) {
+    const count = decision.affected_commitments.length;
+    const commitments = count ? " · " + count + " affected " + (count === 1 ? "commitment" : "commitments") + " checked" : "";
     const labels = {
       recover: receipt.moves.map(move => pretty(move.task) + " (" + move.hours + "h)").join(", ")
-        + " moved · " + decision.affected_commitments.length + " affected commitments checked",
+        + " moved" + commitments,
       review: "Review recorded · " + decision.reason,
       resolved: "Review resolved · verified approval is on the board",
-      observe: "Update recorded · delivery plan fits capacity",
+      observe: "Update recorded · delivery plan meets its constraints",
       approved: "Owner authorization applied · board verified",
       approval_declined: "Authorization needs review · " + decision.reason,
     };
@@ -282,14 +309,21 @@ function showState(view) {
   let firstOpen = false;
   for (const [index, item] of [...progress.children].entries()) {
     const complete = jobEvents.some(entry => entry.action === stageEvents[index]);
-    item.dataset.state = complete ? "done" : !firstOpen && killed ? "stopped"
+    const checkFailed = index === 3 && receipt && !verified;
+    const step = checkFailed ? "check" : complete ? "done" : !firstOpen && killed ? "stopped"
       : !firstOpen && running ? "current" : "";
+    item.dataset.state = step;
+    if (step === "current") item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
     if (!complete) firstOpen = true;
   }
   setText("decision-hint", decision ? "Source " + decision.source_version + " · " + decision.outcome : "Source, options and commitments");
   setText("audit-hint", events.length ? events.length + " recorded events" : "Waiting for a run");
-  el("proof-actions").hidden = !view.proof_head;
-  if (view.proof_head) setText("proof-head", "SHA-256 " + view.proof_head);
+  el("proof-actions").hidden = !view.proof_head || state.offline || state.busy;
+  if (view.proof_head) {
+    setText("proof-head", "SHA-256 " + view.proof_head);
+    el("proof-download").href = "/api/proof?head=" + encodeURIComponent(view.proof_head);
+  }
   setText("stop-hint", killed ? "Writes blocked until re-armed" : "Try stopping a pending write");
   el("kill-receipt").hidden = !stop;
   if (stop) {
@@ -306,7 +340,7 @@ function showState(view) {
   const distinct = [view.scenario, view.worker, events.at(-1)?.at_ns].join("/");
   if (distinct !== state.detailKey) {
     state.detailKey = distinct;
-    renderMetrics(decision, view.observed, verified, view.armed);
+    renderMetrics(decision, view.observed, origin, verified, view.armed);
     renderDecision(decision, view, last(events, "scenario_inputs"));
     renderAudit(events);
   }
@@ -348,16 +382,18 @@ function renderSuite(report) {
 let actionVersion = 0;
 
 async function doAction(path, body) {
-  if (state.busy) return;
+  if (state.busy || state.offline) return;
   state.busy = true;
   actionVersion++;
   if (state.latest) showState(state.latest);
-  alert(null);
+  state.actionError = null;
+  showAlert();
   try {
     await request(path, body);
     state.latest = await request("/api/state");
   } catch (error) {
-    alert(error.message);
+    state.actionError = error.name === "AbortError" ? "The action timed out. Check the current state before retrying." : error.message;
+    showAlert();
   } finally {
     state.busy = false;
     actionVersion++;
@@ -369,39 +405,55 @@ async function poll() {
   const started = actionVersion;
   try {
     const data = await request("/api/state");
-    if (started === actionVersion && !state.busy) showState(data);
-  } catch (error) {
-    alert(error.message);
+    if (started === actionVersion && !state.busy) {
+      const wasOffline = state.offline;
+      state.offline = false;
+      showState(data);
+      if (wasOffline) showAlert();
+    }
+  } catch {
+    if (started === actionVersion && !state.busy && !state.offline) {
+      state.offline = true;
+      showState(state.latest ?? {armed:true,audit:[]});
+      showAlert();
+    }
   }
-  window.setTimeout(poll, 160);
+  window.setTimeout(poll, state.latest?.worker === "running" ? 160 : 440);
 }
 
 async function start() {
   try {
     state.cases = await request("/api/cases");
-    for (const [key, item] of Object.entries(state.cases)) {
-      const option = make("option", item.label);
-      option.value = key;
-      field.append(option);
-    }
-    renderInputs();
-    field.addEventListener("change", () => {
-      renderInputs();
-      if (state.latest) showState(state.latest);
-    });
-    el("run").addEventListener("click", () => runScenario("normal"));
-    el("kill").addEventListener("click", () => runScenario("stop-test"));
-    el("scenario-inputs").addEventListener("submit", event => {
-      event.preventDefault();
-      runScenario("normal");
-    });
-    el("reset-inputs").addEventListener("click", renderInputs);
-    el("stop").addEventListener("click", () => doAction("/api/stop", {}));
-    el("arm").addEventListener("click", () => doAction("/api/arm", {}));
-    poll();
-    renderSuite(await request("/api/evidence"));
-  } catch (error) {
-    alert(error.message);
+  } catch {
+    state.offline = true;
+    el("agent-status").dataset.state = "offline";
+    setText("agent-status", "Offline");
+    showAlert();
+    window.setTimeout(start, 1000);
+    return;
   }
+  state.offline = false;
+  showAlert();
+  for (const [key, item] of Object.entries(state.cases)) {
+    const option = make("option", item.label);
+    option.value = key;
+    field.append(option);
+  }
+  renderInputs();
+  field.addEventListener("change", () => {
+    renderInputs();
+    if (state.latest) showState(state.latest);
+  });
+  el("run").addEventListener("click", () => runScenario("normal"));
+  el("kill").addEventListener("click", () => runScenario("stop-test"));
+  el("scenario-inputs").addEventListener("submit", event => {
+    event.preventDefault();
+    runScenario("normal");
+  });
+  el("reset-inputs").addEventListener("click", renderInputs);
+  el("stop").addEventListener("click", () => doAction("/api/stop", {}));
+  el("arm").addEventListener("click", () => doAction("/api/arm", {}));
+  poll();
+  request("/api/evidence").then(renderSuite).catch(() => setText("suite-hint", "Evidence unavailable"));
 }
 start();

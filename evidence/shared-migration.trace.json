@@ -1,7 +1,7 @@
 [
   {
     "seq": 1,
-    "at_ns": 1796006504225153000,
+    "at_ns": 1796012618352607000,
     "action": "board_initialized",
     "job": null,
     "body": {
@@ -11,7 +11,7 @@
   },
   {
     "seq": 2,
-    "at_ns": 1796006504231845000,
+    "at_ns": 1796012618359733000,
     "action": "queued",
     "job": "estimator/migration-19h",
     "body": {
@@ -25,7 +25,7 @@
   },
   {
     "seq": 3,
-    "at_ns": 1796006504237822000,
+    "at_ns": 1796012618366150000,
     "action": "claimed",
     "job": "estimator/migration-19h",
     "body": {
@@ -34,7 +34,7 @@
   },
   {
     "seq": 4,
-    "at_ns": 1796006504242436000,
+    "at_ns": 1796012618370485000,
     "action": "reading",
     "job": "estimator/migration-19h",
     "body": {
@@ -44,7 +44,7 @@
   },
   {
     "seq": 5,
-    "at_ns": 1796006504249675000,
+    "at_ns": 1796012618378123000,
     "action": "observed",
     "job": "estimator/migration-19h",
     "body": {
@@ -58,7 +58,7 @@
   },
   {
     "seq": 6,
-    "at_ns": 1796006504255709000,
+    "at_ns": 1796012618385079000,
     "action": "decided",
     "job": "estimator/migration-19h",
     "body": {
@@ -67,6 +67,7 @@
         "Customer B"
       ],
       "after": {
+        "approvals": {},
         "commitments": {
           "Customer A": {
             "finish": 1,
@@ -88,9 +89,11 @@
             "limit": 20,
             "used": 18
           }
-        }
+        },
+        "milestones": {}
       },
       "before": {
+        "approvals": {},
         "commitments": {
           "Customer A": {
             "finish": 1,
@@ -112,9 +115,11 @@
             "limit": 20,
             "used": 13
           }
-        }
+        },
+        "milestones": {}
       },
       "impact": {
+        "approvals": {},
         "commitments": {
           "Customer A": {
             "finish": 1,
@@ -138,7 +143,8 @@
             "limit": 20,
             "used": 13
           }
-        }
+        },
+        "milestones": {}
       },
       "moves": [
         {
@@ -173,7 +179,7 @@
   },
   {
     "seq": 7,
-    "at_ns": 1796006504261487000,
+    "at_ns": 1796012618391458000,
     "action": "write_pending",
     "job": "estimator/migration-19h",
     "body": {
@@ -183,7 +189,7 @@
   },
   {
     "seq": 8,
-    "at_ns": 1796006504268673000,
+    "at_ns": 1796012618399869000,
     "action": "board_committed",
     "job": "estimator/migration-19h",
     "body": {
@@ -211,7 +217,7 @@
   },
   {
     "seq": 9,
-    "at_ns": 1796006504272527000,
+    "at_ns": 1796012618404224000,
     "action": "readback",
     "job": "estimator/migration-19h",
     "body": {

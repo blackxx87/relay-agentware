@@ -283,8 +283,13 @@ class Board:
                 db.execute("INSERT OR REPLACE INTO versions VALUES (?, ?, ?)",
                            (topic, event["version"], claim))
             if outcome == "review":
+                evidence = dict(decision)
+                if event["kind"] == "scope":
+                    evidence["scope_proposal"] = (
+                        {"version":event["version"], "claim":claim} if fresh and not error else None
+                    )
                 db.execute("INSERT OR REPLACE INTO reviews VALUES (?, 'open', ?)",
-                           (topic, encode(decision)))
+                           (topic, encode(evidence)))
             elif outcome in {"recover", "resolved", "approved"}:
                 db.execute("UPDATE reviews SET status='resolved', evidence=? WHERE topic=?",
                            (encode(decision), review_topic))

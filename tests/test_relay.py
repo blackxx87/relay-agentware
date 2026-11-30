@@ -625,5 +625,50 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(after["reviews"], prior["reviews"])
 
 
+    def test_45_conflicting_scope_cannot_be_released_with_an_older_claim(self):
+        fixture, _ = configure(CATALOG["scope-request"], {"requested":5})
+        board = Board(self.db)
+        initialize(board, fixture)
+        self.assertEqual(process_next(board)["outcome"], "review")
+        target = "extra-section"
+        board.submit("requests", event("conflicting-hours", "scope", target, 6))
+        self.assertEqual(process_next(board)["outcome"], "review")
+
+        scope_topic = "scope/" + target
+        prior = board.status()
+        owner = event("owner-old-claim", "authorization", scope_topic,
+                      {"action":"scope","revision":prior["revision"],"hours":5,"proposal_version":1})
+        board.submit("owner", owner)
+        self.assertEqual(process_next(board)["outcome"], "approval_declined")
+        self.assertEqual(board.status()["plan_hash"], prior["plan_hash"])
+        self.assertEqual(board.status()["reviews"], {scope_topic:"open"})
+
+        board.submit("requests", event("clarified-hours", "scope", target, 5, version=2))
+        self.assertEqual(process_next(board)["outcome"], "review")
+        fresh = event("owner-confirmed", "authorization", scope_topic,
+                      {"action":"scope","revision":4,"hours":5,"proposal_version":2}, version=2)
+        board.submit("owner", fresh)
+        self.assertEqual(process_next(board)["outcome"], "approved")
+        self.assertEqual(board.status()["plan"]["tasks"][target]["hours"], 5)
+
+
+    def test_46_verified_scope_review_from_older_board_can_be_authorized(self):
+        fixture, _ = configure(CATALOG["scope-request"], {"requested":5})
+        board = Board(self.db)
+        initialize(board, fixture)
+        self.assertEqual(process_next(board)["outcome"], "review")
+        topic = "scope/extra-section"
+        review = board.snapshot(topic)["review"]
+        legacy = json.loads(review["evidence"])
+        del legacy["scope_proposal"]
+        with board.writing() as db:
+            db.execute("UPDATE reviews SET evidence=? WHERE topic=?", (json.dumps(legacy), topic))
+        owner = event("confirm-older-review", "authorization", topic,
+                      {"action":"scope","revision":1,"hours":5,"proposal_version":1})
+        board.submit("owner", owner)
+        self.assertEqual(process_next(board)["outcome"], "approved")
+        self.assertEqual(board.status()["plan"]["tasks"]["extra-section"]["hours"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()

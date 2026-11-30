@@ -9,6 +9,7 @@ import sys
 import tempfile
 from threading import Lock, Thread
 import time
+from urllib.parse import parse_qs, urlsplit
 
 from relay.board import Board
 from relay.catalog import case_controls, cases, configure, initialize, with_queued_work
@@ -95,8 +96,8 @@ class Console:
         with self.state_lock:
             if not self.board:
                 return {"armed": True, "worker": "idle", "audit": []}
-            status = self.board.status(include_audit=True)
             exit_code = self.worker.poll()
+            status = self.board.status(include_audit=True)
             lifecycle = "running" if exit_code is None else "finished" if exit_code == 0 else "error"
             return {
                 "scenario": self.scenario, "mode": self.mode, "worker": lifecycle,
@@ -143,12 +144,14 @@ def handler(console, port):
         def log_message(self, *_args):
             pass
 
-        def reply(self, body, content_type="application/json", code=200):
+        def reply(self, body, content_type="application/json", code=200, *, download=None):
             if content_type == "application/json":
                 body = json.dumps(body, ensure_ascii=True).encode()
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            if download:
+                self.send_header("Content-Disposition", f'attachment; filename="{download}"')
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy",
@@ -163,20 +166,28 @@ def handler(console, port):
                 self.reply({"error": "Use the printed local console address"}, code=403)
                 return
             try:
-                if self.path in ASSETS:
-                    name, content_type = ASSETS[self.path]
+                requested = urlsplit(self.path)
+                path = requested.path
+                if path in ASSETS:
+                    name, content_type = ASSETS[path]
                     self.reply((ROOT / "relay" / "web" / name).read_bytes(), content_type)
-                elif self.path == "/api/state":
+                elif path == "/api/state":
                     self.reply(console.state())
-                elif self.path == "/api/proof":
+                elif path == "/api/proof":
                     proof = console.proof()
-                    self.reply(proof or {"error": "Finish a run before exporting evidence"},
-                               code=200 if proof else 409)
-                elif self.path == "/api/cases":
+                    expected = parse_qs(requested.query).get("head")
+                    if not proof:
+                        self.reply({"error": "Finish a run before exporting evidence"}, code=409)
+                    elif expected and expected != [proof["head"]]:
+                        self.reply({"error": "The selected proof changed. Open the current run to download it."},
+                                   code=409)
+                    else:
+                        self.reply(proof, download="relay-audit.json")
+                elif path == "/api/cases":
                     self.reply({key: {**{k: case[k] for k in ("label", "domain", "intro")},
                                       "controls": case_controls(case)}
                                 for key, case in console.cases.items()})
-                elif self.path == "/api/evidence":
+                elif path == "/api/evidence":
                     file = ROOT / "tests" / "results.json"
                     self.reply(json.loads(file.read_text()) if file.exists() else {})
                 else:

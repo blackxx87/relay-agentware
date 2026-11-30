@@ -1,56 +1,56 @@
 {
   "format": "relay.audit.sha256.v1",
-  "head": "986f8975943709edb893b645b0b3479f469db8d2a9ee0ab0d37599f87411687c",
+  "head": "7e9c35b4e86786d0cdc3011bfac800d1ff95d3cd5418721819ff5acdb9f507ab",
   "records": [
     {
       "previous": "0000000000000000000000000000000000000000000000000000000000000000",
       "event": {
         "seq": 1,
-        "at_ns": 1796009307286863000,
+        "at_ns": 1796012545376629000,
         "action": "board_initialized",
         "job": null,
         "body": {
-          "plan_hash": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
+          "plan_hash": "cbe97c92d45012cde4a2a22d711a6e4b8d0169c4a2bae1835b2d30ab24def394",
           "revision": 0
         }
       },
-      "sha256": "53c5c6430c3c711bdf4b0eae05ed42cedd6ad0b90392cb3695ea8cb6af8da48f"
+      "sha256": "776b2e238b0a344d0d00d7b107c0ac405567dc345f5610e79d0be2a42c36a8af"
     },
     {
-      "previous": "53c5c6430c3c711bdf4b0eae05ed42cedd6ad0b90392cb3695ea8cb6af8da48f",
+      "previous": "776b2e238b0a344d0d00d7b107c0ac405567dc345f5610e79d0be2a42c36a8af",
       "event": {
         "seq": 2,
-        "at_ns": 1796009307291823000,
+        "at_ns": 1796012545382394000,
         "action": "scenario_inputs",
         "job": null,
         "body": {
-          "estimate": {
-            "changed": false,
-            "display": "19 h",
-            "label": "Revised migration estimate",
-            "selection": 19
-          },
-          "guide": {
-            "changed": false,
-            "display": "5 h",
-            "label": "Internal guide effort",
+          "arrival": {
+            "changed": true,
+            "display": "5 day",
+            "label": "Supplier access day",
             "selection": 5
           },
-          "next-capacity": {
+          "integration": {
             "changed": false,
-            "display": "20 h",
-            "label": "Week 2 team capacity",
-            "selection": 20
+            "display": "8 h",
+            "label": "Integration effort",
+            "selection": 8
+          },
+          "late-capacity": {
+            "changed": false,
+            "display": "8 h",
+            "label": "Day 5 team capacity",
+            "selection": 8
           }
         }
       },
-      "sha256": "f42cd3b2e8f2ecdfc1ddfb431a2b9277cb4ab3965c1a2976de6e2fe0531ad5fd"
+      "sha256": "687f915c70ca1d4b7e5a3c9556fff600cd64516e52bed20b23bf94ba8af517a3"
     },
     {
-      "previous": "f42cd3b2e8f2ecdfc1ddfb431a2b9277cb4ab3965c1a2976de6e2fe0531ad5fd",
+      "previous": "687f915c70ca1d4b7e5a3c9556fff600cd64516e52bed20b23bf94ba8af517a3",
       "event": {
         "seq": 3,
-        "at_ns": 1796009307366280000,
+        "at_ns": 1796012545455966000,
         "action": "inbox_watching",
         "job": null,
         "body": {
@@ -58,272 +58,326 @@
           "transport": "connector JSON"
         }
       },
-      "sha256": "968aef430ce16dd626961afb5bd654af7407d80855bfd499b25cd7de93ca95f9"
+      "sha256": "e4c2d7435f9c17011c5a7bb0c11b9cb360bf6272f23532d6c2bb1fdf03103266"
     },
     {
-      "previous": "968aef430ce16dd626961afb5bd654af7407d80855bfd499b25cd7de93ca95f9",
+      "previous": "e4c2d7435f9c17011c5a7bb0c11b9cb360bf6272f23532d6c2bb1fdf03103266",
       "event": {
         "seq": 4,
-        "at_ns": 1796009308121863000,
+        "at_ns": 1796012546239434000,
         "action": "queued",
-        "job": "estimator/migration-19h",
+        "job": "supplier/api-day4",
         "body": {
-          "digest": "812091725a7168871db45eb28e2b18fc1bebfac8773dccecffba5553a53e9257",
-          "kind": "estimate",
-          "reference": "record/migration-19h",
-          "source": "estimator",
-          "target": "migration",
+          "digest": "429fb8170e7ee80c3d6036910d78763a6d24c0d66c612de6c53a2e95c08de52f",
+          "kind": "dependency",
+          "reference": "record/api-day4",
+          "source": "supplier",
+          "target": "api",
           "version": 1
         }
       },
-      "sha256": "9d436f5cff4cd42a12ba5b96b3244ff3e4a5ef978bfd4699254a09dab69ad36a"
+      "sha256": "ef890b31f4d450e2686bdfc44e462e972fd83f1418274cecf6109ed067d217ed"
     },
     {
-      "previous": "9d436f5cff4cd42a12ba5b96b3244ff3e4a5ef978bfd4699254a09dab69ad36a",
+      "previous": "ef890b31f4d450e2686bdfc44e462e972fd83f1418274cecf6109ed067d217ed",
       "event": {
         "seq": 5,
-        "at_ns": 1796009308128890000,
+        "at_ns": 1796012546248936000,
         "action": "queued",
-        "job": "estimator/migration-19h-followup",
+        "job": "supplier/api-day4-followup",
         "body": {
-          "digest": "6efb11e14149b29629056d6134bbdf5109dc7a265c7f0af58e87e50c4c589c87",
-          "kind": "estimate",
+          "digest": "e1e834fa8914819d2579bdc5582fafcf7883e27ecde71b0d2627f786d3de684e",
+          "kind": "dependency",
           "reference": "record/queued-followup",
-          "source": "estimator",
-          "target": "migration",
+          "source": "supplier",
+          "target": "api",
           "version": 2
         }
       },
-      "sha256": "36903ee9997d542c3e0183f92b9a001933d036d5ac95ae42872e9bfcb00f7b30"
+      "sha256": "23863da5cea7710cc26377887f3ddafd7b508be270ee45afabf5f939f28c69b2"
     },
     {
-      "previous": "36903ee9997d542c3e0183f92b9a001933d036d5ac95ae42872e9bfcb00f7b30",
+      "previous": "23863da5cea7710cc26377887f3ddafd7b508be270ee45afabf5f939f28c69b2",
       "event": {
         "seq": 6,
-        "at_ns": 1796009308135345000,
+        "at_ns": 1796012546257917000,
         "action": "claimed",
-        "job": "estimator/migration-19h",
+        "job": "supplier/api-day4",
         "body": {
           "epoch": 1
         }
       },
-      "sha256": "7b6c9901b2fd60a340a90533c5b8c550a79926b27af77aa34e797bfce23a9c7a"
+      "sha256": "357b97743a6ab58f8c4ee7fca10728dcab3ba9f9120caee6e12fe559edc17a40"
     },
     {
-      "previous": "7b6c9901b2fd60a340a90533c5b8c550a79926b27af77aa34e797bfce23a9c7a",
+      "previous": "357b97743a6ab58f8c4ee7fca10728dcab3ba9f9120caee6e12fe559edc17a40",
       "event": {
         "seq": 7,
-        "at_ns": 1796009308141038000,
+        "at_ns": 1796012546265660000,
         "action": "reading",
-        "job": "estimator/migration-19h",
+        "job": "supplier/api-day4",
         "body": {
           "attempt": 1,
-          "topic": "estimate/migration"
+          "topic": "dependency/api"
         }
       },
-      "sha256": "492d7fb4c5666b38e4f74a4a425db09714426c42f9a0ca15a15c208c022987c2"
+      "sha256": "8377909c316016d12f610442e24ea3a2fabf95198745bdea093fe36f596bc53d"
     },
     {
-      "previous": "492d7fb4c5666b38e4f74a4a425db09714426c42f9a0ca15a15c208c022987c2",
+      "previous": "8377909c316016d12f610442e24ea3a2fabf95198745bdea093fe36f596bc53d",
       "event": {
         "seq": 8,
-        "at_ns": 1796009308149501000,
+        "at_ns": 1796012546274314000,
         "action": "observed",
-        "job": "estimator/migration-19h",
+        "job": "supplier/api-day4",
         "body": {
-          "plan_hash": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
-          "reference": "record/migration-19h",
+          "plan_hash": "cbe97c92d45012cde4a2a22d711a6e4b8d0169c4a2bae1835b2d30ab24def394",
+          "reference": "record/api-day4",
           "revision": 0,
-          "source": "estimator",
+          "source": "supplier",
           "source_version": 1,
-          "value": 19
+          "value": 5
         }
       },
-      "sha256": "e0558c73967b41907999e5e69061da258704e1ab38b3f4fad426ff61495a022b"
+      "sha256": "6f65eb9d87eaffcae3692d8401a3f47845365b86b687813dd7a0c0947994eae2"
     },
     {
-      "previous": "e0558c73967b41907999e5e69061da258704e1ab38b3f4fad426ff61495a022b",
+      "previous": "6f65eb9d87eaffcae3692d8401a3f47845365b86b687813dd7a0c0947994eae2",
       "event": {
         "seq": 9,
-        "at_ns": 1796009308156346000,
+        "at_ns": 1796012546280726000,
         "action": "decided",
-        "job": "estimator/migration-19h",
+        "job": "supplier/api-day4",
         "body": {
           "affected_commitments": [
-            "Customer A",
-            "Customer B"
+            "Store handoff"
           ],
           "after": {
+            "approvals": {},
             "commitments": {
-              "Customer A": {
-                "finish": 1,
-                "promised": 1
-              },
-              "Customer B": {
-                "finish": 1,
-                "promised": 1
-              }
-            },
-            "equipment": {},
-            "issues": [],
-            "load": {
-              "Studio/1": {
-                "limit": 40,
-                "used": 38
-              },
-              "Studio/2": {
-                "limit": 20,
-                "used": 18
-              }
-            }
-          },
-          "before": {
-            "commitments": {
-              "Customer A": {
-                "finish": 1,
-                "promised": 1
-              },
-              "Customer B": {
-                "finish": 1,
-                "promised": 1
-              }
-            },
-            "equipment": {},
-            "issues": [],
-            "load": {
-              "Studio/1": {
-                "limit": 40,
-                "used": 38
-              },
-              "Studio/2": {
-                "limit": 20,
-                "used": 13
-              }
-            }
-          },
-          "impact": {
-            "commitments": {
-              "Customer A": {
-                "finish": 1,
-                "promised": 1
-              },
-              "Customer B": {
-                "finish": 1,
-                "promised": 1
+              "Store handoff": {
+                "finish": 5,
+                "promised": 5
               }
             },
             "equipment": {},
             "issues": [
-              "Studio/1: 43/40h team capacity"
+              "integration: must follow api"
             ],
             "load": {
-              "Studio/1": {
-                "limit": 40,
-                "used": 43
+              "Web/2": {
+                "limit": 8,
+                "used": 0
               },
-              "Studio/2": {
-                "limit": 20,
-                "used": 13
+              "Web/3": {
+                "limit": 8,
+                "used": 8
+              },
+              "Web/4": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/5": {
+                "limit": 8,
+                "used": 8
               }
+            },
+            "milestones": {
+              "api": 5
             }
           },
-          "moves": [
-            {
-              "from": [
-                "Studio",
-                1
-              ],
-              "hours": 5,
-              "task": "internal-guide",
-              "to": [
-                "Studio",
-                2
-              ]
+          "before": {
+            "approvals": {},
+            "commitments": {
+              "Store handoff": {
+                "finish": 5,
+                "promised": 5
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Web/2": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/3": {
+                "limit": 8,
+                "used": 8
+              },
+              "Web/4": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/5": {
+                "limit": 8,
+                "used": 8
+              }
+            },
+            "milestones": {
+              "api": 2
             }
-          ],
-          "outcome": "recover",
-          "reason": "smallest feasible authorized change selected",
+          },
+          "impact": {
+            "approvals": {},
+            "commitments": {
+              "Store handoff": {
+                "finish": 5,
+                "promised": 5
+              }
+            },
+            "equipment": {},
+            "issues": [
+              "integration: must follow api"
+            ],
+            "load": {
+              "Web/2": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/3": {
+                "limit": 8,
+                "used": 8
+              },
+              "Web/4": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/5": {
+                "limit": 8,
+                "used": 8
+              }
+            },
+            "milestones": {
+              "api": 5
+            }
+          },
+          "moves": [],
+          "outcome": "review",
+          "reason": "no safe recovery found within authorized assignments",
+          "review_lifecycle": "opened",
+          "review_route": {
+            "label": "supplier",
+            "margin": 4.277
+          },
           "search": {
-            "checked": 1,
-            "feasible_at_best_size": 1,
-            "rejected": [],
-            "winning_rank": [
-              1,
-              5,
-              0,
-              1
+            "checked": 3,
+            "rejected": [
+              {
+                "issues": [
+                  "integration: must follow api",
+                  "Web/5: 16/8h team capacity"
+                ],
+                "moves": [
+                  [
+                    "integration",
+                    "Web",
+                    5
+                  ]
+                ]
+              },
+              {
+                "issues": [
+                  "integration: must follow api",
+                  "Web/3: 16/8h team capacity"
+                ],
+                "moves": [
+                  [
+                    "supplement",
+                    "Web",
+                    3
+                  ]
+                ]
+              },
+              {
+                "issues": [
+                  "integration: must follow api"
+                ],
+                "moves": [
+                  [
+                    "integration",
+                    "Web",
+                    5
+                  ],
+                  [
+                    "supplement",
+                    "Web",
+                    3
+                  ]
+                ]
+              }
             ]
           },
-          "source_reference": "record/migration-19h",
+          "source_reference": "record/api-day4",
           "source_version": 1
         }
       },
-      "sha256": "3c7a9880080cfa855283c08774f71bb23250c7adbe3cd85629ab667d3997613f"
+      "sha256": "eb8599d3cdc8b5716a4b80e570344224ce2e49c73d0231ba0b6838822d892634"
     },
     {
-      "previous": "3c7a9880080cfa855283c08774f71bb23250c7adbe3cd85629ab667d3997613f",
+      "previous": "eb8599d3cdc8b5716a4b80e570344224ce2e49c73d0231ba0b6838822d892634",
       "event": {
         "seq": 10,
-        "at_ns": 1796009308161345000,
+        "at_ns": 1796012546286977000,
         "action": "write_pending",
-        "job": "estimator/migration-19h",
+        "job": "supplier/api-day4",
         "body": {
           "attempt": 1,
           "revision": 0
         }
       },
-      "sha256": "2479f88e0acb73323f98aec1a5e1c2ce025b9ec1f1223d9b78014f272815c20d"
+      "sha256": "9ba3c08b8a1aaf79b96a2c06128276fa9f5efeab251b21e7f06ff8c1aa628477"
     },
     {
-      "previous": "2479f88e0acb73323f98aec1a5e1c2ce025b9ec1f1223d9b78014f272815c20d",
+      "previous": "9ba3c08b8a1aaf79b96a2c06128276fa9f5efeab251b21e7f06ff8c1aa628477",
       "event": {
         "seq": 11,
-        "at_ns": 1796009308167312000,
+        "at_ns": 1796012546294241000,
         "action": "adapter_stalled",
         "job": null,
         "body": {
           "stage": "before board transaction"
         }
       },
-      "sha256": "b6d62999d0a4cbd8e14ca34090965c216ebcc5fd7efd56809665c2bc39705402"
+      "sha256": "77df5ae7791c3f49b17f46ec47515872eecf73dcecafa5f82a2147fb3dc904ab"
     },
     {
-      "previous": "b6d62999d0a4cbd8e14ca34090965c216ebcc5fd7efd56809665c2bc39705402",
+      "previous": "77df5ae7791c3f49b17f46ec47515872eecf73dcecafa5f82a2147fb3dc904ab",
       "event": {
         "seq": 12,
-        "at_ns": 1796009308346524000,
+        "at_ns": 1796012546480197000,
         "action": "operator_stop",
         "job": null,
         "body": {
           "cancelled": [
-            "estimator/migration-19h",
-            "estimator/migration-19h-followup"
+            "supplier/api-day4",
+            "supplier/api-day4-followup"
           ],
           "epoch": 2,
           "last_committed_revision": 0,
           "state": "stopped"
         }
       },
-      "sha256": "a92ac5381af45a664aee338c70f1e8f54c4f09b4382a16ff048e7f18b4ab25f3"
+      "sha256": "cdb3a4eff6391832d8aec8142969f66c59a897878f9780489f71eef843f4f0d1"
     },
     {
-      "previous": "a92ac5381af45a664aee338c70f1e8f54c4f09b4382a16ff048e7f18b4ab25f3",
+      "previous": "cdb3a4eff6391832d8aec8142969f66c59a897878f9780489f71eef843f4f0d1",
       "event": {
         "seq": 13,
-        "at_ns": 1796009308615586000,
+        "at_ns": 1796012546758609000,
         "action": "supervisor_stopped",
         "job": null,
         "body": {
-          "elapsed_ms": 261.68,
+          "elapsed_ms": 259.32,
           "epoch": 1,
           "returncode": -15,
           "worker_exit": "terminated"
         }
       },
-      "sha256": "16b81da879e5e77441dc10f86d311bc7c117da240df0748f7bf98c2f253458fb"
+      "sha256": "26359100ccc329e6352f9adcacd81343eb2c7fa35ad924d7b80c0d42ea595199"
     },
     {
-      "previous": "16b81da879e5e77441dc10f86d311bc7c117da240df0748f7bf98c2f253458fb",
+      "previous": "26359100ccc329e6352f9adcacd81343eb2c7fa35ad924d7b80c0d42ea595199",
       "event": {
         "seq": 14,
         "action": "board_checkpoint",
@@ -331,14 +385,14 @@
           "armed": false,
           "epoch": 2,
           "revision": 0,
-          "plan_hash": "432c647dfd9f230294505306a1f8b7a329bf5e62f137a1125264792eadce2979",
+          "plan_hash": "cbe97c92d45012cde4a2a22d711a6e4b8d0169c4a2bae1835b2d30ab24def394",
           "jobs": {
-            "estimator/migration-19h": "cancelled",
-            "estimator/migration-19h-followup": "cancelled"
+            "supplier/api-day4": "cancelled",
+            "supplier/api-day4-followup": "cancelled"
           }
         }
       },
-      "sha256": "986f8975943709edb893b645b0b3479f469db8d2a9ee0ab0d37599f87411687c"
+      "sha256": "7e9c35b4e86786d0cdc3011bfac800d1ff95d3cd5418721819ff5acdb9f507ab"
     }
   ]
 }

@@ -47,14 +47,18 @@ def inspect(plan):
                 issues.append(f"{team}/{slot}: {used}/{ceiling}h team capacity")
 
     equipment = {}
-    for (resource, slot), used in sorted(machines.items()):
-        ceiling = plan["resources"][resource].get(str(slot), 0)
-        equipment[f"{resource}/{slot}"] = {"used": used, "limit": ceiling}
-        if used > ceiling:
-            issues.append(f"{resource}/{slot}: {used}/{ceiling}h equipment capacity")
+    for resource, capacity in sorted(plan["resources"].items()):
+        slots = {int(slot) for slot in capacity} | {slot for key, slot in machines if key == resource}
+        for slot in sorted(slots):
+            used, ceiling = machines[resource, slot], capacity.get(str(slot), 0)
+            equipment[f"{resource}/{slot}"] = {"used": used, "limit": ceiling}
+            if used > ceiling:
+                issues.append(f"{resource}/{slot}: {used}/{ceiling}h equipment capacity")
 
     return {"issues": issues, "load": ledger, "equipment": equipment,
-            "commitments": commitments}
+            "commitments": commitments, "approvals": dict(plan["gates"]),
+            "milestones": {key: task["slot"] for key, task in plan["tasks"].items()
+                           if task.get("milestone")}}
 
 
 def affected_commitments(plan, task_ids):
