@@ -14,6 +14,12 @@ Stop and the short commit transaction are serialized by SQLite. A commit that wi
 
 The measured stop times in [the release report](tests/results.json) include launching the separate stop command and waiting for the worker to exit. They are observations on the sandbox, including a delayed read, a pending write and a pending write with another job queued. They are not a latency guarantee for remote connectors. Recovery search and delayed local calls are interruptible. A disk failure or a terminated process may require operator intervention before new work can be admitted.
 
+## Worker recovery
+
+A claim has a durable generation and a five-second lease. The transaction checks that the worker still owns the current generation and that the lease and stop epoch are valid. If an attempt expires, a new worker can claim it once. The supervisor observes the lease of its own child process, terminates a blocked child and reconciles the expired claim before starting a replacement. A second expired attempt leaves the job in `needs_review` with no partial assignment changes. A running claim from the older schema with no lease is left for review during upgrade. Use one version of the worker on a board during an upgrade.
+
+The receipt and the board update are in the same transaction. If the process crashes after commit, startup checks receipts without a readback and independently verifies the saved state. A repeated event retains the original job identity. These recovery guarantees cover the local SQLite board. A write to a separate provider would need its own idempotency and reconciliation protocol.
+
 ## Verification and data
 
 The append-ordered audit records sources, versions, decisions, rejected alternatives, stop, commits and readback. It keeps a hash rather than the raw value for unsupported structured fields and omits untrusted document payloads. A fresh connection verifies a receipt against the current board or locates the historical commit marker after later writes. The downloadable proof chains all exported events and the recorded board checkpoint using SHA-256. The verifier rejects changed, missing or reordered entries. Retain the final digest independently to detect replacement of the entire proof. The export does not digitally sign a source, encrypt data or prevent a local administrator from changing the database before export.

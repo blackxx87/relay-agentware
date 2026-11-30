@@ -1,0 +1,182 @@
+{
+  "baseline": [
+    {
+      "required_moves": 0,
+      "samples": 12,
+      "median_ms": 25.57,
+      "p95_ms": 31.73,
+      "outcome": "observe",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 0
+    },
+    {
+      "required_moves": 1,
+      "samples": 12,
+      "median_ms": 27.06,
+      "p95_ms": 29.95,
+      "outcome": "recover",
+      "moves": 1,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 10
+    },
+    {
+      "required_moves": 2,
+      "samples": 12,
+      "median_ms": 28.67,
+      "p95_ms": 37.48,
+      "outcome": "recover",
+      "moves": 2,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 55
+    },
+    {
+      "required_moves": 3,
+      "samples": 12,
+      "median_ms": 29.08,
+      "p95_ms": 34.46,
+      "outcome": "review",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 55
+    },
+    {
+      "required_moves": 5,
+      "samples": 12,
+      "median_ms": 28.24,
+      "p95_ms": 33.65,
+      "outcome": "review",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 55
+    },
+    {
+      "required_moves": 8,
+      "samples": 12,
+      "median_ms": 28.63,
+      "p95_ms": 35.23,
+      "outcome": "review",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 55
+    },
+    {
+      "required_moves": 10,
+      "samples": 12,
+      "median_ms": 28.82,
+      "p95_ms": 36.29,
+      "outcome": "review",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 55
+    },
+    {
+      "required_moves": 11,
+      "samples": 12,
+      "median_ms": 29.4,
+      "p95_ms": 36.25,
+      "outcome": "review",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 66
+    }
+  ],
+  "candidate": [
+    {
+      "required_moves": 0,
+      "samples": 12,
+      "median_ms": 25.09,
+      "p95_ms": 30.93,
+      "outcome": "observe",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 0
+    },
+    {
+      "required_moves": 1,
+      "samples": 12,
+      "median_ms": 25.94,
+      "p95_ms": 33.75,
+      "outcome": "recover",
+      "moves": 1,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 10
+    },
+    {
+      "required_moves": 2,
+      "samples": 12,
+      "median_ms": 28.83,
+      "p95_ms": 33.67,
+      "outcome": "recover",
+      "moves": 2,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 55
+    },
+    {
+      "required_moves": 3,
+      "samples": 12,
+      "median_ms": 35.02,
+      "p95_ms": 47.61,
+      "outcome": "recover",
+      "moves": 3,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 175
+    },
+    {
+      "required_moves": 5,
+      "samples": 12,
+      "median_ms": 63.42,
+      "p95_ms": 73.23,
+      "outcome": "recover",
+      "moves": 5,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 637
+    },
+    {
+      "required_moves": 8,
+      "samples": 12,
+      "median_ms": 98.51,
+      "p95_ms": 116.22,
+      "outcome": "recover",
+      "moves": 8,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 1012
+    },
+    {
+      "required_moves": 10,
+      "samples": 12,
+      "median_ms": 102.31,
+      "p95_ms": 113.58,
+      "outcome": "recover",
+      "moves": 10,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 1023
+    },
+    {
+      "required_moves": 11,
+      "samples": 12,
+      "median_ms": 184.32,
+      "p95_ms": 200.77,
+      "outcome": "review",
+      "moves": 0,
+      "commits": 1,
+      "repeat_writes": 0,
+      "candidate_count": 2046
+    }
+  ]
+}

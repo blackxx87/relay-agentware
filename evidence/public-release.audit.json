@@ -1,0 +1,453 @@
+{
+  "format": "relay.audit.sha256.v1",
+  "head": "8fee6f1fc28b065a903674cc2a59ed6cdab3c8c2eca2d1e0461f02cc9d11c9b8",
+  "records": [
+    {
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event": {
+        "seq": 1,
+        "at_ns": 1796022869895948000,
+        "action": "board_initialized",
+        "job": null,
+        "body": {
+          "plan_hash": "cbe97c92d45012cde4a2a22d711a6e4b8d0169c4a2bae1835b2d30ab24def394",
+          "revision": 0
+        }
+      },
+      "sha256": "2fd779d3c499999ea4e56af175cfbb7f7f389df56992cd14b98b2e8ab4987842"
+    },
+    {
+      "previous": "2fd779d3c499999ea4e56af175cfbb7f7f389df56992cd14b98b2e8ab4987842",
+      "event": {
+        "seq": 2,
+        "at_ns": 1796022869902874000,
+        "action": "source_provenance",
+        "job": null,
+        "body": {
+          "mapped_slot": 4,
+          "mode": "public HTTPS reread",
+          "record": {
+            "draft": false,
+            "html_url": "https://github.com/pallets/flask/releases/tag/3.1.0",
+            "id": 185264271,
+            "prerelease": false,
+            "published_at": "2024-11-13T18:29:05Z",
+            "tag_name": "3.1.0"
+          },
+          "sha256": "50d2ceebd2c669a0bcdf92a76b9cd578ef5985cbcd25d3e98db91e7783d5e114",
+          "timezone": "UTC"
+        }
+      },
+      "sha256": "ecc0e62fbc24f10463639a89da115b6f656df915cdc8c69663c9545a653d1054"
+    },
+    {
+      "previous": "ecc0e62fbc24f10463639a89da115b6f656df915cdc8c69663c9545a653d1054",
+      "event": {
+        "seq": 3,
+        "at_ns": 1796022869944002000,
+        "action": "inbox_watching",
+        "job": null,
+        "body": {
+          "epoch": 1,
+          "transport": "connector JSON"
+        }
+      },
+      "sha256": "312b61e1cfca4b2ab838f5f244e31bc7b4a8f1cdc2465ff11cca9043d0c97c7f"
+    },
+    {
+      "previous": "312b61e1cfca4b2ab838f5f244e31bc7b4a8f1cdc2465ff11cca9043d0c97c7f",
+      "event": {
+        "seq": 4,
+        "at_ns": 1796022870067606000,
+        "action": "queued",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "digest": "b8eb59f54b5681e31c694b436fc35ec206f6d05c0255e58def7f01373468a3e0",
+          "kind": "dependency",
+          "reference": "github/pallets/flask/185264271",
+          "source": "supplier",
+          "target": "api",
+          "version": 1
+        }
+      },
+      "sha256": "adb4250f591b12f3663bacf8d8aba2627dc6e9023b23470fd9b798218949a450"
+    },
+    {
+      "previous": "adb4250f591b12f3663bacf8d8aba2627dc6e9023b23470fd9b798218949a450",
+      "event": {
+        "seq": 5,
+        "at_ns": 1796022870073855000,
+        "action": "claimed",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "epoch": 1,
+          "expires_ns": 1796022875072018000,
+          "generation": 1
+        }
+      },
+      "sha256": "a4122025e33af57c22a4e4c921c7d69436141923dfb2271102f7a9815781e657"
+    },
+    {
+      "previous": "a4122025e33af57c22a4e4c921c7d69436141923dfb2271102f7a9815781e657",
+      "event": {
+        "seq": 6,
+        "at_ns": 1796022870078183000,
+        "action": "reading",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "attempt": 1,
+          "topic": "dependency/api"
+        }
+      },
+      "sha256": "390e850878233743c13da9ab49382557d51e30e58976aee45941e98bb12acd1a"
+    },
+    {
+      "previous": "390e850878233743c13da9ab49382557d51e30e58976aee45941e98bb12acd1a",
+      "event": {
+        "seq": 7,
+        "at_ns": 1796022870085162000,
+        "action": "observed",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "plan_hash": "cbe97c92d45012cde4a2a22d711a6e4b8d0169c4a2bae1835b2d30ab24def394",
+          "reference": "github/pallets/flask/185264271",
+          "revision": 0,
+          "source": "supplier",
+          "source_version": 1,
+          "value": 4
+        }
+      },
+      "sha256": "25575c5e76e019063bb93684814a229bd37765d8d338298a1c4ca7fddcb273a6"
+    },
+    {
+      "previous": "25575c5e76e019063bb93684814a229bd37765d8d338298a1c4ca7fddcb273a6",
+      "event": {
+        "seq": 8,
+        "at_ns": 1796022870092055000,
+        "action": "decided",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "affected_commitments": [
+            "Store handoff"
+          ],
+          "after": {
+            "approvals": {},
+            "commitments": {
+              "Store handoff": {
+                "finish": 5,
+                "promised": 5
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Web/2": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/3": {
+                "limit": 8,
+                "used": 8
+              },
+              "Web/4": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/5": {
+                "limit": 8,
+                "used": 8
+              }
+            },
+            "milestones": {
+              "api": 4
+            }
+          },
+          "before": {
+            "approvals": {},
+            "commitments": {
+              "Store handoff": {
+                "finish": 5,
+                "promised": 5
+              }
+            },
+            "equipment": {},
+            "issues": [],
+            "load": {
+              "Web/2": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/3": {
+                "limit": 8,
+                "used": 8
+              },
+              "Web/4": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/5": {
+                "limit": 8,
+                "used": 8
+              }
+            },
+            "milestones": {
+              "api": 2
+            }
+          },
+          "impact": {
+            "approvals": {},
+            "commitments": {
+              "Store handoff": {
+                "finish": 5,
+                "promised": 5
+              }
+            },
+            "equipment": {},
+            "issues": [
+              "integration: must follow api"
+            ],
+            "load": {
+              "Web/2": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/3": {
+                "limit": 8,
+                "used": 8
+              },
+              "Web/4": {
+                "limit": 8,
+                "used": 0
+              },
+              "Web/5": {
+                "limit": 8,
+                "used": 8
+              }
+            },
+            "milestones": {
+              "api": 4
+            }
+          },
+          "moves": [
+            {
+              "from": [
+                "Web",
+                3
+              ],
+              "hours": 8,
+              "task": "integration",
+              "to": [
+                "Web",
+                5
+              ]
+            },
+            {
+              "from": [
+                "Web",
+                5
+              ],
+              "hours": 8,
+              "task": "supplement",
+              "to": [
+                "Web",
+                3
+              ]
+            }
+          ],
+          "outcome": "recover",
+          "reason": "smallest feasible authorized change selected",
+          "search": {
+            "checked": 3,
+            "feasible_at_best_size": 1,
+            "move_limit": 2,
+            "rejected": [
+              {
+                "issues": [
+                  "Web/5: 16/8h team capacity"
+                ],
+                "moves": [
+                  [
+                    "integration",
+                    "Web",
+                    5
+                  ]
+                ]
+              },
+              {
+                "issues": [
+                  "integration: must follow api",
+                  "Web/3: 16/8h team capacity"
+                ],
+                "moves": [
+                  [
+                    "supplement",
+                    "Web",
+                    3
+                  ]
+                ]
+              }
+            ],
+            "status": "optimal",
+            "winning_rank": [
+              2,
+              16,
+              0,
+              4
+            ]
+          },
+          "source_reference": "github/pallets/flask/185264271",
+          "source_version": 1
+        }
+      },
+      "sha256": "32f0fa0774960d873f56906ab3c9f2d1a71bf8be46c19c8387fc591874bdf234"
+    },
+    {
+      "previous": "32f0fa0774960d873f56906ab3c9f2d1a71bf8be46c19c8387fc591874bdf234",
+      "event": {
+        "seq": 9,
+        "at_ns": 1796022870097957000,
+        "action": "write_pending",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "attempt": 1,
+          "revision": 0
+        }
+      },
+      "sha256": "1df192205b32d49a63f0df5a3fa54470fe99a1676417446e14c5b9cfefd6bb56"
+    },
+    {
+      "previous": "1df192205b32d49a63f0df5a3fa54470fe99a1676417446e14c5b9cfefd6bb56",
+      "event": {
+        "seq": 10,
+        "at_ns": 1796022870106753000,
+        "action": "board_committed",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "job": "supplier/github/pallets/flask/185264271",
+          "moves": [
+            {
+              "from": [
+                "Web",
+                3
+              ],
+              "hours": 8,
+              "task": "integration",
+              "to": [
+                "Web",
+                5
+              ]
+            },
+            {
+              "from": [
+                "Web",
+                5
+              ],
+              "hours": 8,
+              "task": "supplement",
+              "to": [
+                "Web",
+                3
+              ]
+            }
+          ],
+          "outcome": "recover",
+          "plan_hash": "8c058a9f753119f6c15ae789356ab6238ed5396fac5a87e5439408dcf0c1a161",
+          "review_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "revision": 1,
+          "status": "committed"
+        }
+      },
+      "sha256": "2f172c28ef7a031c361cab05022c0897b7dbc325e024d1d05eb6894cb590a296"
+    },
+    {
+      "previous": "2f172c28ef7a031c361cab05022c0897b7dbc325e024d1d05eb6894cb590a296",
+      "event": {
+        "seq": 11,
+        "at_ns": 1796022870111556000,
+        "action": "readback",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "job": "supplier/github/pallets/flask/185264271",
+          "moves": [
+            {
+              "from": [
+                "Web",
+                3
+              ],
+              "hours": 8,
+              "task": "integration",
+              "to": [
+                "Web",
+                5
+              ]
+            },
+            {
+              "from": [
+                "Web",
+                5
+              ],
+              "hours": 8,
+              "task": "supplement",
+              "to": [
+                "Web",
+                3
+              ]
+            }
+          ],
+          "observed_revision": 1,
+          "outcome": "recover",
+          "plan_hash": "8c058a9f753119f6c15ae789356ab6238ed5396fac5a87e5439408dcf0c1a161",
+          "readback": "current",
+          "revision": 1,
+          "status": "committed"
+        }
+      },
+      "sha256": "f5888ec2e7448e93d7b230ad9664563ef82e4a5068cefa01547a700c2ec3bc61"
+    },
+    {
+      "previous": "f5888ec2e7448e93d7b230ad9664563ef82e4a5068cefa01547a700c2ec3bc61",
+      "event": {
+        "seq": 12,
+        "at_ns": 1796022870162050000,
+        "action": "inbox_watching",
+        "job": null,
+        "body": {
+          "epoch": 1,
+          "transport": "connector JSON"
+        }
+      },
+      "sha256": "8a738b7d3ba98eb2ebd44ada57cdf4ed90bcf68760b3d334865de1dfab0c74f5"
+    },
+    {
+      "previous": "8a738b7d3ba98eb2ebd44ada57cdf4ed90bcf68760b3d334865de1dfab0c74f5",
+      "event": {
+        "seq": 13,
+        "at_ns": 1796022870171790000,
+        "action": "duplicate",
+        "job": "supplier/github/pallets/flask/185264271",
+        "body": {
+          "digest": "b8eb59f54b5681e31c694b436fc35ec206f6d05c0255e58def7f01373468a3e0",
+          "existing": "done"
+        }
+      },
+      "sha256": "6b41f872e29c11fbf10ff317dee39774ee9d91f8e4f9fc4791b116714432e603"
+    },
+    {
+      "previous": "6b41f872e29c11fbf10ff317dee39774ee9d91f8e4f9fc4791b116714432e603",
+      "event": {
+        "seq": 14,
+        "action": "board_checkpoint",
+        "body": {
+          "armed": true,
+          "epoch": 1,
+          "revision": 1,
+          "plan_hash": "8c058a9f753119f6c15ae789356ab6238ed5396fac5a87e5439408dcf0c1a161",
+          "jobs": {
+            "supplier/github/pallets/flask/185264271": "done"
+          }
+        }
+      },
+      "sha256": "8fee6f1fc28b065a903674cc2a59ed6cdab3c8c2eca2d1e0461f02cc9d11c9b8"
+    }
+  ]
+}

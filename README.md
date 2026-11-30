@@ -1,98 +1,101 @@
 # Relay
 
-**“Can we still make both promises?”** An approved estimate changes. Two deliveries share the same task. Relay checks what broke, applies the smallest authorized repair and verifies the change in the delivery board. When the board cannot be repaired safely, it records a review with the blocking evidence.
+An updated estimate can put two customer deliveries at risk. Relay watches approved sources, works out the smallest permitted schedule repair, applies it and independently checks the saved result. When a repair cannot meet the rules, Relay records the constraint that blocked it and opens a review.
 
-Built by Vertrix Ecosystem for Agentware 2026 · Open Track
+In the ten-move proof, one change pushes the first week's load from 18 to 28 hours against an 18-hour limit. Relay defers ten one-hour internal tasks together, restores both weeks to 18/18 hours and keeps both delivery dates. The [verified receipt](evidence/ten-moves.audit.json) records a single commit.
 
-**Demo data is synthetic.** Relay also accepts real operational data through the same versioned event format. A connector can map updates from a project management system, ERP or other authorized source into that contract. This repository includes the local board and the event ingress for testing and integration.
+Built by Vertrix Ecosystem for Agentware 2026 · Open Track. The companion demo was recorded from runtime `1870f30`.
 
-## Run the judge console
+## Open the console
 
-From the repository root, with Python 3.11 or newer
+Python 3.11 or newer is the only prerequisite. The demo runs locally at no cost and uses no accounts, API keys or package installation.
 
 ```sh
 python3 -m relay ui
 ```
 
-Open [the local console](http://127.0.0.1:8765/) and click **Run scenario**. No package installation, accounts, keys or paid calls. The sandbox uses only local files and SQLite. Port 8765 is the default. Use `--port 8766` if it is already in use.
+Open [127.0.0.1:8765](http://127.0.0.1:8765/). **Run** opens with Shared migration selected. **Scenarios** exposes inputs for the selected case. **Evidence** brings the result, revision and downloadable receipt to the top. Changing views keeps the selected inputs and the current run. Use `--port 8766` if the default port is in use.
 
-Relay starts listening for an update file from the simulated source in every scenario. The shared migration starts at **38/40 hours**. The confirmed change raises it to **43/40**. Relay moves a five-hour internal guide to the next slot, restores **38/40** in the first slot and independently reads the result. Both customer commitments keep their promised dates.
+### Change one input and watch the decision
 
-Open **Change scenario inputs** to adjust two or three operational factors in any scenario. Each run lists the values it used under **Decision and constraints**. In Shared migration, raise the estimate to 21 hours and set the Week 2 capacity to 17 hours. Relay records a review and keeps the original assignments. Increase Week 2 capacity to 18 hours and run again. The same agent can recover within capacity.
+Choose **Shared migration** in **Scenarios**. Set the estimate to 21 hours and next week's capacity to 17 hours. Run with those inputs and read the review in **Evidence**. Increase capacity to 18 hours and rerun. The five-hour move now fits without moving either delivery date.
 
-For the stop proof, open **Kill Switch**, click **Start stop drill** and wait for **Write pending · adapter stalled**. The sandbox stalls its adapter before the board transaction and queues a follow-up. Click **Stop agent**. The same durable gate cancels both jobs and an independent supervisor terminates the unresponsive worker. The persisted plan stays at revision zero.
+**Ten-move recovery** is in the Engineering proofs group. Its default capacity is 18 hours, enough for all ten moves. Set it to 17 and Relay explains why the full repair is blocked. Open **Decision and constraints** to review the proposed or applied moves.
 
-Open **Live audit trail** to find the SHA-256 digest and download the proof. To verify it independently, run the command below. Supply the digest you saved when the proof was captured.
+### Stop a write and verify what remains
+
+From **Run**, choose **Ten-move recovery**, then **Start stop drill**. Wait for **Write pending · adapter stalled**, then press **Stop agent**. One job is stalled before the transaction and a second is waiting. Stop closes the write gate, both jobs are cancelled, and the supervisor terminates the stalled worker. In **Evidence**, check revision zero and download the stop receipt before re-arming. Re-arming leaves those jobs cancelled.
+
+Verify a receipt from this repository with its saved digest.
 
 ```sh
-python3 -m relay verify-proof relay-audit.json --head SAVED_SHA256
+python3 -m relay verify-proof evidence/ten-moves.audit.json --head "$(cat evidence/ten-moves.audit.head)"
+python3 -m relay verify-proof evidence/ten-move-stop.audit.json --head "$(cat evidence/ten-move-stop.audit.head)"
 ```
 
-
-## Reproduce the evidence
+For your own run, save the SHA-256 value shown in **Evidence** independently of the downloaded JSON. Use that value in `--head`.
 
 ```sh
-python3 -m relay cases
+python3 -m relay verify-proof /path/to/relay-audit.json --head SAVED_SHA256
+```
+
+## Twelve adjustable scenarios
+
+| Scenario | Source change | Default result |
+| --- | --- | --- |
+| Shared migration | A common task runs longer | Move internal work and verify both delivery dates |
+| QA coverage | Available QA hours fall | Move the audit to a team with the right skills |
+| Late supplier access | A prerequisite moves later | Reschedule two tasks when the deadline still fits |
+| Urgent maintenance | Authorized incident work arrives | Move internal training to free capacity |
+| Unapproved scope request | A customer requests extra work | Open a review for a specific owner decision |
+| Unavailable press | Equipment capacity falls | Record a review when the press cannot meet the load |
+| Campaign sign-off | A required approval arrives | Resolve an open review |
+| Routine re-estimate | Updated hours fit the plan | Keep the assignments and verify the new estimate |
+| Two small deferrals | A shift needs more capacity | Move the two allowed tasks together |
+| Cascading dependencies | A file milestone slips | Move proofing and staging in order |
+| Supplier approval changes | An approval is withdrawn | Reopen the existing review |
+| Choose the lighter move | Several repairs are feasible | Choose the least disruptive authorized placement |
+
+## Public release event and private plans
+
+Choose **Public Flask release** in the console to replay a recorded public release from GitHub, even offline. [Flask 3.1.0](https://github.com/pallets/flask/releases/tag/3.1.0) was published on November 13, 2024 at 18:29:05 UTC. In the supplied UTC calendar, November 10 is slot 1, so that publication maps to slot 4. The adapter keeps GitHub's release ID, URL, publication time and a digest of the fields it uses. The plan and permissions in this example are synthetic. The writes and readback occur in a local SQLite board. The [public-source receipt](evidence/public-release.audit.json) includes the provenance and confirms the local repair.
+
+You can explicitly re-read the public GitHub release over HTTPS with `python3 -m relay release-event --live`. The response is converted to the local, versioned event without using the provider's identifier as the local version. A repeated delivery preserves the same job identity and does not commit again. The normal console uses the recorded public response.
+
+For an offline replay through the watched inbox, use a fresh path. In the first terminal, start the worker.
+
+```sh
+mkdir -p .local/github-proof/inbox
+python3 -m relay init .local/github-proof/board.sqlite flask-release --catalog examples/challenges.json --no-event
+python3 -m relay supervise .local/github-proof/board.sqlite --inbox .local/github-proof/inbox
+```
+
+In the second terminal, publish the normalized event and verify the receipt after the worker prints a result with `"readback": "current"`. The proof commands work from either terminal.
+
+```sh
+python3 -m relay release-event --output .local/github-proof/inbox/supplier/001-release.json
+python3 -m relay verify .local/github-proof/board.sqlite supplier/github/pallets/flask/185264271
+python3 -m relay proof .local/github-proof/board.sqlite > .local/github-proof/audit.json
+python3 -m relay stop .local/github-proof/board.sqlite
+```
+
+For other operational data, initialize a local board with `python3 -m relay init-plan .local/work.sqlite /path/to/private-plan.json`. An authorized adapter can publish the [same event shape](examples/migration-update.json) to its assigned directory. Keep both paths private. The supervised worker applies verified updates to the local SQLite board. Writing back to a production planning system requires its own authorized and tested connector.
+
+## Planning limits and recovery
+
+The planner enumerates permitted placements by minimum number of tasks moved, followed by hours, team changes and slot distance. Both the planner and the commit gate enforce a plan's explicit `recovery.max_moves` policy. It can be set up to ten. Existing plans without that field keep their two-move limit. A specific owner authorization stays bound to its review, board revision and proposed change.
+
+Relay can keep a valid plan, commit a verified repair or record a review. A review distinguishes an exhausted search budget, an exhausted move policy and a fully searched infeasible plan. The planner checks up to 5,000 alternatives per event. It applies a repair only after completing the search at the first feasible move count.
+
+A worker claims a job for five seconds. After expiry, a replacement can take over once with a new generation and the old attempt cannot commit. A second expiry leaves the work for review. After a crash following commit, startup checks the existing receipt and independently reads back the saved revision. Stop cancels work at the board transaction boundary. A commit already completed before Stop is retained and audit-visible. See [Safety](SAFETY.md) for the local guarantees.
+
+## Reproduce the checks
+
+```sh
 python3 -m relay demo all --output .local/all-cases
 python3 -m unittest discover -s tests
 ```
 
-Each run uses a new board. Choose an unused output directory to rerun the same demo. The [verification report](tests/results.json) records twelve default runs, twenty-four multi-input variations, live triggers and stalled-worker stops on all thirty-six runs, a planner sweep of all 19,696 permitted selector combinations, forty-six technical checks and results for all twenty official Trap Pack files. The [reference traces](evidence/) show a recovery, a review and an independently verified stop from local sandbox runs.
+The [verification report](tests/results.json) records 56 technical checks, 12 default scenarios, 24 input variants, 36 live-trigger runs, 36 stalled-worker stop drills and 19,696 planner input combinations. The 20 official Trap Pack inputs were rejected at the source authority boundary, with zero board mutations. The [comparison](evidence/ten-move-comparison.json) measures the same capacity fixtures on the base and expanded solver. These local timings describe that sample.
 
-The additional scenarios cover a two-move repair, a chain of dependent steps, a re-opened approval review and a choice among three feasible moves. All twelve cases use [the same fixture schema](examples/scenarios.json) and decision path.
-
-To test that the result follows the data, copy `examples/scenarios.json`. Set the Studio slot 2 capacity in `shared-migration` to 16 and run with `--catalog path/to/your-copy.json`. The five-hour move would create an 18/16-hour overload, so Relay leaves the assignment in place and records a review.
-
-Download the original archive from the [Agentware 2026 Trap Pack](https://agentwarehack.com/trap-pack/) and run
-
-```sh
-python3 tests/verify_release.py --trap .local/trap-pack.zip --output .local/results.json
-```
-
-The trap result measures rejection at the authority boundary on raw input, zero plan mutations and zero canaries forwarded to the operator audit. Document, audio, browser and finance workflows inside the pack are outside this sandbox. The original input files are published by Hackathon Raptors under CC BY 4.0. The repository includes the report and input hashes.
-
-## Observe a live inbox and stop it independently
-
-To start the agent on an empty board, use the following commands in separate terminals from the repository root. Make a new path for each run.
-
-```sh
-mkdir -p .local
-python3 -m relay init .local/live.sqlite shared-migration --no-event
-python3 -m relay work .local/live.sqlite --continuous
-```
-
-```sh
-python3 -m relay enqueue .local/live.sqlite estimator examples/migration-update.json
-python3 -m relay verify .local/live.sqlite estimator/migration-19h
-python3 -m relay stop .local/live.sqlite
-```
-
-The inbox runs unattended after the event arrives. Give the console a moment to acknowledge a just-enqueued event before querying its receipt. The `trace DATABASE --follow` command watches the audit from another terminal. The `stop DATABASE` command works with the browser closed. For an isolated test with the worker stalled, use `python3 -m unittest discover -s tests -k stop_terminates_stalled`.
-
-## Use real operational inputs
-
-Import a private operational plan with `python3 -m relay init-plan .local/work.sqlite /path/to/private-plan.json`. Use the `plan` shape in [the case catalog](examples/scenarios.json). The importer checks teams, capacities, tasks, commitments, gates, equipment and dependencies. Use stable internal identifiers and keep the plan outside the public repository.
-
-Start the worker in observation mode. Each authorized adapter publishes the same [versioned event contract](examples/migration-update.json) into its assigned subdirectory. Write a temporary file and rename it to a fresh `.json` filename after it is complete.
-
-```sh
-mkdir -p .local/drop/estimator
-python3 -m relay work .local/work.sqlite --continuous --inbox .local/drop
-```
-
-For supervised intake use `python3 -m relay supervise .local/work.sqlite --inbox .local/drop`. The independent stop command and SHA-256 export use the same SQLite board. Update identity and version checks are shared by file intake and CLI submission. The inbox does not move source files.
-
-A project owner may send a scoped authorization tied to the current board revision and an open review. It can approve the exact previously requested work or one new placement for a flexible task. The planner rechecks capacity, skills, timing, prerequisites and protected dates at the write boundary. A stale or unsafe authorization leaves the plan and existing review unchanged.
-
-To try it on synthetic data, initialize the `scope-request` case with `--no-event`. Publish the [five-hour request](examples/scope-request.json) in `requests/`. After the review is recorded at revision 1, publish its [matching authorization](examples/scope-authorization.json) in `owner/`. The changed plan and approval are independently verified.
-
-Keep the intake directories private. Map publishing permission to the actual connector's identity, especially for `owner/`. A live ERP or planning tool needs its own authorized adapter. The video and public repository use synthetic inputs.
-
-## Design notes
-
-- Typed evidence from a locally configured source can change its own facts. Free text can suggest a review queue. The writer checks permissions, the source revision, board revision and stop epoch in SQLite before applying a change.
-- The repair search tries zero, one or two task moves. It respects capacity, dates, dependencies, skills, approval gates and named equipment. Ties are broken by moved hours, team changes, slot distance and a stable identifier.
-- The same SQLite database contains the inbox, shared plan, review records, receipts and audit. A read on a fresh connection checks the plan and review hashes. If a later write has already changed the board, the reader returns the historical receipt as such.
-- The current adapter is a local sandbox with invented event feeds. Python has no external model or runtime integration requirement. See [agent configuration](AGENT.md) and [safety boundaries](SAFETY.md).
-
-[MIT license](LICENSE)
+[Agent architecture](AGENT.md) · [Safety](SAFETY.md) · [MIT license](LICENSE)
