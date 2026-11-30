@@ -71,7 +71,7 @@ The inbox runs unattended after the event arrives. Give the console a moment to 
 
 ## Use real operational inputs
 
-Use the scenario catalog as the schema for a private board configuration. Initialize it with the team capacities, tasks, commitments and allowed moves from your operation using `relay init DATABASE CASE --catalog FILE --no-event`. Map incoming estimate, availability, dependency or approval changes to the [event contract](examples/migration-update.json). An adapter publishes each event through the documented CLI ingress with its configured source. Keep source identifiers and versions stable so retries and older messages can be recognized.
+Use the scenario catalog as the schema for a private board configuration. Initialize it with the team capacities, tasks, commitments and allowed moves from your operation using `python3 -m relay init DATABASE CASE --catalog FILE --no-event`. Map incoming estimate, availability, dependency or approval changes to the [event contract](examples/migration-update.json). An adapter publishes each event through the documented CLI ingress with its configured source. Keep source identifiers and versions stable so retries and older messages can be recognized.
 
 Run the adapter against an authorized test system first. The repository provides local ingress and a SQLite board. Connecting a live ERP or project board requires a provider-specific adapter and verified source identity, access controls and data handling for that deployment.
 

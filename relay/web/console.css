@@ -158,3 +158,5 @@ footer { padding: 1rem 0 1.4rem; text-align: center; font-size: .72rem; color: #
 .proof-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .85rem; margin-bottom: .45rem; }
 .proof-actions a { color: var(--violet); font-weight: 690; text-underline-offset: .15rem; }
 .proof-actions code { overflow-wrap: anywhere; }
+
+.selector .dataset { margin-top: .4rem; font-size: .73rem; line-height: 1.35; }
