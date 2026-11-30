@@ -8,7 +8,7 @@ The writer revalidates the event and each permitted move in a short SQLite write
 
 ## Operator stop
 
-\`python3 -m relay stop DATABASE\` persists a closed gate and marks all queued and running jobs cancelled in one transaction. The browser button reaches the same gate. The worker polls the gate during interruptible waits and during bounded search. The database requires the same live epoch for the final transaction. A stopped worker cannot write through a later re-arm.
+`python3 -m relay stop DATABASE` persists a closed gate and marks all queued and running jobs cancelled in one transaction. The browser button reaches the same gate. The worker polls the gate during interruptible waits and during bounded search. The database requires the same live epoch for the final transaction. A stopped worker cannot write through a later re-arm.
 
 Stop and the short commit transaction are serialized by SQLite. A commit that wins that race is preserved with its receipt, and the stop reports the last committed revision. After stop is persisted, the former epoch cannot approve a write. A stopped board stays stopped across process restart. Re-arming is explicit. Cancelled job identities remain cancelled.
 
